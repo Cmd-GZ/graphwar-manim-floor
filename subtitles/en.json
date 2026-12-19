@@ -154,7 +154,7 @@
       "segments": [
         {
           "zh": "Graphwar 只提供 13 种基本运算：四则、幂、开方、对数、",
-          "tex": "Graphwar only gives you 13 basic operators: arithmetic, powers, roots, logs,",
+          "tex": "Graphwar only gives you thirteen basic operators: arithmetic, powers, square roots, logarithms,",
           "start_ratio": 0.0,
           "end_ratio": 0.6202
         },
@@ -214,7 +214,7 @@
       "segments": [
         {
           "zh": "因此我们追求的不是零误差，而是一个高精度近似，",
-          "tex": "So we aren't looking for zero error; we want a great approximation,",
+          "tex": "So we aren't looking for zero error; we're looking for a great approximation,",
           "start_ratio": 0.0,
           "end_ratio": 0.6742
         },
@@ -382,7 +382,7 @@
         },
         {
           "zh": "我们直接把 51 个平移后的阶跃加起来即可。",
-          "tex": "we can simply shift and add fifty-one of these steps together.",
+          "tex": "we can just shift and add fifty-one of these steps together.",
           "start_ratio": 0.5419,
           "end_ratio": 1.0
         }
@@ -412,7 +412,7 @@
         },
         {
           "zh": "写全 51 个指数项会得到一条超过一千字符的庞然大物。",
-          "tex": "typing all fifty-one exponentials makes a monster over 1,000 characters long.",
+          "tex": "typing all fifty-one exponentials produces a monster over a thousand characters long.",
           "start_ratio": 0.2722,
           "end_ratio": 1.0
         }
@@ -1182,7 +1182,7 @@
       "segments": [
         {
           "zh": "几何直觉很清晰：将 $\\sin$ 换为 $\\cos$，得到 $\\phi(\\pi x) \\approx \\arcsin(\\cos(\\pi x))$，",
-          "tex": "Replace $\\sin$ with $\\cos$ to get $\\phi(\\pi x) \\approx \\arcsin(\\cos(\\pi x))$,",
+          "tex": "Here is the geometric idea. Replace $\\sin$ with $\\cos$ to get $\\phi(\\pi x) \\approx \\arcsin(\\cos(\\pi x))$,",
           "start_ratio": 0.0,
           "end_ratio": 0.7033
         },
@@ -1227,14 +1227,14 @@
       "zh": "每段上升折线都翻转成连续锯齿波，平滑穿过所有整数零点，无需调 $\\varepsilon$。",
       "segments": [
         {
-          "zh": "每段上升斜边翻转后拼接成连续锯齿波，",
-          "tex": "Every upward leg flips into a continuous sawtooth",
+          "zh": "每段上升斜边上下翻转，拼成一条连续锯齿波，",
+          "tex": "Every upward leg flips upside down into a continuous sawtooth",
           "start_ratio": 0.0,
           "end_ratio": 0.5691
         },
         {
-          "zh": "平滑穿过每个整数零点，彻底告别 $\\varepsilon$ 调参。",
-          "tex": "gliding smoothly through zero at every integer, with no $\\varepsilon$ tuning.",
+          "zh": "平滑穿过每个整数零点，无需任何 $\\varepsilon$ 调参。",
+          "tex": "that glides smoothly through zero at every integer, with no $\\varepsilon$ tuning needed.",
           "start_ratio": 0.5691,
           "end_ratio": 1.0
         }
@@ -1324,7 +1324,7 @@
         },
         {
           "zh": "分子刚好合并成平方，分母则干净地提出 $\\tan(\\pi x)$，",
-          "tex": "squares the numerator and pulls $\\tan(\\pi x)$ cleanly outside,",
+          "tex": "squares the numerator and brings $\\tan(\\pi x)$ cleanly outside the denominator,",
           "start_ratio": 0.5521,
           "end_ratio": 1.0
         }
@@ -1482,7 +1482,7 @@
       "segments": [
         {
           "zh": "从起点 $x_0$ 积分，每当弹道跨过一个整数，$y$ 便跃升 $1$，",
-          "tex": "Integrate from $x_0$: each time the bullet crosses an integer, $y$ jumps by $1$,",
+          "tex": "Integrate from $x_0$, and every time the bullet crosses an integer, $y$ jumps up by $1$,",
           "start_ratio": 0.0,
           "end_ratio": 0.6543
         },
@@ -1535,20 +1535,20 @@
     {
       "id": "s06_10",
       "text": "Look back at Function.java: endFunc = true only fires in normal mode, so ODE mode never kills steep slopes, letting both kernels draw razor-sharp staircases in Graphwar I.",
-      "tex": "Look back at \\texttt{Function.java}: \\texttt{endFunc = true} only runs in normal mode, so RK4 never kills steep slopes in Graphwar I.",
+      "tex": "Look back at \\texttt{Function.java}: \\texttt{endFunc = true} only fires in normal mode, so ODE mode never kills steep slopes, letting both kernels draw razor-sharp staircases in Graphwar I.",
       "pause": 1.2,
       "spoken": "Look back at Function dot Java: endFunc equals true only fires in normal mode, so ODE mode never kills steep slopes, letting both kernels draw razor-sharp staircases in Graphwar One.",
-      "zh": "回到 \\texttt{Function.java}：\\texttt{endFunc = true} 仅限普通模式，RK4 永不截断陡坡。",
+      "zh": "回到 \\texttt{Function.java}：\\texttt{endFunc = true} 仅在普通模式触发，ODE 模式永不截断陡坡。",
       "segments": [
         {
-          "zh": "回到 \\texttt{Function.java}：\\texttt{endFunc = true} 只在普通模式触发，",
-          "tex": "Look back at \\texttt{Function.java}: \\texttt{endFunc = true} only runs in normal mode,",
+          "zh": "回到 \\texttt{Function.java}：\\texttt{endFunc = true} 仅在普通模式触发，",
+          "tex": "Look back at \\texttt{Function.java}: \\texttt{endFunc = true} only fires in normal mode,",
           "start_ratio": 0.0,
           "end_ratio": 0.4878
         },
         {
-          "zh": "因此 RK4 永不截断陡坡，在 Graphwar I 中也能打出锋利阶梯。",
-          "tex": "so RK4 never kills steep slopes, firing sharp staircases in Graphwar I.",
+          "zh": "因此 ODE 模式永不截断陡坡，两种核在 Graphwar I 都能画出锋利阶梯。",
+          "tex": "so ODE mode never kills steep slopes, letting both kernels draw razor-sharp staircases in Graphwar I.",
           "start_ratio": 0.4878,
           "end_ratio": 1.0
         }
@@ -1714,13 +1714,13 @@
       "segments": [
         {
           "zh": "恰好在每个整数处，初值正中排斥不动点而纹丝不动，",
-          "tex": "Right at each integer, the input hits a repelling fixed point,",
+          "tex": "Right at each integer, the starting value hits a repelling fixed point and never moves,",
           "start_ratio": 0.0,
           "end_ratio": 0.5108
         },
         {
           "zh": "始终钉在半整数 $\\lfloor x \\rfloor - \\tfrac{1}{2}$ 的位置。",
-          "tex": "staying pinned at the half-integers $\\lfloor x \\rfloor - \\tfrac{1}{2}$.",
+          "tex": "staying pinned at half-integers $\\lfloor x \\rfloor - \\tfrac{1}{2}$.",
           "start_ratio": 0.5108,
           "end_ratio": 1.0
         }
@@ -1790,13 +1790,13 @@
       "segments": [
         {
           "zh": "从 $1$-bit 方波 $t_0$ 起步，依次叠加 $2$-bit 的 $t_1$ 和 $4$-bit 的 $t_2$，",
-          "tex": "Start with $t_0$, add the 2-bit wave $t_1$, and add the 4-bit wave $t_2$.",
+          "tex": "Start with the 1-bit wave $t_0$, add the 2-bit wave $t_1$, and add the 4-bit wave $t_2$.",
           "start_ratio": 0.0,
           "end_ratio": 0.6212
         },
         {
           "zh": "三项之和直接严丝合缝锁上 $0$ 到 $7$ 的 $\\lfloor x \\rfloor$。",
-          "tex": "Their sum locks right onto $\\lfloor x \\rfloor$ from $0$ to $7$.",
+          "tex": "Their sum locks straight onto $\\lfloor x \\rfloor$ from $0$ to $7$.",
           "start_ratio": 0.6212,
           "end_ratio": 1.0
         }
@@ -1918,13 +1918,13 @@
       "segments": [
         {
           "zh": "一条简单的阶梯，竟串联起八个截然不同的数学世界：",
-          "tex": "One simple staircase, eight different mathematical worlds:",
+          "tex": "One simple staircase, eight wildly different mathematical worlds:",
           "start_ratio": 0.0,
           "end_ratio": 0.4589
         },
         {
-          "zh": "从傅里叶与 $\\arctan$，到狄拉克 $\\delta$、三次不动点与二进制比特。",
-          "tex": "from Fourier and $\\arctan$ to Dirac deltas, cubic fixed points, and binary bits.",
+          "zh": "从傅里叶波与 Inigo Quilez 的 $\\arctan$，到狄拉克 $\\delta$、三次不动点与二进制位。",
+          "tex": "from Fourier waves and Inigo Quilez's $\\arctan$ to Dirac deltas, cubic fixed points, and binary bits.",
           "start_ratio": 0.4589,
           "end_ratio": 1.0
         }
@@ -1940,13 +1940,13 @@
       "segments": [
         {
           "zh": "若想在实战中直接打出 $\\lfloor x \\rfloor$，两位冠军脱颖而出：",
-          "tex": "If you want to fire $\\lfloor x \\rfloor$ in a match, two champions stand out:",
+          "tex": "If you actually want to fire $\\lfloor x \\rfloor$ in a match, two champions stand above the rest:",
           "start_ratio": 0.0,
           "end_ratio": 0.4084
         },
         {
           "zh": "普通模式的四 $x$ 版 $\\tanh^2/\\tan$，与 $y'$ 模式的 18 字符洛伦兹核。",
-          "tex": "our four-$x$ $\\tanh^2/\\tan$ formula in normal mode, and the 18-char Lorentzian in $y'$ mode.",
+          "tex": "our four-$x$ $\\tanh^2/\\tan$ formula in normal mode, and the 18-character Lorentzian in $y'$ mode.",
           "start_ratio": 0.4084,
           "end_ratio": 1.0
         }

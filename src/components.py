@@ -286,14 +286,26 @@ def plot_continuous_curve(
     color: str = BLUE,
     stroke_width: float = 3.0,
     y_clamp: Optional[Tuple[float, float]] = None,
+    trim_edges: bool = True,
 ) -> VMobject:
-    """ALWAYS returns ONE single VMobject on a fixed uniform x-grid for smooth vertical in-place morphing."""
+    """ALWAYS returns ONE single VMobject for smooth vertical in-place morphing with ZERO flat clamped shelves."""
     if x_min is None:
         x_min = float(ax.x_range[0])
     if x_max is None:
         x_max = float(ax.x_range[1])
     if y_clamp is None:
         y_clamp = (float(ax.y_range[0]), float(ax.y_range[1]))
+
+    if trim_edges:
+        dense_x = np.linspace(x_min, x_max, max(2400, samples * 2))
+        dense_y = np.asarray(func(dense_x), dtype=float)
+        inside = np.isfinite(dense_y) & (dense_y >= y_clamp[0]) & (dense_y <= y_clamp[1])
+        idx = np.flatnonzero(inside)
+        if len(idx) >= 2:
+            i0 = max(0, int(idx[0]) - 1)
+            i1 = min(len(dense_x) - 1, int(idx[-1]) + 1)
+            x_min = float(dense_x[i0])
+            x_max = float(dense_x[i1])
 
     xs = np.linspace(x_min, x_max, samples)
     ys = np.asarray(func(xs), dtype=float)

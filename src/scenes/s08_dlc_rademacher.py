@@ -91,7 +91,7 @@ class S08DlcRademacher(CueScene):
             track_axes.add(VGroup(ax_k, lbl_k))
             track_curves.append(c_k)
 
-        sum_ax = make_axes((0, 7.9, 1), (-0.5, 7.6, 2), x_length=4.2, y_length=4.15, equal_aspect=True, font_size=17)
+        sum_ax = make_axes((0, 7.9, 1), (-0.5, 7.6, 1), x_length=4.2, y_length=4.15, equal_aspect=True, font_size=16)
         sum_ax.move_to([3.20, -0.05, 0])
         sum_grid = make_blue_grid(sum_ax)
         sum_exact = make_exact_floor_segments(sum_ax, 0.0, 7.9, color=GOLD, dashed=True, stroke_width=2.0)

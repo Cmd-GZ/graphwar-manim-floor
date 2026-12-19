@@ -284,12 +284,17 @@ class S03ArctanEvolution(CueScene):
 
         with self.cue("s03_16"):
             self.play(FadeOut(cond_sub), ReplacementTransform(g2_solved, g3_eq), run_time=0.9)
-            self.play(Transform(approx_c, approx_c3), Transform(err_c, err_c3), run_time=1.2)
 
         err_readout3 = serif(r"$\max|\text{err}| = 0.001525 \quad (\text{floor err} \approx 0.000485)$", font_size=23, color=GREEN)
         err_readout3.next_to(e_ax, DOWN, buff=0.22)
         with self.cue("s03_17"):
-            self.play(ReplacementTransform(err_readout, err_readout3), run_time=0.7)
+            self.sync_to_word(["drops", "further"], min_t=3.5, fallback=5.2, lead=0.15)
+            self.play(
+                Transform(approx_c, approx_c3),
+                Transform(err_c, err_c3),
+                ReplacementTransform(err_readout, err_readout3),
+                run_time=1.3,
+            )
             err_readout = err_readout3
 
         # Bonus easter egg: Numerical minimax from arctrig.md

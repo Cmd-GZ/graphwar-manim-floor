@@ -65,10 +65,18 @@ def _uniform_curve(
     ax, xs: np.ndarray, ys: np.ndarray, x_min: float, x_max: float, y_clamp: tuple[float, float],
     color: str, stroke_width: float = 2.8, samples: int = 1200,
 ) -> VMobject:
-    """Resample an adaptive RK4 trajectory onto a fixed uniform x-grid for smooth in-place Transform."""
-    grid_x = np.linspace(x_min, x_max, samples)
-    grid_y = np.interp(grid_x, xs, ys)
-    grid_y = np.clip(grid_y, y_clamp[0], y_clamp[1])
+    """Resample an adaptive RK4 trajectory strictly inside y_clamp (ZERO flat clamped border shelves!)."""
+    dense_x = np.linspace(x_min, x_max, samples * 4)
+    dense_y = np.interp(dense_x, xs, ys)
+    inside = (dense_y >= y_clamp[0]) & (dense_y <= y_clamp[1])
+    idx = np.flatnonzero(inside)
+    if len(idx) >= 2:
+        lo_x = float(dense_x[idx[0]])
+        hi_x = float(dense_x[idx[-1]])
+    else:
+        lo_x, hi_x = x_min, x_max
+    grid_x = np.linspace(lo_x, hi_x, samples)
+    grid_y = np.clip(np.interp(grid_x, xs, ys), y_clamp[0], y_clamp[1])
     pts = [ax.c2p(float(xv), float(yv)) for xv, yv in zip(grid_x, grid_y)]
     m = VMobject(color=color, stroke_width=stroke_width)
     m.set_points_as_corners(pts)
