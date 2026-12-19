@@ -164,7 +164,7 @@ When I lost in the identity $\arctan(x)=\arcsin(\frac{x}{\sqrt{1+x^2}})$ and try
 
 Let $f(x)=\frac{ax}{b+\sqrt{c+x^2}}$
 
-Notice that $\arctan'(0)=1,\arctan(1)=\frac{\pi}{4},\lim\limits_{x\to\infty}\arctan(x)=\frac{\pi}{2}$
+Notice that $\arctan'(0)=1,\arctan(1)=\frac{\pi}{4},\lim_{x\to\infty}\arctan(x)=\frac{\pi}{2}$
 
 Solve the equation system obtained by replace $\arctan(x)$ with $f(x)$, we get:
 
@@ -392,9 +392,11 @@ Similarly, here is the expression that can be used in Graphwar: `x-0.5+(pi(1-2/(
 Consider the Dirac function $\delta(x)$ with the following property:
 
 $$
+\begin{gather*}
 \int\delta(x)\psi(x)dx=\psi(0)\\
 \delta(ax)=\frac{1}{|a|}\delta(x)\\
 \delta(\psi(x))=\sum_{\psi(r)=0}\frac{\delta(x-r)}{|\psi'(r)|}
+\end{gather*}
 $$
 
 Where $\psi(x)$ is an arbitrary function.
@@ -498,9 +500,11 @@ For this mode, I'll just consider the trival way, that is, the derivative of the
 Similarly, for $\delta'(x)$, we have the following property:
 
 $$
+\begin{gather*}
 \int\delta'(x)\psi(x)dx=-\psi'(0)\\
 \delta'(ax)=\frac{1}{a|a|}\delta'(x)\\
 \delta'(\psi(x))=\sum_{\psi(r)=0}\frac{\delta'(x-r)}{\psi'(r)|\psi'(r)|}
+\end{gather*}
 $$
 
 Where $\psi(x)$ is an arbitrary function.
@@ -555,7 +559,7 @@ $$
 $$
 
 $$
-y''-\frac{2\pi^2\cos(\pi x)\sin(\pi x)}{\sqrt{\pi}\ a^3}e^{-\left(\frac{\sin\pi x}{a}\right)^2}
+y''=-\frac{2\pi^2\cos(\pi x)\sin(\pi x)}{\sqrt{\pi}\ a^3}e^{-\left(\frac{\sin\pi x}{a}\right)^2}
 $$
 
 ```text
