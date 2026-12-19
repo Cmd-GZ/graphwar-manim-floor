@@ -124,12 +124,13 @@ class S08DlcRademacher(CueScene):
         lbl_012 = mtex(r"t_0(x) + t_1(x) + t_2(x) \approx \lfloor x \rfloor", font_size=26, color=GREEN).next_to(sum_ax, UP, buff=0.14)
 
         with self.cue("s08_03"):
-            self.play(Create(track_curves[0]), Create(c_sum), FadeIn(sum_lbl), run_time=1.1)
-            self.wait(0.6)
-            self.play(Create(track_curves[1]), Transform(c_sum, c_sum_01), ReplacementTransform(sum_lbl, lbl_01), run_time=1.1)
+            self.sync_to_word(["one", "1", "1bit", "onebit"], min_t=0.0, fallback=0.4)
+            self.play(Create(track_curves[0]), Create(c_sum), FadeIn(sum_lbl), run_time=1.0)
+            self.sync_to_word(["two", "2", "2bit", "twobit"], min_t=1.8, fallback=3.0)
+            self.play(Create(track_curves[1]), Transform(c_sum, c_sum_01), ReplacementTransform(sum_lbl, lbl_01), run_time=1.0)
             sum_lbl = lbl_01
-            self.wait(0.6)
-            self.play(Create(track_curves[2]), Transform(c_sum, c_sum_012), ReplacementTransform(sum_lbl, lbl_012), run_time=1.2)
+            self.sync_to_word(["four", "4", "4bit", "fourbit"], min_t=3.6, fallback=5.5)
+            self.play(Create(track_curves[2]), Transform(c_sum, c_sum_012), ReplacementTransform(sum_lbl, lbl_012), run_time=1.1)
 
         self.clear_stage(run_time=0.6)
 

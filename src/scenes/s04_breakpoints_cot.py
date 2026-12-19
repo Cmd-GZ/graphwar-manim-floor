@@ -214,11 +214,13 @@ class S04BreakpointsCot(CueScene):
 
         st = _make_status("0.25", r"max slope $\approx 8$ (rounded corners)", YELLOW)
         with self.cue("s04_13"):
+            self.sync_to_word(["25", "two", "rounded"], min_t=1.8, fallback=2.5)
             self.play(FadeIn(st), run_time=0.5)
+            self.sync_to_word(["0", "02", "zero", "sharpen"], min_t=6.0, fallback=7.8)
             cot_02 = plot_continuous_curve(c_ax, lambda x: cot_continuous(np.pi * x, 0.02), samples=1200, color=PURPLE, stroke_width=2.8, y_clamp=(-6, 6))
             fl_02 = plot_continuous_curve(fl_ax, lambda x: floor_cot_continuous(x, 0.02), samples=1200, color=BLUE, stroke_width=2.8, y_clamp=(-2.1, 1.6))
             st_02 = _make_status("0.02", r"max slope $\approx 100$ (sharper steps)", BLUE)
-            self.play(Transform(cot_cur, cot_02), Transform(fl_cur, fl_02), ReplacementTransform(st, st_02), run_time=1.3)
+            self.play(Transform(cot_cur, cot_02), Transform(fl_cur, fl_02), ReplacementTransform(st, st_02), run_time=1.15)
             st = st_02
 
         cot_tiny = plot_continuous_curve(c_ax, lambda x: cot_continuous(np.pi * x, 0.0001), samples=1400, color=PURPLE, stroke_width=2.6, y_clamp=(-6, 6))

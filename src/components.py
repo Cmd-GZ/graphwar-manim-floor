@@ -228,11 +228,11 @@ def make_blue_grid(
                 ln.set_stroke(opacity=minor_opacity)
                 minor_lines.add(ln)
 
-    for x in _step_multiples(xmin, xmax, xstep, skip_zero=True):
+    for x in _step_multiples(xmin, xmax, xstep, skip_zero=False):
         ln = Line(ax.c2p(x, ymin), ax.c2p(x, ymax), color=major_color, stroke_width=major_width)
         ln.set_stroke(opacity=major_opacity)
         major_lines.add(ln)
-    for y in _step_multiples(ymin, ymax, ystep, skip_zero=True):
+    for y in _step_multiples(ymin, ymax, ystep, skip_zero=False):
         ln = Line(ax.c2p(xmin, y), ax.c2p(xmax, y), color=major_color, stroke_width=major_width)
         ln.set_stroke(opacity=major_opacity)
         major_lines.add(ln)

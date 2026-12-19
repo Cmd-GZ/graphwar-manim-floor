@@ -206,11 +206,14 @@ class S01Intro(CueScene):
                 run_time=0.6,
             )
 
-        # Shot 2: Dodge every obstacle with wide geometric clearance and hit the target!
+        # Shot 2: Dodge every obstacle, pierce THROUGH the enemy, and continue to the battlefield edge!
         f2 = lambda x: 0.20 * x - 6.2 * np.sin(0.115 * (x + 19.0))
         eq_shot2 = mtex(r"f(x) = 0.20\,x - 6.2\sin(0.115(x + 19))", font_size=32, color=BLUE).move_to([0, 3.45, 0])
-        xs2, ys2, _ = simulate_gw1_normal(f2, shooter[0], shooter[1], x_max=target[0], obstacles=obstacles)
-        shot2 = make_sampled_curve(ax, xs2, ys2, color=BLUE, stroke_width=3.2)
+        xs2, ys2, _ = simulate_gw1_normal(f2, shooter[0], shooter[1], x_max=24.8, obstacles=obstacles)
+        hit_idx = int(np.searchsorted(xs2, target[0]))
+        hit_idx = max(2, min(len(xs2) - 2, hit_idx))
+        shot2_pre = make_sampled_curve(ax, xs2[: hit_idx + 1], ys2[: hit_idx + 1], color=BLUE, stroke_width=3.2)
+        shot2_post = make_sampled_curve(ax, xs2[hit_idx:], ys2[hit_idx:], color=BLUE, stroke_width=3.2)
 
         with self.cue("s01_10"):
             self.play(
@@ -219,12 +222,13 @@ class S01Intro(CueScene):
                 ReplacementTransform(shift_eq, eq_shot2),
                 run_time=0.8,
             )
-            self.play(Create(shot2), run_time=2.2, rate_func=linear)
+            self.play(Create(shot2_pre), run_time=1.8, rate_func=linear)
             self.play(
+                Create(shot2_post, rate_func=linear),
                 Flash(gw["targets"][0].get_center(), color=YELLOW, line_length=0.32, num_lines=12),
                 gw["targets"][0].animate.set_opacity(0.25),
                 e_lbl.animate.set_opacity(0.25),
-                run_time=0.6,
+                run_time=0.65,
             )
 
         self.clear_stage(run_time=0.7)
@@ -252,7 +256,14 @@ class S01Intro(CueScene):
 
         with self.cue("s01_12"):
             self.play(FadeIn(left_hdr), Create(left_ul), Create(divider), run_time=0.7)
-            self.play(LaggedStart(*[FadeIn(r, shift=UP * 0.12) for r in allowed_rows], lag_ratio=0.22), run_time=2.2)
+            self.sync_to_word(["arithmetic"], min_t=1.5, fallback=2.6)
+            self.play(FadeIn(allowed_rows[0], shift=UP * 0.12), run_time=0.55)
+            self.sync_to_word(["powers", "square"], min_t=2.8, fallback=3.9)
+            self.play(FadeIn(allowed_rows[1], shift=UP * 0.12), run_time=0.55)
+            self.sync_to_word(["logarithms", "log"], min_t=4.5, fallback=5.8)
+            self.play(FadeIn(allowed_rows[2], shift=UP * 0.12), run_time=0.55)
+            self.sync_to_word(["sine", "sin"], min_t=6.5, fallback=8.0)
+            self.play(FadeIn(allowed_rows[3], shift=UP * 0.12), FadeIn(allowed_rows[4], shift=UP * 0.10), run_time=0.65)
 
         right_hdr = serif("Not Allowed", font_size=36, color=RED).move_to([3.3, 2.85, 0])
         right_ul = Line(LEFT * 2.2, RIGHT * 2.2, color=GRAY_DIM, stroke_width=1.3).next_to(right_hdr, DOWN, buff=0.14)

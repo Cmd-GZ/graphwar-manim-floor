@@ -44,6 +44,9 @@ class CueScene(Scene):
         self._cues_by_id: Dict[str, dict] = {}
         self._timings_override: Dict[str, float] = {}
         self._tts_durations: Dict[str, float] = {}
+        self._word_timings: Dict[str, List[dict]] = {}
+        self._active_cue_id: str | None = None
+        self._active_cue_start: float = 0.0
         self._cue_log: List[dict] = []
 
         if SUBTITLES_EN_PATH.is_file():
@@ -57,7 +60,7 @@ class CueScene(Scene):
             with open(override_path, "r", encoding="utf-8") as f:
                 self._timings_override = json.load(f)
 
-        # Auto-discover synthesized TTS WAV durations for frame-accurate audio-driven timing
+        # Auto-discover synthesized TTS WAV durations & word-level timestamps
         tts_env = os.environ.get("GRAPHWAR_TTS_DIR", "").strip()
         if tts_env.lower() != "none":
             tts_dir = Path(tts_env) if tts_env else (_PROJECT_ROOT / "build" / "tts_audio" / "charon")
@@ -68,11 +71,53 @@ class CueScene(Scene):
                     for cid, info in mdata.items():
                         if isinstance(info, dict) and "duration" in info:
                             self._tts_durations[cid] = float(info["duration"])
+                words_p = tts_dir / "_words.json"
+                if words_p.is_file():
+                    wdata = json.loads(words_p.read_text(encoding="utf-8"))
+                    for cid, info in wdata.items():
+                        if isinstance(info, dict) and "words" in info:
+                            self._word_timings[cid] = info["words"]
                 for cid in self._cues_by_id:
                     if cid not in self._tts_durations:
                         wp = tts_dir / f"{cid}.wav"
                         if wp.is_file():
                             self._tts_durations[cid] = _probe_wav_duration_stdlib(wp)
+
+    def word_offset(
+        self,
+        cue_id: str,
+        keywords: List[str],
+        min_t: float = 0.0,
+        fallback: float = 0.0,
+    ) -> float:
+        """Return exact spoken offset (seconds from cue start) of first matching keyword >= min_t."""
+        words = self._word_timings.get(cue_id, [])
+        targets = {k.lower().strip() for k in keywords}
+        for w in words:
+            t = float(w.get("start", 0.0))
+            if t < min_t:
+                continue
+            tok = str(w.get("tok", "")).lower()
+            raw = str(w.get("word", "")).lower().strip(".,;:!?\"'()")
+            if tok in targets or raw in targets or any(tok.startswith(k) for k in targets if len(k) >= 4):
+                return t
+        return fallback
+
+    def sync_to_word(
+        self,
+        keywords: List[str],
+        min_t: float = 0.0,
+        fallback: float = 0.0,
+        lead: float = 0.12,
+    ) -> None:
+        """Inside a `with self.cue(...)` block, wait cleanly until just before Charon says `keywords`."""
+        if not self._active_cue_id:
+            return
+        target_off = self.word_offset(self._active_cue_id, keywords, min_t=min_t, fallback=fallback)
+        elapsed = float(self.renderer.time) - self._active_cue_start
+        delta = (target_off - lead) - elapsed
+        if delta > 0.06:
+            self.wait(delta)
 
     def estimate_cue_duration(self, cue_id: str) -> float:
         if cue_id in self._timings_override:
@@ -96,7 +141,12 @@ class CueScene(Scene):
     def cue(self, cue_id: str, min_tail_wait: float = 0.25) -> Iterator[None]:
         """Synchronize a block of Manim animations with one standalone subtitle/audio cue."""
         start_t = float(self.renderer.time)
-        yield
+        self._active_cue_id = cue_id
+        self._active_cue_start = start_t
+        try:
+            yield
+        finally:
+            self._active_cue_id = None
         now_t = float(self.renderer.time)
         elapsed = now_t - start_t
         target = self.estimate_cue_duration(cue_id)

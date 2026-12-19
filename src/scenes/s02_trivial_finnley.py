@@ -96,14 +96,19 @@ class S02TrivialAndFinnley(CueScene):
             self.play(Create(curve), FadeIn(n_lbl), run_time=1.2)
 
         with self.cue("s02_04"):
-            for N in (3, 10, 25, 60):
+            for N, kws, min_t, fb in [
+                (3, ["three", "3"], 1.5, 2.5),
+                (10, ["ten", "10"], 2.8, 3.9),
+                (25, ["twenty", "25"], 3.8, 5.0),
+                (60, ["sixty", "60"], 5.0, 6.4),
+            ]:
+                self.sync_to_word(kws, min_t=min_t, fallback=fb, lead=0.15)
                 nxt_curve = plot_continuous_curve(
                     ax, lambda x, n=N: floor_fourier(x, n), samples=1600, color=BLUE, stroke_width=2.8, y_clamp=(-2.6, 2.6)
                 )
                 nxt_n = mtex(rf"N = {N}", font_size=34, color=BLUE).move_to(n_lbl)
-                self.play(Transform(curve, nxt_curve), ReplacementTransform(n_lbl, nxt_n), run_time=1.05)
+                self.play(Transform(curve, nxt_curve), ReplacementTransform(n_lbl, nxt_n), run_time=0.85)
                 n_lbl = nxt_n
-                self.wait(0.25)
 
         with self.cue("s02_05"):
             self.wait(0.4)

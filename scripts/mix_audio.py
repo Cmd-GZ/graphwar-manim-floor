@@ -186,17 +186,17 @@ def mix_with_sidechain_ducking(
     voice_wav: Path,
     bgm_wav: Path,
     out_m4a: Path,
-    bgm_db: float = -20.5,
+    bgm_db: float = -14.5,
 ) -> None:
-    """Mix voice + BGM with smooth voice-triggered sidechain ducking and -14 LUFS master norm."""
+    """Mix voice + BGM matching Finnley's warm steady balance (~-16 dB under speech) and -14 LUFS norm."""
     out_m4a.parent.mkdir(parents=True, exist_ok=True)
     # 1. Split voice into [v_main] + [v_sc]
-    # 2. Lower BGM bed by bgm_db and duck 4-5 dB further whenever voice speaks
+    # 2. Steady warm BGM bed (-14.5 dB) with ultra-gentle ~2 dB sidechain dip under speech
     # 3. Sum voice + ducked BGM and apply EBU R128 loudnorm (-14 LUFS for YouTube/Bilibili)
     fc = (
         f"[0:a]asplit=2[v_main][v_sc];"
         f"[1:a]volume={bgm_db}dB[bgm_bed];"
-        f"[bgm_bed][v_sc]sidechaincompress=threshold=0.015:ratio=4.0:attack=120:release=850:makeup=1[bgm_duck];"
+        f"[bgm_bed][v_sc]sidechaincompress=threshold=0.04:ratio=1.5:attack=180:release=750:makeup=1[bgm_duck];"
         f"[v_main][bgm_duck]amix=inputs=2:duration=longest:dropout_transition=2:normalize=0,"
         f"loudnorm=I=-14:TP=-1.5:LRA=11[out]"
     )
@@ -261,7 +261,7 @@ def main() -> None:
     ap.add_argument("-q", "--quality", choices=["l", "m", "h", "k"], default="l")
     ap.add_argument("--tts-dir", type=Path, default=ROOT / "build" / "tts_audio" / "charon")
     ap.add_argument("--tracks-json", type=Path, default=ROOT / "assets" / "bgm" / "tracks.json")
-    ap.add_argument("--bgm-db", type=float, default=-20.5, help="BGM bed attenuation relative to voice (dB)")
+    ap.add_argument("--bgm-db", type=float, default=-14.5, help="BGM bed attenuation relative to voice (dB)")
     ap.add_argument("--no-bgm", action="store_true", help="Export voice-only master without BGM")
     ap.add_argument("--out-audio", type=Path, default=None, help="Output master .m4a path")
     ap.add_argument("--mux-in", type=Path, default=None, help="Optional video MP4 to mux master audio onto")

@@ -1,18 +1,10 @@
 #!/usr/bin/env python3
-"""Gemini API TTS generator with SHA-256 caching, loudness normalization, and voice auditioning.
+"""Gemini API TTS generator with ZERO-CLIPPING envelope trimming, raw archiving,
+SHA-256 caching, optional 2-cue batching (using faster-whisper boundary alignment),
+and loudness normalization.
 
 Reads GEMINI_API_KEY (or GOOGLE_API_KEY) from environment or local `.env` (gitignored).
 Never prints or logs the API key.
-
-Usage:
-    # 1. List available TTS models on your API key
-    python3 scripts/tts_gemini.py --list-models
-
-    # 2. Generate 4 candidate voice auditions (~$0.02 total)
-    python3 scripts/tts_gemini.py --audition
-
-    # 3. Generate all 124 cues for the chosen voice (cached in build/tts_audio/<voice>/)
-    python3 scripts/tts_gemini.py --voice Charon --all
 """
 
 from __future__ import annotations
@@ -25,12 +17,13 @@ import json
 import os
 import re
 import subprocess
-import sys
 import time
 import urllib.error
 import urllib.request
 import wave
 from pathlib import Path
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_STYLE = (
@@ -140,22 +133,68 @@ def pcm_to_wav_bytes(raw_bytes: bytes, mime_type: str) -> bytes:
     buf = io.BytesIO()
     with wave.open(buf, "wb") as wf:
         wf.setnchannels(1)
-        wf.setsampwidth(2)  # 16-bit signed LE PCM
+        wf.setsampwidth(2)
         wf.setframerate(rate)
         wf.writeframes(raw_bytes)
     return buf.getvalue()
 
 
+def read_wav_f32(wav_path: Path) -> tuple[np.ndarray, int]:
+    with wave.open(str(wav_path), "rb") as wf:
+        sr = wf.getframerate()
+        nch = wf.getnchannels()
+        pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
+        if nch > 1:
+            pcm = pcm.reshape(-1, nch).mean(axis=1)
+    return pcm, sr
+
+
+def write_wav_f32(wav_path: Path, samples: np.ndarray, sr: int) -> None:
+    wav_path.parent.mkdir(parents=True, exist_ok=True)
+    pcm16 = (np.clip(samples, -1.0, 1.0) * 32767.0).astype(np.int16)
+    with wave.open(str(wav_path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(pcm16.tobytes())
+
+
+def safe_trim_samples(
+    samples: np.ndarray,
+    sr: int,
+    threshold: float = 0.0010,  # -60 dB: detects even softest initial [ð]/[f]/[s] breath!
+    pre_roll_s: float = 0.080,  # generous 80 ms before first sound
+    post_roll_s: float = 0.140, # generous 140 ms after final release/fricative
+    fade_s: float = 0.006,      # tiny 6 ms cosine taper strictly on outer silent margin
+) -> np.ndarray:
+    """Zero-clipping envelope trimmer: preserves EVERY soft consonant onset and trailing sibilant."""
+    active = np.flatnonzero(np.abs(samples) > threshold)
+    if len(active) == 0:
+        return samples
+    i0 = max(0, int(active[0]) - int(pre_roll_s * sr))
+    i1 = min(len(samples), int(active[-1]) + int(post_roll_s * sr))
+    trimmed = samples[i0:i1].copy()
+
+    # If the source had < 25ms leading silence, pad tiny 25ms zero buffer so onset never clicks
+    lead_pad = max(0, int(0.025 * sr) - int(active[0] - i0))
+    tail_pad = max(0, int(0.045 * sr) - int(i1 - active[-1]))
+    if lead_pad > 0 or tail_pad > 0:
+        trimmed = np.pad(trimmed, (lead_pad, tail_pad), mode="constant")
+
+    fn = min(int(fade_s * sr), len(trimmed) // 8)
+    if fn > 1:
+        ramp = 0.5 * (1.0 - np.cos(np.linspace(0.0, np.pi, fn, dtype=np.float32)))
+        trimmed[:fn] *= ramp
+        trimmed[-fn:] *= ramp[::-1]
+    return trimmed
+
+
 def trim_and_normalize_wav(in_wav: Path, out_wav: Path) -> None:
-    """Trim leading/trailing digital silence gently and normalize to -16 LUFS speech level."""
-    af = (
-        "silenceremove=start_periods=1:start_duration=0.04:start_threshold=-50dB,"
-        "areverse,"
-        "silenceremove=start_periods=1:start_duration=0.06:start_threshold=-50dB,"
-        "areverse,"
-        "apad=pad_dur=0.05,"
-        "loudnorm=I=-16:TP=-1.5:LRA=11"
-    )
+    """Zero-clipping trim + EBU R128 -16 LUFS normalization at 48kHz mono PCM."""
+    samples, sr = read_wav_f32(in_wav)
+    trimmed = safe_trim_samples(samples, sr)
+    tmp_trim = out_wav.with_suffix(".trimmed.wav")
+    write_wav_f32(tmp_trim, trimmed, sr)
     subprocess.run(
         [
             "ffmpeg",
@@ -163,9 +202,9 @@ def trim_and_normalize_wav(in_wav: Path, out_wav: Path) -> None:
             "-loglevel",
             "error",
             "-i",
-            str(in_wav),
+            str(tmp_trim),
             "-af",
-            af,
+            "loudnorm=I=-16:TP=-1.5:LRA=11",
             "-ar",
             "48000",
             "-ac",
@@ -176,39 +215,25 @@ def trim_and_normalize_wav(in_wav: Path, out_wav: Path) -> None:
         ],
         check=True,
     )
+    tmp_trim.unlink(missing_ok=True)
 
 
 def probe_wav_duration(wav_path: Path) -> float:
-    out = subprocess.check_output(
-        [
-            "ffprobe",
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration",
-            "-of",
-            "default=noprint_wrappers=1:nokey=1",
-            str(wav_path),
-        ],
-        text=True,
-    ).strip()
-    return float(out)
+    with wave.open(str(wav_path), "rb") as wf:
+        return wf.getnframes() / float(wf.getframerate())
 
 
-def synthesize_one(
+def call_gemini_tts_raw(
     api_key: str,
     model: str,
     voice: str,
     text: str,
     style: str,
-    out_wav: Path,
-    normalize: bool = True,
     max_retries: int = 5,
-) -> float:
-    """Call Gemini TTS API and write a standard WAV file. Returns duration in seconds."""
+) -> bytes:
+    """Call Gemini TTS API and return standard RIFF WAV bytes (untouched)."""
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
-    # Gemini 3.x+ supports structured speechMetadata; 2.5 preview uses prefix prompt.
     use_structured_style = "2.5" not in model
     if use_structured_style:
         part: dict = {"text": text}
@@ -251,21 +276,9 @@ def synthesize_one(
 
             raw_bytes = base64.b64decode(audio_part["data"])
             mime = audio_part.get("mimeType", "audio/L16;codec=pcm;rate=24000")
-            wav_bytes = pcm_to_wav_bytes(raw_bytes, mime)
-
-            out_wav.parent.mkdir(parents=True, exist_ok=True)
-            if normalize:
-                tmp_raw = out_wav.with_suffix(".raw.wav")
-                tmp_raw.write_bytes(wav_bytes)
-                trim_and_normalize_wav(tmp_raw, out_wav)
-                tmp_raw.unlink(missing_ok=True)
-            else:
-                out_wav.write_bytes(wav_bytes)
-
-            return probe_wav_duration(out_wav)
+            return pcm_to_wav_bytes(raw_bytes, mime)
         except Exception as exc:
             last_err = exc
-            # Fallback if speechMetadata is rejected by a model variant
             if use_structured_style and "speechMetadata" in str(exc):
                 use_structured_style = False
                 prompt_text = f"Read aloud in a {style}:\n{text}" if style else text
@@ -278,28 +291,141 @@ def synthesize_one(
     raise RuntimeError(f"Failed after {max_retries} attempts: {last_err}")
 
 
+def synthesize_one(
+    api_key: str,
+    model: str,
+    voice: str,
+    text: str,
+    style: str,
+    out_wav: Path,
+    raw_wav: Path | None = None,
+    normalize: bool = True,
+) -> float:
+    wav_bytes = call_gemini_tts_raw(api_key, model, voice, text, style)
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    if raw_wav is not None:
+        raw_wav.parent.mkdir(parents=True, exist_ok=True)
+        raw_wav.write_bytes(wav_bytes)
+        src_wav = raw_wav
+    else:
+        src_wav = out_wav.with_suffix(".raw.wav")
+        src_wav.write_bytes(wav_bytes)
+
+    if normalize:
+        trim_and_normalize_wav(src_wav, out_wav)
+        if raw_wav is None:
+            src_wav.unlink(missing_ok=True)
+    else:
+        if src_wav != out_wav:
+            out_wav.write_bytes(wav_bytes)
+            if raw_wav is None:
+                src_wav.unlink(missing_ok=True)
+
+    return probe_wav_duration(out_wav)
+
+
+def _norm_words(s: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+", s.lower())
+
+
+def load_audio_16k(wav_path: Path) -> np.ndarray:
+    """Decode any audio file via ffmpeg to 16kHz mono float32 ndarray (avoids PyAV version quirks)."""
+    raw = subprocess.check_output(
+        [
+            "ffmpeg", "-v", "error", "-i", str(wav_path),
+            "-ar", "16000", "-ac", "1", "-f", "f32le", "-",
+        ]
+    )
+    return np.frombuffer(raw, dtype=np.float32).copy()
+
+
+def find_pair_split_time(
+    pair_wav: Path,
+    text_a: str,
+    text_b: str,
+    whisper_model,
+) -> tuple[float, float, float]:
+    """Use faster-whisper word timestamps + energy valley to locate exact silence split between A and B.
+
+    Returns (split_sec, a_last_end_sec, b_first_start_sec).
+    """
+    audio_16k = load_audio_16k(pair_wav)
+    segments, _ = whisper_model.transcribe(audio_16k, language="en", word_timestamps=True)
+    words: list[dict] = []
+    for seg in segments:
+        for w in (seg.words or []):
+            tok = re.sub(r"[^a-z0-9]", "", w.word.lower())
+            if tok:
+                words.append({"tok": tok, "start": float(w.start), "end": float(w.end)})
+
+    if len(words) < 4:
+        raise RuntimeError(f"Too few recognized words ({len(words)}) in {pair_wav}")
+
+    wa = _norm_words(text_a)
+    wb = _norm_words(text_b)
+    tail_a = wa[-4:] if len(wa) >= 4 else wa
+    head_b = wb[:4] if len(wb) >= 4 else wb
+    expected_idx = int(round(len(words) * (len(wa) / max(1, len(wa) + len(wb)))))
+
+    best_score = -1e9
+    best_i = max(1, min(len(words) - 1, expected_idx))
+    for i in range(max(1, expected_idx - 8), min(len(words), expected_idx + 9)):
+        left_toks = [w["tok"] for w in words[max(0, i - 4) : i]]
+        right_toks = [w["tok"] for w in words[i : min(len(words), i + 4)]]
+        # Match end of A and start of B
+        m_left = sum(1 for a, b in zip(reversed(left_toks), reversed(tail_a)) if a == b)
+        m_right = sum(1 for a, b in zip(right_toks, head_b) if a == b)
+        # Also reward matching in unordered neighborhood (handles "twenty five" vs "25")
+        m_set_l = len(set(left_toks) & set(tail_a))
+        m_set_r = len(set(right_toks) & set(head_b))
+        gap = max(0.0, words[i]["start"] - words[i - 1]["end"])
+        dist_pen = 0.08 * abs(i - expected_idx)
+        score = 3.0 * m_left + 3.0 * m_right + 1.0 * m_set_l + 1.0 * m_set_r + min(2.0, gap * 2.5) - dist_pen
+        if score > best_score:
+            best_score = score
+            best_i = i
+
+    a_end = words[best_i - 1]["end"]
+    b_start = words[best_i]["start"]
+
+    # Refine split to exact lowest-energy window between a_end and b_start!
+    samples, sr = read_wav_f32(pair_wav)
+    lo = max(0, int((a_end - 0.04) * sr))
+    hi = min(len(samples), int((b_start + 0.04) * sr))
+    if hi > lo + int(0.02 * sr):
+        win = max(1, int(0.015 * sr))
+        env = np.convolve(np.abs(samples[lo:hi]), np.ones(win, dtype=np.float32) / win, mode="same")
+        best_pos = lo + int(np.argmin(env))
+        split_sec = best_pos / float(sr)
+    else:
+        split_sec = 0.5 * (a_end + b_start)
+
+    return split_sec, a_end, b_start
+
+
 def load_all_cues(sub_json: Path) -> list[dict]:
     data = json.loads(sub_json.read_text(encoding="utf-8"))
     ordered: list[dict] = []
-    for k, v in data.items():
+    for _, v in data.items():
         if isinstance(v, list):
             ordered.extend(v)
     return ordered
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Gemini API TTS generator for Graphwar Floor video")
+    ap = argparse.ArgumentParser(description="Gemini API TTS generator (zero-clipping v2)")
     ap.add_argument("--list-models", action="store_true", help="List TTS models available on API key")
     ap.add_argument("--audition", action="store_true", help="Generate 4 candidate voice audition WAVs")
     ap.add_argument("--all", action="store_true", help="Generate all cues from subtitles/en.json")
+    ap.add_argument("--batch-pairs", action="store_true", help="Synthesize 2 cues per API call (halves RPD!) and split at exact silence boundary")
     ap.add_argument("--cues", nargs="*", help="Generate specific cue IDs (e.g. s01_01 s01_02)")
     ap.add_argument("--model", default="", help="Override Gemini TTS model name")
     ap.add_argument("--voice", default="Charon", help="Prebuilt voice name (default: Charon)")
     ap.add_argument("--style", default=DEFAULT_STYLE, help="Delivery style prompt")
     ap.add_argument("--subtitles", default=str(ROOT / "subtitles" / "en.json"))
     ap.add_argument("--out-dir", default="", help="Output directory override")
-    ap.add_argument("--sleep", type=float, default=0.35, help="Delay between requests (seconds)")
-    ap.add_argument("--no-normalize", action="store_true", help="Skip silence trim & loudness normalization")
+    ap.add_argument("--sleep", type=float, default=5.8, help="Delay between API requests (seconds)")
+    ap.add_argument("--no-normalize", action="store_true", help="Skip trim & loudness normalization")
     args = ap.parse_args()
 
     api_key = load_api_key()
@@ -309,8 +435,6 @@ def main() -> None:
         print("Available TTS models:")
         for m in models:
             print(f"  - {m}")
-        if not models:
-            print("  (none matched 'tts'; check API access)")
         return
 
     model = args.model or pick_default_model(api_key)
@@ -342,47 +466,114 @@ def main() -> None:
         ap.error("Specify one of --list-models, --audition, --all, or --cues ...")
 
     out_dir = Path(args.out_dir) if args.out_dir else (ROOT / "build" / "tts_audio" / args.voice.lower())
+    raw_dir = out_dir.parent / f"{out_dir.name}_raw"
     out_dir.mkdir(parents=True, exist_ok=True)
+    raw_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / "_manifest.json"
     manifest: dict[str, dict] = (
         json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     )
 
-    total_dur = 0.0
-    generated = 0
-    for idx, cue in enumerate(cues, start=1):
-        cid = cue["id"]
-        spoken = cue.get("spoken") or cue["text"]
-        cache_key = hashlib.sha256(
-            f"{model}|{args.voice}|{args.style}|{spoken}|{not args.no_normalize}".encode("utf-8")
+    # Cache key v2 forces clean unclipped re-synthesis over legacy v1 clipped files!
+    def _ckey(spoken: str) -> str:
+        return hashlib.sha256(
+            f"v2_noclip|{model}|{args.voice}|{args.style}|{spoken}|{not args.no_normalize}".encode("utf-8")
         ).hexdigest()[:16]
+
+    pending: list[dict] = []
+    for c in cues:
+        cid = c["id"]
+        sp = c.get("spoken") or c["text"]
         out_wav = out_dir / f"{cid}.wav"
-
-        if out_wav.exists() and manifest.get(cid, {}).get("key") == cache_key:
-            dur = manifest[cid]["duration"]
-            total_dur += dur
+        if out_wav.exists() and manifest.get(cid, {}).get("key") == _ckey(sp):
             continue
+        pending.append(c)
 
-        dur = synthesize_one(
-            api_key=api_key,
-            model=model,
-            voice=args.voice,
-            text=spoken,
-            style=args.style,
-            out_wav=out_wav,
-            normalize=not args.no_normalize,
-        )
-        manifest[cid] = {"key": cache_key, "duration": round(dur, 4), "spoken": spoken}
-        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
-        total_dur += dur
-        generated += 1
-        print(f"  [{idx:3d}/{len(cues)}] {cid} -> {dur:5.2f}s (generated)", flush=True)
-        time.sleep(args.sleep)
+    print(f"Total cues: {len(cues)}, already v2-cached: {len(cues) - len(pending)}, pending: {len(pending)}", flush=True)
 
-    print(
-        f"Done: {len(cues)} cues ({generated} newly synthesized, {len(cues) - generated} cached), "
-        f"total speech={total_dur:.1f}s -> {out_dir}"
-    )
+    if args.batch_pairs and pending:
+        from faster_whisper import WhisperModel
+
+        print("Loading faster-whisper base.en on CPU for exact pair boundary alignment...", flush=True)
+        wmodel = WhisperModel("base.en", device="cpu", compute_type="int8")
+
+        i = 0
+        call_num = 0
+        total_calls = (len(pending) + 1) // 2
+        while i < len(pending):
+            if i + 1 < len(pending):
+                c1, c2 = pending[i], pending[i + 1]
+                call_num += 1
+                sp1 = c1.get("spoken") or c1["text"]
+                sp2 = c2.get("spoken") or c2["text"]
+                # Use Gemini 3.8 inline <long pause> tag to ensure a clean silent valley between cues
+                combined = f"{sp1} <long pause> {sp2}"
+                pair_raw = raw_dir / f"pair_{c1['id']}_{c2['id']}.wav"
+                if not pair_raw.is_file() or pair_raw.stat().st_size < 4000:
+                    wav_bytes = call_gemini_tts_raw(api_key, model, args.voice, combined, args.style)
+                    pair_raw.write_bytes(wav_bytes)
+
+                split_s, a_end, b_start = find_pair_split_time(pair_raw, sp1, sp2, wmodel)
+                gap_ms = (b_start - a_end) * 1000.0
+                samples, sr = read_wav_f32(pair_raw)
+                split_idx = max(1, min(len(samples) - 1, int(round(split_s * sr))))
+
+                raw1 = raw_dir / f"{c1['id']}.wav"
+                raw2 = raw_dir / f"{c2['id']}.wav"
+                write_wav_f32(raw1, samples[:split_idx], sr)
+                write_wav_f32(raw2, samples[split_idx:], sr)
+
+                w1 = out_dir / f"{c1['id']}.wav"
+                w2 = out_dir / f"{c2['id']}.wav"
+                trim_and_normalize_wav(raw1, w1)
+                trim_and_normalize_wav(raw2, w2)
+                d1, d2 = probe_wav_duration(w1), probe_wav_duration(w2)
+
+                manifest[c1["id"]] = {"key": _ckey(sp1), "duration": round(d1, 4), "spoken": sp1}
+                manifest[c2["id"]] = {"key": _ckey(sp2), "duration": round(d2, 4), "spoken": sp2}
+                manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+                print(
+                    f"  [pair {call_num:2d}/{total_calls}] {c1['id']} ({d1:5.2f}s) | gap={gap_ms:5.0f}ms | {c2['id']} ({d2:5.2f}s)",
+                    flush=True,
+                )
+                i += 2
+            else:
+                c1 = pending[i]
+                call_num += 1
+                sp1 = c1.get("spoken") or c1["text"]
+                w1 = out_dir / f"{c1['id']}.wav"
+                r1 = raw_dir / f"{c1['id']}.wav"
+                d1 = synthesize_one(api_key, model, args.voice, sp1, args.style, w1, raw_wav=r1, normalize=not args.no_normalize)
+                manifest[c1["id"]] = {"key": _ckey(sp1), "duration": round(d1, 4), "spoken": sp1}
+                manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+                print(f"  [solo {call_num:2d}/{total_calls}] {c1['id']} ({d1:5.2f}s)", flush=True)
+                i += 1
+            if i < len(pending):
+                time.sleep(args.sleep)
+    else:
+        for idx, cue in enumerate(pending, start=1):
+            cid = cue["id"]
+            spoken = cue.get("spoken") or cue["text"]
+            out_wav = out_dir / f"{cid}.wav"
+            raw_wav = raw_dir / f"{cid}.wav"
+            dur = synthesize_one(
+                api_key=api_key,
+                model=model,
+                voice=args.voice,
+                text=spoken,
+                style=args.style,
+                out_wav=out_wav,
+                raw_wav=raw_wav,
+                normalize=not args.no_normalize,
+            )
+            manifest[cid] = {"key": _ckey(spoken), "duration": round(dur, 4), "spoken": spoken}
+            manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+            print(f"  [{idx:3d}/{len(pending)}] {cid} -> {dur:5.2f}s (generated)", flush=True)
+            if idx < len(pending):
+                time.sleep(args.sleep)
+
+    tot = sum(manifest[c["id"]]["duration"] for c in cues if c["id"] in manifest)
+    print(f"Done: {len(cues)} cues ready (total speech={tot:.1f}s) -> {out_dir}")
 
 
 if __name__ == "__main__":
