@@ -12,10 +12,14 @@ BEATS_BUILD_DIR = ROOT_DIR / "build" / "cues"
 BG_COLOR = "#000000"
 WHITE = "#FFFFFF"
 GRAY_LIGHT = "#CCCCCC"
-GRAY_AXIS = "#888888"
+GRAY_AXIS = "#A8A8A8"
 GRAY_DIM = "#555555"
 
-GRID_BLUE = "#1B4965"       # Iconic subtle deep-blue 3B1B grid on pure black
+# Authentic 3Blue1Brown NumberPlane grid colors (major blue + faded minor sub-grid)
+GRID_MAJOR = "#2486A8"      # Crisp 3B1B cyan-blue major gridlines
+GRID_MINOR = "#14485E"      # Subtle half-unit minor sub-gridlines
+GRID_BLUE = GRID_MAJOR      # Backwards-compatible alias
+
 BLUE = "#58C4DD"            # Classic Manim BLUE (primary curves)
 BLUE_B = "#9CDCEB"
 BLUE_D = "#29ABCA"
@@ -29,9 +33,10 @@ PURPLE = "#9A72AC"
 
 MONO_FONT = "JetBrainsMono Nerd Font"
 
-# Reserve bottom ~13.5% (y < -2.92) strictly clear for external EN / EN+ZH subtitles
-SAFE_BOTTOM = -2.92
-SAFE_TOP = 3.35
+# Reserve bottom ~19.5% (y < -2.42) strictly clear for Manim LaTeX subtitles (or external SRT/CC)
+SAFE_BOTTOM = -2.42
+SAFE_TOP = 3.40
+SUBTITLE_Y = -3.30
 
 # Shared LaTeX template (Computer Modern serif + full AMS math)
 TEX_TEMPLATE = TexTemplate()

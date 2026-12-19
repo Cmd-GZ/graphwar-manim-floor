@@ -16,13 +16,13 @@ from manim import (
     Dot,
     FadeIn,
     FadeOut,
-    FadeTransform,
     Flash,
     GrowFromCenter,
     LaggedStart,
     LEFT,
     Line,
     ORIGIN,
+    ReplacementTransform,
     RIGHT,
     Transform,
     UP,
@@ -67,9 +67,9 @@ class S01Intro(CueScene):
         # ------------------------------------------------------------------
         # Opening: pure black, exact floor staircase + crisp title
         # ------------------------------------------------------------------
-        ax_intro = make_axes((-4.2, 4.2, 1), (-3.5, 3.5, 1), x_length=10.5, y_length=5.6, include_numbers=False)
-        ax_intro.move_to([0, 0.35, 0])
-        grid_intro = make_blue_grid(ax_intro, color="#122B38", stroke_width=0.7)
+        ax_intro = make_axes((-4.4, 4.4, 1), (-2.8, 2.8, 1), x_length=10.8, y_length=5.2, include_numbers=False)
+        ax_intro.move_to([0, 0.45, 0])
+        grid_intro = make_blue_grid(ax_intro, major_opacity=0.45, minor_opacity=0.22)
         floor_intro = make_exact_floor_segments(
             ax_intro, -4.0, 4.0, color=GOLD, dashed=False, stroke_width=3.2, show_endpoints=True
         )
@@ -111,13 +111,13 @@ class S01Intro(CueScene):
         ]
 
         gw = make_graphwar_plane(
-            x_length=9.0,
+            x_length=8.4,
             x_range=(-25, 25, 5),
             y_range=(-15, 15, 5),
             obstacles=obstacles,
             shooter=shooter,
             targets=[target],
-            center=(0.0, 0.25, 0.0),
+            center=(0.0, 0.45, 0.0),
         )
         ax = gw["axes"]
         gw_title = serif("Graphwar", font_size=40, color=WHITE).move_to([0, 3.45, 0])
@@ -154,7 +154,7 @@ class S01Intro(CueScene):
         )
 
         with self.cue("s01_06"):
-            self.play(FadeTransform(gw_title, eq_top), Create(raw_line), run_time=1.2)
+            self.play(ReplacementTransform(gw_title, eq_top), Create(raw_line), run_time=1.2)
 
         # Shift raw_line vertically by dy = y0 - f1(x0) = -3.5 - (-4.75) = +1.25
         shift_dy = shooter[1] - f1(shooter[0])
@@ -176,7 +176,7 @@ class S01Intro(CueScene):
 
         with self.cue("s01_07"):
             self.play(
-                FadeTransform(eq_top, shift_eq),
+                ReplacementTransform(eq_top, shift_eq),
                 Transform(raw_line, shifted_full),
                 Create(shift_arrow),
                 run_time=1.4,
@@ -190,7 +190,7 @@ class S01Intro(CueScene):
             num_dashes=32,
         )
         with self.cue("s01_08"):
-            self.play(FadeOut(shift_arrow), FadeTransform(raw_line, right_ray_preview), run_time=0.9)
+            self.play(FadeOut(shift_arrow), ReplacementTransform(raw_line, right_ray_preview), run_time=0.9)
 
         # Shot 1: ACTUALLY hits obstacle #2 and carves a black crater!
         xs1, ys1, _ = simulate_gw1_normal(f1, shooter[0], shooter[1], x_max=24.5, obstacles=obstacles)
@@ -216,7 +216,7 @@ class S01Intro(CueScene):
             self.play(
                 FadeOut(shot1),
                 crater.animate.set_stroke(opacity=0),
-                FadeTransform(shift_eq, eq_shot2),
+                ReplacementTransform(shift_eq, eq_shot2),
                 run_time=0.8,
             )
             self.play(Create(shot2), run_time=2.2, rate_func=linear)
@@ -238,9 +238,9 @@ class S01Intro(CueScene):
 
         self.play(FadeOut(q_hook), run_time=0.45)
 
-        left_hdr = serif("Allowed", font_size=36, color=GREEN).move_to([-3.3, 2.75, 0])
+        left_hdr = serif("Allowed", font_size=36, color=GREEN).move_to([-3.3, 2.85, 0])
         left_ul = Line(LEFT * 2.2, RIGHT * 2.2, color=GRAY_DIM, stroke_width=1.3).next_to(left_hdr, DOWN, buff=0.14)
-        divider = Line([0, 2.95, 0], [0, -2.35, 0], color=GRAY_DIM, stroke_width=1.2)
+        divider = Line([0, 3.05, 0], [0, -2.10, 0], color=GRAY_DIM, stroke_width=1.2)
 
         allowed_rows = VGroup(
             mtex(r"+ \quad - \quad \times \quad \div", font_size=40, color=WHITE),
@@ -248,13 +248,13 @@ class S01Intro(CueScene):
             mtex(r"\ln x \qquad \log x \qquad e^x", font_size=38, color=WHITE),
             mtex(r"\sin x \qquad \cos x \qquad \tan x", font_size=38, color=WHITE),
             serif(r"(plus constants $\pi$ and $e$)", font_size=26, color=GRAY_AXIS),
-        ).arrange(DOWN, buff=0.44).move_to([-3.3, -0.05, 0])
+        ).arrange(DOWN, buff=0.40).move_to([-3.3, 0.15, 0])
 
         with self.cue("s01_12"):
             self.play(FadeIn(left_hdr), Create(left_ul), Create(divider), run_time=0.7)
             self.play(LaggedStart(*[FadeIn(r, shift=UP * 0.12) for r in allowed_rows], lag_ratio=0.22), run_time=2.2)
 
-        right_hdr = serif("Not Allowed", font_size=36, color=RED).move_to([3.3, 2.75, 0])
+        right_hdr = serif("Not Allowed", font_size=36, color=RED).move_to([3.3, 2.85, 0])
         right_ul = Line(LEFT * 2.2, RIGHT * 2.2, color=GRAY_DIM, stroke_width=1.3).next_to(right_hdr, DOWN, buff=0.14)
 
         forb_items = [
@@ -264,7 +264,7 @@ class S01Intro(CueScene):
             mtex(r"\operatorname{sgn}(x)", font_size=36, color=RED),
             serif(r"piecewise \texttt{if}", font_size=34, color=RED),
         ]
-        forb_col = VGroup(*forb_items).arrange(DOWN, buff=0.42).move_to([3.3, 0.0, 0])
+        forb_col = VGroup(*forb_items).arrange(DOWN, buff=0.40).move_to([3.3, 0.20, 0])
         slashes = VGroup(
             *[
                 Line(
@@ -287,13 +287,13 @@ class S01Intro(CueScene):
         # ------------------------------------------------------------------
         # Breakpoints of exact floor(x) & The Two Subquestions
         # ------------------------------------------------------------------
-        f_ax = make_axes((-3.2, 3.2, 1), (-3.2, 3.2, 1), x_length=6.4, y_length=5.2, font_size=20)
-        f_ax.move_to([0, 0.25, 0])
+        f_ax = make_axes((-3.2, 3.2, 1), (-2.6, 2.6, 1), x_length=8.2, y_length=4.7, font_size=20)
+        f_ax.move_to([0, 0.35, 0])
         f_grid = make_blue_grid(f_ax)
         f_exact = make_exact_floor_segments(
             f_ax, -3.0, 3.0, color=GOLD, dashed=False, stroke_width=3.2, show_endpoints=True
         )
-        f_lbl = mtex(r"y = \lfloor x \rfloor", font_size=38, color=GOLD).next_to(f_ax, UP, buff=0.16)
+        f_lbl = mtex(r"y = \lfloor x \rfloor", font_size=36, color=GOLD).next_to(f_ax, UP, buff=0.14)
 
         with self.cue("s01_14"):
             self.play(FadeIn(f_grid), Create(f_ax), Write(f_lbl), run_time=1.0)

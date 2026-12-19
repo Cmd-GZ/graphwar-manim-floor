@@ -18,10 +18,10 @@ from manim import (
     DOWN,
     FadeIn,
     FadeOut,
-    FadeTransform,
     LEFT,
     Line,
     Rectangle,
+    ReplacementTransform,
     RIGHT,
     Transform,
     UP,
@@ -73,14 +73,14 @@ class S02TrivialAndFinnley(CueScene):
 
         fourier_eq = mtex(
             r"\lfloor x \rfloor \approx x - \frac{1}{2} + \frac{1}{\pi}\sum_{n=1}^{N}\frac{\sin(2n\pi x)}{n}",
-            font_size=38,
+            font_size=36,
             color=WHITE,
-        ).move_to([0, 3.05, 0])
+        ).move_to([0, 3.18, 0])
 
-        ax = make_axes((-2.5, 2.5, 1), (-3.2, 2.8, 1), x_length=8.6, y_length=4.7, font_size=20)
-        ax.move_to([0, -0.25, 0])
+        ax = make_axes((-3.2, 3.2, 1), (-2.6, 2.6, 1), x_length=9.2, y_length=4.55, font_size=19)
+        ax.move_to([0, 0.08, 0])
         grid = make_blue_grid(ax)
-        exact = make_exact_floor_segments(ax, -2.5, 2.5, color=GOLD, dashed=True, stroke_width=2.2)
+        exact = make_exact_floor_segments(ax, -3.2, 3.2, color=GOLD, dashed=True, stroke_width=2.2)
 
         with self.cue("s02_02"):
             self.play(Write(fourier_eq), run_time=1.4)
@@ -88,9 +88,9 @@ class S02TrivialAndFinnley(CueScene):
 
         # Single-VMobject curve on fixed 1600-point grid -> smooth vertical in-place morph!
         curve = plot_continuous_curve(
-            ax, lambda x: floor_fourier(x, 1), samples=1600, color=BLUE, stroke_width=3.0, y_clamp=(-3.2, 2.8)
+            ax, lambda x: floor_fourier(x, 1), samples=1600, color=BLUE, stroke_width=3.0, y_clamp=(-2.6, 2.6)
         )
-        n_lbl = mtex(r"N = 1", font_size=34, color=BLUE).move_to(ax.c2p(-1.85, 2.15))
+        n_lbl = mtex(r"N = 1", font_size=34, color=BLUE).move_to(ax.c2p(-2.25, 1.95))
 
         with self.cue("s02_03"):
             self.play(Create(curve), FadeIn(n_lbl), run_time=1.2)
@@ -98,10 +98,10 @@ class S02TrivialAndFinnley(CueScene):
         with self.cue("s02_04"):
             for N in (3, 10, 25, 60):
                 nxt_curve = plot_continuous_curve(
-                    ax, lambda x, n=N: floor_fourier(x, n), samples=1600, color=BLUE, stroke_width=2.8, y_clamp=(-3.2, 2.8)
+                    ax, lambda x, n=N: floor_fourier(x, n), samples=1600, color=BLUE, stroke_width=2.8, y_clamp=(-2.6, 2.6)
                 )
                 nxt_n = mtex(rf"N = {N}", font_size=34, color=BLUE).move_to(n_lbl)
-                self.play(Transform(curve, nxt_curve), FadeTransform(n_lbl, nxt_n), run_time=1.05)
+                self.play(Transform(curve, nxt_curve), ReplacementTransform(n_lbl, nxt_n), run_time=1.05)
                 n_lbl = nxt_n
                 self.wait(0.25)
 
@@ -110,15 +110,15 @@ class S02TrivialAndFinnley(CueScene):
 
         # Point cleanly to ripple error with minimal 3B1B arrow + serif note
         err_arrow = Arrow(
-            ax.c2p(1.45, 0.35),
-            ax.c2p(1.06, 0.96),
+            ax.c2p(2.35, 0.35),
+            ax.c2p(1.08, 0.96),
             buff=0.06,
             color=RED,
             stroke_width=2.2,
-            max_tip_length_to_length_ratio=0.18,
+            max_tip_length_to_length_ratio=0.14,
         )
-        err_lbl = serif(r"error $\approx 0.02$ away from $\mathbb{Z}$", font_size=26, color=RED)
-        err_lbl.next_to(err_arrow.get_start(), DOWN, buff=0.10)
+        err_lbl = serif(r"error $\approx 0.02$\\away from $\mathbb{Z}$", font_size=24, color=RED)
+        err_lbl.next_to(ax, RIGHT, buff=0.35).shift(UP * 0.25)
 
         with self.cue("s02_06"):
             self.play(Create(err_arrow), FadeIn(err_lbl), run_time=1.0)
@@ -127,25 +127,27 @@ class S02TrivialAndFinnley(CueScene):
         main_grp = VGroup(grid, ax, exact, curve, n_lbl)
         self.play(FadeOut(VGroup(err_arrow, err_lbl)), run_time=0.4)
 
-        z_ax = make_axes((0.62, 1.38, 0.2), (-0.32, 1.32, 0.5), x_length=4.7, y_length=3.6, include_numbers=False)
-        z_ax.move_to([3.65, -0.35, 0])
-        z_frame = Rectangle(width=5.15, height=4.15, stroke_color=RED, stroke_width=1.4, fill_opacity=0.0).move_to(z_ax)
-        z_title = serif(r"Near $x = 1$ (Gibbs phenomenon)", font_size=26, color=RED).next_to(z_frame, UP, buff=0.16)
-        z_exact = make_exact_floor_segments(z_ax, 0.62, 1.38, color=GOLD, dashed=True, stroke_width=2.0)
+        z_ax = make_axes((0.45, 1.55, 0.25), (-0.25, 1.25, 0.5), x_length=4.5, y_length=3.8, include_numbers=False)
+        z_ax.move_to([3.55, 0.05, 0])
+        z_grid = make_blue_grid(z_ax, major_opacity=0.45, minor_opacity=0.20)
+        z_frame = Rectangle(width=z_ax.x_length + 0.45, height=z_ax.y_length + 0.45, stroke_color=RED, stroke_width=1.4, fill_opacity=0.0).move_to(z_ax)
+        z_title = serif(r"Near $x = 1$ (Gibbs phenomenon)", font_size=25, color=RED).next_to(z_frame, UP, buff=0.14)
+        z_exact = make_exact_floor_segments(z_ax, 0.45, 1.55, color=GOLD, dashed=True, stroke_width=2.0)
         z_curve = plot_continuous_curve(
-            z_ax, lambda x: floor_fourier(x, 60), samples=1200, color=BLUE, stroke_width=2.6, y_clamp=(-0.32, 1.32)
+            z_ax, lambda x: floor_fourier(x, 60), samples=1200, color=BLUE, stroke_width=2.6, y_clamp=(-0.25, 1.25)
         )
 
         with self.cue("s02_07"):
-            self.play(main_grp.animate.scale(0.76).move_to([-3.25, -0.35, 0]), run_time=0.9)
+            self.play(main_grp.animate.scale(0.76).move_to([-3.25, 0.05, 0]), run_time=0.9)
             zoom_rect = DashedVMobject(
-                Rectangle(width=1.05, height=1.25, color=RED, stroke_width=1.6).move_to(ax.c2p(1.0, 0.5)),
+                Rectangle(width=0.95, height=1.15, color=RED, stroke_width=1.6).move_to(ax.c2p(1.0, 0.5)),
                 num_dashes=16,
             )
             self.play(
                 Create(zoom_rect),
                 Create(z_frame),
                 FadeIn(z_title),
+                FadeIn(z_grid),
                 Create(z_ax),
                 Create(z_exact),
                 Create(z_curve),
@@ -154,7 +156,7 @@ class S02TrivialAndFinnley(CueScene):
 
         # Morph zoom curve from N=60 to N=150 so viewer WATCHES overshoot refuse to die!
         z_curve_150 = plot_continuous_curve(
-            z_ax, lambda x: floor_fourier(x, 150), samples=1600, color=BLUE, stroke_width=2.4, y_clamp=(-0.32, 1.32)
+            z_ax, lambda x: floor_fourier(x, 150), samples=1600, color=BLUE, stroke_width=2.4, y_clamp=(-0.25, 1.25)
         )
         n150_note = mtex(r"N = 150", font_size=26, color=GRAY_LIGHT).next_to(z_frame.get_corner(UP + LEFT), DOWN + RIGHT, buff=0.18)
         ov_line = Line(z_ax.c2p(1.008, 1.0), z_ax.c2p(1.008, 1.09), color=RED, stroke_width=3.5)
@@ -177,15 +179,15 @@ class S02TrivialAndFinnley(CueScene):
         # ------------------------------------------------------------------
         # Attempt 2: Sum of Sigmoids — Start with 1 step, sharpen M, then stack!
         # ------------------------------------------------------------------
-        s_ax = make_axes((-3.2, 3.2, 1), (-3.2, 3.0, 1), x_length=8.8, y_length=4.7, font_size=20)
-        s_ax.move_to([0, -0.30, 0])
+        s_ax = make_axes((-3.6, 3.6, 1), (-2.6, 2.6, 1), x_length=9.2, y_length=4.55, font_size=19)
+        s_ax.move_to([0, 0.08, 0])
         s_grid = make_blue_grid(s_ax)
 
-        sig_eq = mtex(r"s(x) = \frac{1}{1 + e^{-Mx}}", font_size=38, color=WHITE).move_to([0, 3.05, 0])
+        sig_eq = mtex(r"s(x) = \frac{1}{1 + e^{-Mx}}", font_size=36, color=WHITE).move_to([0, 3.18, 0])
         sig_c = plot_continuous_curve(
             s_ax, lambda x: 1.0 / (1.0 + np.exp(-2.0 * x)), samples=1000, color=PURPLE, stroke_width=3.2
         )
-        m_lbl = mtex(r"M = 2", font_size=32, color=PURPLE).move_to(s_ax.c2p(-2.2, 1.8))
+        m_lbl = mtex(r"M = 2", font_size=32, color=PURPLE).move_to(s_ax.c2p(-2.3, 1.8))
 
         with self.cue("s02_09"):
             self.play(Write(sig_eq), FadeIn(s_grid), Create(s_ax), run_time=1.1)
@@ -199,17 +201,17 @@ class S02TrivialAndFinnley(CueScene):
                     samples=1000, color=PURPLE, stroke_width=3.2,
                 )
                 nxt_m = mtex(rf"M = {M}", font_size=32, color=PURPLE).move_to(m_lbl)
-                self.play(Transform(sig_c, nxt_s), FadeTransform(m_lbl, nxt_m), run_time=0.95)
+                self.play(Transform(sig_c, nxt_s), ReplacementTransform(m_lbl, nxt_m), run_time=0.95)
                 m_lbl = nxt_m
 
-        sum_eq = mtex(r"\lfloor x \rfloor \approx -26 + \sum_{n=-25}^{25} s(x - n)", font_size=38, color=WHITE).move_to([0, 3.05, 0])
-        s_exact = make_exact_floor_segments(s_ax, -3.0, 3.0, color=GOLD, dashed=True, stroke_width=2.0)
+        sum_eq = mtex(r"\lfloor x \rfloor \approx -26 + \sum_{n=-25}^{25} s(x - n)", font_size=36, color=WHITE).move_to([0, 3.18, 0])
+        s_exact = make_exact_floor_segments(s_ax, -3.6, 3.6, color=GOLD, dashed=True, stroke_width=2.0)
         sig_sum = plot_continuous_curve(
-            s_ax, lambda x: floor_sigmoid_sum(x, M=45.0, n_min=-5, n_max=5), samples=1400, color=GREEN, stroke_width=3.2, y_clamp=(-3.2, 3.0)
+            s_ax, lambda x: floor_sigmoid_sum(x, M=45.0, n_min=-5, n_max=5), samples=1400, color=GREEN, stroke_width=3.2, y_clamp=(-2.6, 2.6)
         )
 
         with self.cue("s02_11"):
-            self.play(FadeTransform(sig_eq, sum_eq), FadeOut(m_lbl), Create(s_exact), run_time=0.9)
+            self.play(ReplacementTransform(sig_eq, sum_eq), FadeOut(m_lbl), Create(s_exact), run_time=0.9)
             self.play(Transform(sig_c, sig_sum), run_time=1.3)
 
         with self.cue("s02_12"):
@@ -270,9 +272,9 @@ class S02TrivialAndFinnley(CueScene):
         dc_shot = make_screenshot(
             "discord_finnley_answers.png",
             caption="Official Graphwar Discord, August 3, 2026",
-            max_width=11.4,
-            max_height=4.5,
-        ).move_to([0, 0.35, 0])
+            max_width=11.0,
+            max_height=4.0,
+        ).move_to([0, 0.70, 0])
 
         with self.cue("s02_14"):
             self.play(FadeIn(dc_shot), run_time=1.0)
@@ -296,52 +298,52 @@ class S02TrivialAndFinnley(CueScene):
         # ------------------------------------------------------------------
         # Plotting Finnley's 1st & 2nd Solutions (Clean in-place morph!)
         # ------------------------------------------------------------------
-        f_ax = make_axes((-2.5, 2.5, 1), (-3.0, 2.6, 1), x_length=8.8, y_length=4.3, font_size=20)
-        f_ax.move_to([0, -0.55, 0])
+        f_ax = make_axes((-3.2, 3.2, 1), (-2.4, 2.4, 1), x_length=8.8, y_length=4.15, font_size=19)
+        f_ax.move_to([0, -0.12, 0])
         f_grid = make_blue_grid(f_ax)
-        f_exact = make_exact_floor_segments(f_ax, -2.5, 2.5, color=GOLD, dashed=True, stroke_width=2.0)
+        f_exact = make_exact_floor_segments(f_ax, -3.2, 3.2, color=GOLD, dashed=True, stroke_width=2.0)
 
-        f1_title = serif("Finnley's First Answer", font_size=30, color=YELLOW).move_to([0, 3.45, 0])
+        f1_title = serif("Finnley's First Answer", font_size=28, color=YELLOW).move_to([0, 3.48, 0])
         f1_eq = mtex(
             r"\lfloor x \rfloor \approx x - \left(\frac{\sin^2(\frac{\pi x}{2})}{1+e^{-500\sin(\pi x)}}"
             r" + \frac{\sin^2(\frac{\pi(x-1)}{2})}{1+e^{500\sin(\pi x)}}"
             r" + 0.1\sin(2\pi x)\!\left(1+0.077\sin\frac{3\pi x}{\sin(\pi x)}\right)\right)",
-            font_size=24,
+            font_size=23,
             color=WHITE,
-        ).move_to([0, 2.55, 0])
-        f1_curve = plot_continuous_curve(f_ax, finnley_1, samples=1600, color=YELLOW, stroke_width=2.8, y_clamp=(-3.0, 2.6))
+        ).move_to([0, 2.68, 0])
+        f1_curve = plot_continuous_curve(f_ax, finnley_1, samples=1600, color=YELLOW, stroke_width=2.8, y_clamp=(-2.4, 2.4))
 
         with self.cue("s02_16"):
             self.play(FadeIn(f1_title), Write(f1_eq), run_time=1.5)
             self.play(FadeIn(f_grid), Create(f_ax), Create(f_exact), Create(f1_curve), run_time=1.4)
 
-        f1_err = serif(r"max error $\approx 0.02$ \;(dist $> 0.05$ from $\mathbb{Z}$)", font_size=26, color=YELLOW)
-        f1_err.move_to(f_ax.c2p(-1.1, 2.05))
+        f1_err = serif(r"max error $\approx 0.02$\\(dist $> 0.05$ from $\mathbb{Z}$)", font_size=23, color=YELLOW)
+        f1_err.next_to(f_ax, LEFT, buff=0.38).shift(UP * 0.85)
         with self.cue("s02_17"):
             self.play(FadeIn(f1_err), run_time=0.7)
 
-        f2_title = serif("Finnley's Second Answer", font_size=30, color=TEAL).move_to([0, 3.45, 0])
+        f2_title = serif("Finnley's Second Answer", font_size=28, color=TEAL).move_to([0, 3.48, 0])
         f2_eq = mtex(
             r"\lfloor x \rfloor \approx x - \frac{1}{2}"
             r" + \frac{2 - \frac{4}{1+e^{-1.9\tan(\frac{\pi(x-1/2)}{2})}}}{3 + e^{-500\cos(\pi(x-1/2))}}"
             r" + \frac{2 - \frac{4}{1+e^{-1.9\tan(\frac{\pi(x-3/2)}{2})}}}{3 + e^{500\cos(\pi(x-1/2))}}",
-            font_size=25,
+            font_size=24,
             color=WHITE,
-        ).move_to([0, 2.55, 0])
-        f2_curve = plot_continuous_curve(f_ax, finnley_2, samples=1600, color=TEAL, stroke_width=2.8, y_clamp=(-3.0, 2.6))
-        f2_err = serif(r"max error $\approx 0.0005$ \;(dist $> 0.2$ from $\mathbb{Z}$)", font_size=26, color=TEAL)
-        f2_err.move_to(f_ax.c2p(-1.05, 2.05))
+        ).move_to([0, 2.68, 0])
+        f2_curve = plot_continuous_curve(f_ax, finnley_2, samples=1600, color=TEAL, stroke_width=2.8, y_clamp=(-2.4, 2.4))
+        f2_err = serif(r"max error $\approx 0.0005$\\(dist $> 0.2$ from $\mathbb{Z}$)", font_size=23, color=TEAL)
+        f2_err.next_to(f_ax, LEFT, buff=0.38).shift(UP * 0.85)
 
         with self.cue("s02_18"):
             self.play(
-                FadeTransform(f1_title, f2_title),
-                FadeTransform(f1_eq, f2_eq),
+                ReplacementTransform(f1_title, f2_title),
+                ReplacementTransform(f1_eq, f2_eq),
                 Transform(f1_curve, f2_curve),
                 run_time=1.5,
             )
 
         with self.cue("s02_19"):
-            self.play(FadeTransform(f1_err, f2_err), run_time=0.7)
+            self.play(ReplacementTransform(f1_err, f2_err), run_time=0.7)
 
         with self.cue("s02_20"):
             self.wait(0.6)
