@@ -1,0 +1,640 @@
+{
+  "s01_intro": [
+    {
+      "id": "s01_01",
+      "text": "How do you build the floor function, a staircase full of sharp vertical jumps,",
+      "pause": 0.4
+    },
+    {
+      "id": "s01_02",
+      "text": "using nothing but smooth elementary functions like sine, cosine, and exponentials?",
+      "pause": 0.9
+    },
+    {
+      "id": "s01_03",
+      "text": "This question comes from a wonderful little artillery game called Graphwar.",
+      "pause": 0.6
+    },
+    {
+      "id": "s01_04",
+      "text": "The battlefield is a Cartesian plane spanning from -25 to 25 horizontally, and roughly -15 to 15 vertically.",
+      "pause": 0.5
+    },
+    {
+      "id": "s01_05",
+      "text": "Your soldier stands on the left, your enemy stands on the right, and scattered between you are solid circular obstacles.",
+      "pause": 0.6
+    },
+    {
+      "id": "s01_06",
+      "text": "To fire a shot, you type in a mathematical function y = f(x).",
+      "pause": 0.5
+    },
+    {
+      "id": "s01_07",
+      "text": "Graphwar automatically shifts your curve vertically so that it starts right at your soldier's position (x0, y0),",
+      "pause": 0.5
+    },
+    {
+      "id": "s01_08",
+      "text": "and traces the bullet strictly from left to right.",
+      "pause": 0.6
+    },
+    {
+      "id": "s01_09",
+      "text": "If your curve hits an obstacle, the shot explodes on impact and stops right there.",
+      "pause": 0.8
+    },
+    {
+      "id": "s01_10",
+      "text": "So you adjust your formula to weave cleanly around every obstacle and strike the target on the other side.",
+      "pause": 1.0
+    },
+    {
+      "id": "s01_11",
+      "text": "Here is the constraint that makes floor(x) so interesting.",
+      "pause": 0.5
+    },
+    {
+      "id": "s01_12",
+      "text": "Graphwar only gives you thirteen basic operators: arithmetic, powers, square roots, logarithms, absolute value, sin, cos, tan, and exp.",
+      "pause": 0.8
+    },
+    {
+      "id": "s01_13",
+      "text": "There is no floor, no modulo, no inverse trig functions like arctan or arcsin, no sign function, and no piecewise if-statements.",
+      "pause": 1.0
+    },
+    {
+      "id": "s01_14",
+      "text": "Moreover, the exact floor function has jump discontinuities at every integer,",
+      "pause": 0.5
+    },
+    {
+      "id": "s01_15",
+      "text": "breakpoints that Graphwar's numerical plotter simply cannot step across.",
+      "pause": 0.7
+    },
+    {
+      "id": "s01_16",
+      "text": "So we aren't looking for zero error; we're looking for a great approximation, which splits cleanly into two subquestions.",
+      "pause": 0.6
+    },
+    {
+      "id": "s01_17",
+      "text": "First: how can we approximate floor(x) using only Graphwar's allowed operators?",
+      "pause": 0.7
+    },
+    {
+      "id": "s01_18",
+      "text": "And second: how do we process that formula so it actually runs inside Graphwar without dying at the integers?",
+      "pause": 1.2
+    }
+  ],
+  "s02_trivial_finnley": [
+    {
+      "id": "s02_01",
+      "text": "Two textbook approaches immediately come to mind, and both naturally avoid discontinuous breakpoints.",
+      "pause": 0.7
+    },
+    {
+      "id": "s02_02",
+      "text": "The first is the Fourier series of the sawtooth wave, added to x - 1/2.",
+      "pause": 0.6
+    },
+    {
+      "id": "s02_03",
+      "text": "With just N = 1 sine term, we only get a gentle wavy diagonal.",
+      "pause": 0.7
+    },
+    {
+      "id": "s02_04",
+      "text": "As we add more harmonics, going from N = 3 to 10, 25, and all the way up to 60,",
+      "pause": 0.5
+    },
+    {
+      "id": "s02_05",
+      "text": "the flat treads slowly take shape, but convergence is painfully slow.",
+      "pause": 0.7
+    },
+    {
+      "id": "s02_06",
+      "text": "Even after summing sixty sine waves, points away from the integers still carry an error of about 0.02.",
+      "pause": 0.7
+    },
+    {
+      "id": "s02_07",
+      "text": "Worse still, zoom in near x = 1 and you see the Gibbs phenomenon:",
+      "pause": 0.5
+    },
+    {
+      "id": "s02_08",
+      "text": "near every integer jump, the curve stubbornly overshoots and rings. That error never vanishes no matter how large N becomes.",
+      "pause": 1.0
+    },
+    {
+      "id": "s02_09",
+      "text": "What about a second trivial idea? Take a steep logistic sigmoid s(x) = 1 / (1 + e^(-Mx)).",
+      "pause": 0.7
+    },
+    {
+      "id": "s02_10",
+      "text": "For large M, it behaves like a smooth unit step at zero.",
+      "pause": 0.6
+    },
+    {
+      "id": "s02_11",
+      "text": "Since Graphwar's horizontal range is [-25, 25), we can just shift and add fifty-one of these steps together.",
+      "pause": 0.8
+    },
+    {
+      "id": "s02_12",
+      "text": "The curve looks razor-sharp, has arbitrary precision, and runs smoothly in Graphwar.",
+      "pause": 0.7
+    },
+    {
+      "id": "s02_13",
+      "text": "There's just one fatal catch: typing all fifty-one exponentials produces a monster over a thousand characters long.",
+      "pause": 1.2
+    },
+    {
+      "id": "s02_14",
+      "text": "After those initial attempts hit a wall, I asked the official Graphwar Discord server for help.",
+      "pause": 0.7
+    },
+    {
+      "id": "s02_15",
+      "text": "Within hours, a member named Finnley came back with two remarkably clever answers.",
+      "pause": 1.0
+    },
+    {
+      "id": "s02_16",
+      "text": "His first formula uses steep periodic sigmoids driven by sin(pi x) to switch between two shifted sine-squared curves, plus a small harmonic correction.",
+      "pause": 0.9
+    },
+    {
+      "id": "s02_17",
+      "text": "At distance greater than 0.05 from the integers, its maximum error is around 0.02.",
+      "pause": 0.8
+    },
+    {
+      "id": "s02_18",
+      "text": "Then, just two hours later, he improved it by feeding tan into the sigmoids and blending two shifted branches,",
+      "pause": 0.8
+    },
+    {
+      "id": "s02_19",
+      "text": "dropping the error down to about 0.0005 away from integers, while running smoothly in Graphwar.",
+      "pause": 0.9
+    },
+    {
+      "id": "s02_20",
+      "text": "Both answers are vastly shorter than our trivial tries, yet they still feel a little mysterious. Is there a more direct mathematical path?",
+      "pause": 1.2
+    }
+  ],
+  "s03_arctan_evolution": [
+    {
+      "id": "s03_01",
+      "text": "Let's try a completely different route: consider the composition arctan(cot(x)).",
+      "pause": 0.7
+    },
+    {
+      "id": "s03_02",
+      "text": "Start with cot(pi x) = 1 / tan(pi x), a periodic curve that drops from +infinity to -infinity on every unit interval.",
+      "pause": 0.8
+    },
+    {
+      "id": "s03_03",
+      "text": "Now apply arctan. Since arctan undoes tan up to a constant phase shift, it straightens every curved branch into a perfectly linear sawtooth.",
+      "pause": 0.9
+    },
+    {
+      "id": "s03_04",
+      "text": "Dividing by pi scales the slope to exactly -1: on each interval (k, k+1), it equals -x + 1/2 + k.",
+      "pause": 0.9
+    },
+    {
+      "id": "s03_05",
+      "text": "Add x - 1/2, and the -x and +1/2 cancel out completely, leaving the exact floor function everywhere off the integers!",
+      "pause": 1.0
+    },
+    {
+      "id": "s03_06",
+      "text": "That would solve Subquestion 1 in a single line, except Graphwar doesn't have arctan.",
+      "pause": 0.7
+    },
+    {
+      "id": "s03_07",
+      "text": "So our problem boils down to something much simpler: find a compact, accurate approximation of arctan(x).",
+      "pause": 0.9
+    },
+    {
+      "id": "s03_08",
+      "text": "First try: recall the exact identity arctan(x) = arcsin(x / sqrt(1 + x^2)).",
+      "pause": 0.7
+    },
+    {
+      "id": "s03_09",
+      "text": "If we roughly replace arcsin(t) with (pi/2) t, we get the right horizontal asymptotes +/- pi/2, but the wrong slope at zero.",
+      "pause": 0.8
+    },
+    {
+      "id": "s03_10",
+      "text": "Adding a constant c to the denominator and requiring f'(0) = 1 fixes c = pi/2 - 1.",
+      "pause": 0.8
+    },
+    {
+      "id": "s03_11",
+      "text": "Let's plot both the curve and its magnified error f(u) - arctan(u) side by side.",
+      "pause": 0.7
+    },
+    {
+      "id": "s03_12",
+      "text": "The maximum arctan error is 0.0133, which translates to a floor error of about 0.004 away from integers.",
+      "pause": 0.9
+    },
+    {
+      "id": "s03_13",
+      "text": "Next, Finnley generalized that template to ax / (b + sqrt(c + x^2)) with three free parameters.",
+      "pause": 0.7
+    },
+    {
+      "id": "s03_14",
+      "text": "Matching three exact facts (f'(0) = 1, f(1) = pi/4, and the limit pi/2 at infinity) uniquely determines a, b ≈ 0.620, and c ≈ 0.903.",
+      "pause": 1.0
+    },
+    {
+      "id": "s03_15",
+      "text": "Watch the error wave collapse by more than six-fold: max arctan error drops to 0.0021, and floor error down to 0.0007!",
+      "pause": 1.0
+    },
+    {
+      "id": "s03_16",
+      "text": "Finally, searching online turned up a gem on Inigo Quilez's website: pi^2 x / (4 + sqrt(34 + (2 pi x)^2)).",
+      "pause": 0.9
+    },
+    {
+      "id": "s03_17",
+      "text": "With just two tiny integers, 4 and 34, the maximum error drops even further to 0.001525, under 0.0005 for floor(x)!",
+      "pause": 1.0
+    },
+    {
+      "id": "s03_18",
+      "text": "As a small bonus, a numerical minimax search on the same family can squeeze the error all the way down to 0.000431,",
+      "pause": 0.7
+    },
+    {
+      "id": "s03_19",
+      "text": "though Inigo Quilez's formula easily wins for simplicity and elegance.",
+      "pause": 0.9
+    },
+    {
+      "id": "s03_20",
+      "text": "Plugging cot(pi x) into Inigo Quilez's formula solves Subquestion 1 cleanly. Now let's see what happens when we actually fire it in Graphwar I.",
+      "pause": 1.2
+    }
+  ],
+  "s04_breakpoints_cot": [
+    {
+      "id": "s04_01",
+      "text": "We type our brand-new formula into Graphwar I and hit Fire...",
+      "pause": 0.6
+    },
+    {
+      "id": "s04_02",
+      "text": "and the bullet vanishes mid-air the instant it hits the very first integer!",
+      "pause": 0.9
+    },
+    {
+      "id": "s04_03",
+      "text": "To see why, let's look directly inside Graphwar I's Java source code.",
+      "pause": 0.6
+    },
+    {
+      "id": "s04_04",
+      "text": "To trace a curve smoothly, Graphwar starts with a step size dx = 0.01 and checks the squared arc length dx^2 + dy^2.",
+      "pause": 0.8
+    },
+    {
+      "id": "s04_05",
+      "text": "Whenever that distance exceeds 0.001, it repeatedly halves dx and recomputes the next point.",
+      "pause": 0.8
+    },
+    {
+      "id": "s04_06",
+      "text": "But if dx shrinks all the way down to 10^-5 and the step is still too large, Graphwar sets endFunc = true and kills the shot.",
+      "pause": 1.0
+    },
+    {
+      "id": "s04_07",
+      "text": "That imposes a hard geometric ceiling on slope: roughly sqrt(0.001) / 10^-5, or about 3,162.",
+      "pause": 0.9
+    },
+    {
+      "id": "s04_08",
+      "text": "Our cotangent shoots to infinity at every integer, blowing straight past that ceiling.",
+      "pause": 0.8
+    },
+    {
+      "id": "s04_09",
+      "text": "How do we tame cot(x) without breaking it away from integers? Start from the half-angle identity cot(x) = sin(2x) / (1 - cos(2x)).",
+      "pause": 0.9
+    },
+    {
+      "id": "s04_10",
+      "text": "Now add a tiny positive constant epsilon to the denominator.",
+      "pause": 0.6
+    },
+    {
+      "id": "s04_11",
+      "text": "Away from integers, 1 - cos(2 pi x) is far larger than epsilon, so the curve barely changes.",
+      "pause": 0.7
+    },
+    {
+      "id": "s04_12",
+      "text": "Right at an integer, however, the denominator stays at epsilon instead of zero, replacing every infinite pole with a smooth finite peak.",
+      "pause": 0.9
+    },
+    {
+      "id": "s04_13",
+      "text": "Watch the trade-off as we dial epsilon down: at 0.25 the steps are rounded; at 0.02 they sharpen nicely.",
+      "pause": 0.8
+    },
+    {
+      "id": "s04_14",
+      "text": "At epsilon = 0.0001, the slope peaks near 20,000, smashing past 3,162 and dying in Graphwar I.",
+      "pause": 0.8
+    },
+    {
+      "id": "s04_15",
+      "text": "Right around epsilon = 0.0007, the peak slope is about 2,868, slipping just beneath Graphwar I's cutoff while Graphwar II handles epsilon down to 10^-11!",
+      "pause": 1.1
+    },
+    {
+      "id": "s04_16",
+      "text": "Here it is running live inside Graphwar I, firing floor(2 sin(x)) cleanly across the arena.",
+      "pause": 0.9
+    },
+    {
+      "id": "s04_17",
+      "text": "Both subquestions are solved! Still, composing floor(g(x)) forces you to retune epsilon each time and replace x five separate times.",
+      "pause": 1.2
+    }
+  ],
+  "s05_plot_twist": [
+    {
+      "id": "s05_01",
+      "text": "Just when it looked like the problem was finished, a playful detour changed everything.",
+      "pause": 0.7
+    },
+    {
+      "id": "s05_02",
+      "text": "Using the identity arcsin(x) = arctan(x / sqrt(1 - x^2)), our Inigo Quilez formula instantly gives an approximation for arcsin too.",
+      "pause": 0.8
+    },
+    {
+      "id": "s05_03",
+      "text": "Purely for fun, I plugged sin(x) into that arcsin approximation and fired this crisp triangle wave in Graphwar I.",
+      "pause": 1.0
+    },
+    {
+      "id": "s05_04",
+      "text": "Finnley took one look at that screenshot and realized immediately: it yields a brand-new floor construction!",
+      "pause": 0.9
+    },
+    {
+      "id": "s05_05",
+      "text": "Here is the geometric magic. Replace sin with cos to get phi(pi x) ≈ arcsin(cos(pi x)), a triangle wave alternating between slope +1 and slope -1.",
+      "pause": 0.9
+    },
+    {
+      "id": "s05_06",
+      "text": "On every interval where sin(pi x) is positive, phi already slopes downward like our desired sawtooth.",
+      "pause": 0.7
+    },
+    {
+      "id": "s05_07",
+      "text": "Where sin(pi x) is negative, it slopes upward, with exactly the opposite sign!",
+      "pause": 0.7
+    },
+    {
+      "id": "s05_08",
+      "text": "So multiply by a smooth sign wave: tanh((M/2) sin(pi x)) = 1 - 2 / (1 + e^(M sin(pi x))).",
+      "pause": 0.8
+    },
+    {
+      "id": "s05_09",
+      "text": "Every upward leg flips upside down into a continuous sawtooth that glides right through zero at every integer, with zero epsilon tuning!",
+      "pause": 0.9
+    },
+    {
+      "id": "s05_10",
+      "text": "Add x - 0.5, and we get a rock-solid floor function that composes safely in Graphwar I.",
+      "pause": 0.9
+    },
+    {
+      "id": "s05_11",
+      "text": "The only drawback: written out directly, the expression was longer and contained x six separate times.",
+      "pause": 0.8
+    },
+    {
+      "id": "s05_12",
+      "text": "Then Finnley spotted two trig identities that collapsed the entire expression.",
+      "pause": 0.9
+    },
+    {
+      "id": "s05_13",
+      "text": "First, inside the bottom square root, cos^2 / (1 - cos^2) is literally cot^2(pi x) = 1 / tan^2(pi x). That drops us from six x's down to five.",
+      "pause": 1.0
+    },
+    {
+      "id": "s05_14",
+      "text": "Second, since sin(pi x) equals sgn(sin(pi x)) times sqrt(1 - cos^2(pi x)), the remaining radical in the numerator simplifies to sgn(sin(pi x)) / tan(pi x)!",
+      "pause": 1.1
+    },
+    {
+      "id": "s05_15",
+      "text": "Replacing sgn(sin(pi x)) with the same smooth tanh factor squares the numerator and brings tan(pi x) cleanly outside the denominator,",
+      "pause": 1.0
+    },
+    {
+      "id": "s05_16",
+      "text": "leaving just four occurrences of x! Shorter than continuous cotangent, accurate to 0.000485, and requiring zero epsilon tuning.",
+      "pause": 1.1
+    },
+    {
+      "id": "s05_17",
+      "text": "And here it is firing cleanly in both Graphwar I and Graphwar II: our undisputed normal-mode champion.",
+      "pause": 1.3
+    }
+  ],
+  "s06_dlc_ode": [
+    {
+      "id": "s06_01",
+      "text": "That wraps up normal mode, but Graphwar hides two more game modes, and mathematics offers three extra ways to build floor(x).",
+      "pause": 0.9
+    },
+    {
+      "id": "s06_02",
+      "text": "First DLC: differential equation mode, where you specify y' or y'' and Graphwar integrates your shot forward with 4th-order Runge-Kutta.",
+      "pause": 0.9
+    },
+    {
+      "id": "s06_03",
+      "text": "In y' mode, what is the derivative of a staircase? Zero everywhere between integers, and a unit Dirac delta spike at every integer!",
+      "pause": 0.9
+    },
+    {
+      "id": "s06_04",
+      "text": "Recall how the Dirac delta composes with a function psi(x): it places a spike at every root r, scaled by 1 / |psi'(r)|.",
+      "pause": 0.9
+    },
+    {
+      "id": "s06_05",
+      "text": "Set psi(x) = sin(pi x). Its roots are all integers k, where |psi'(k)| = pi. Multiplying by pi gives an exact unit spike at every integer!",
+      "pause": 1.0
+    },
+    {
+      "id": "s06_06",
+      "text": "Integrate from x0, and every time the bullet crosses an integer, y jumps up by 1, reproducing floor(x) up to the starting vertical shift.",
+      "pause": 1.0
+    },
+    {
+      "id": "s06_07",
+      "text": "Replace delta with any smooth narrow kernel of width a. First, a Gaussian bell curve.",
+      "pause": 0.9
+    },
+    {
+      "id": "s06_08",
+      "text": "Swap in a Lorentzian kernel, and the entire floor equation shrinks to y' = a / (sin(pi x)^2 + a^2): just eighteen characters!",
+      "pause": 1.1
+    },
+    {
+      "id": "s06_09",
+      "text": "Hyperbolic secant squared and a smooth rectangular box work just as cleanly.",
+      "pause": 1.0
+    },
+    {
+      "id": "s06_10",
+      "text": "And because Graphwar's RK4 loop never terminates on steep slopes, both Gaussian and Lorentzian fire razor-sharp staircases right in Graphwar I.",
+      "pause": 1.1
+    },
+    {
+      "id": "s06_11",
+      "text": "What about second-order y'' mode? Simply differentiate the spike train into positive-negative dipoles: y'' = pi^2 cos(pi x) delta'(sin(pi x)).",
+      "pause": 1.0
+    },
+    {
+      "id": "s06_12",
+      "text": "Integrating once recovers our spike train, plus the initial slope tan(theta) set by your launch angle.",
+      "pause": 0.9
+    },
+    {
+      "id": "s06_13",
+      "text": "Aim upward or downward, and the entire staircase tilts by tan(theta); aim flat at 0 degrees, and a level floor staircase reappears.",
+      "pause": 1.2
+    }
+  ],
+  "s07_dlc_fixed_points": [
+    {
+      "id": "s07_01",
+      "text": "Second DLC: what if we ban divisions, tangents, and exponentials altogether, and use only a single sine function?",
+      "pause": 0.8
+    },
+    {
+      "id": "s07_02",
+      "text": "Look at the iterated map f(u) = u - sin(u), whose derivative is 1 - cos(u).",
+      "pause": 0.8
+    },
+    {
+      "id": "s07_03",
+      "text": "At even multiples 2k pi, the slope is zero. That makes them superattracting fixed points with blazing cubic convergence d_{k+1} ≈ d_k^3 / 6.",
+      "pause": 1.0
+    },
+    {
+      "id": "s07_04",
+      "text": "At odd multiples (2k - 1) pi, the slope is 2. Those are repelling fixed points that push every nearby point away toward the nearest 2k pi.",
+      "pause": 1.0
+    },
+    {
+      "id": "s07_05",
+      "text": "Rescale to unit steps with g_M(x) = f^M(2 pi (x - 1/2)) / (2 pi) and watch iteration after iteration flatten the curve onto floor(x)!",
+      "pause": 1.0
+    },
+    {
+      "id": "s07_06",
+      "text": "Right at each integer, the starting value hits a repelling fixed point and never moves, staying pinned at half-integers floor(x) - 1/2.",
+      "pause": 0.9
+    },
+    {
+      "id": "s07_07",
+      "text": "The catch is purely practical: nesting f inside itself doubles the formula's length every step, blowing past 1,300 characters by M = 6.",
+      "pause": 1.2
+    }
+  ],
+  "s08_dlc_rademacher": [
+    {
+      "id": "s08_01",
+      "text": "Our final DLC borrows an idea straight from computer science: representing integers in binary.",
+      "pause": 0.8
+    },
+    {
+      "id": "s08_02",
+      "text": "Using smooth Rademacher square waves t_k(x) of height 2^k and period 2^(k+1), each term encodes a single binary bit.",
+      "pause": 0.9
+    },
+    {
+      "id": "s08_03",
+      "text": "Start with the 1-bit wave t0, add the 2-bit wave t1, and add the 4-bit wave t2. Their sum locks straight onto floor(x) from 0 to 7!",
+      "pause": 1.1
+    },
+    {
+      "id": "s08_04",
+      "text": "With just six terms (k = 0 to 5) shifted by 32, we cover [-32, 32), the entire Graphwar battlefield.",
+      "pause": 0.9
+    },
+    {
+      "id": "s08_05",
+      "text": "Wait: look closely at the exponent. Why does t_k have an extra factor of 2^k multiplying M?",
+      "pause": 0.8
+    },
+    {
+      "id": "s08_06",
+      "text": "Try leaving it out. At x = 0, the 32-bit jumps up while the five smaller bits drop down, and massive spikes explode across the graph!",
+      "pause": 1.0
+    },
+    {
+      "id": "s08_07",
+      "text": "Why? Without 2^k, higher bits transition 2^k times more slowly, so their wide upward rise fails to cancel the narrow downward drops of smaller bits.",
+      "pause": 1.0
+    },
+    {
+      "id": "s08_08",
+      "text": "Multiply each exponent by 2^k, and both the jump height and transition speed scale by 2^k, keeping the transition width L identical for every bit!",
+      "pause": 1.1
+    },
+    {
+      "id": "s08_09",
+      "text": "Now the opposite jumps match perfectly and cancel out, turning chaotic spikes into razor-sharp staircases in both Graphwar I and Graphwar II.",
+      "pause": 1.3
+    }
+  ],
+  "s09_outro_summary": [
+    {
+      "id": "s09_01",
+      "text": "One simple staircase, eight wildly different mathematical worlds: from Fourier waves and Inigo Quilez's arctan to Dirac deltas, cubic fixed points, and binary bits.",
+      "pause": 1.2
+    },
+    {
+      "id": "s09_02",
+      "text": "If you actually want to fire floor(x) in a match, two champions stand above the rest: our four-x tanh^2/tan formula in normal mode, and the 18-character Lorentzian in y' mode.",
+      "pause": 1.3
+    },
+    {
+      "id": "s09_03",
+      "text": "Huge thanks to Finnley, Inigo Quilez, and the Graphwar Discord community for making this journey so much fun. Thanks for watching!",
+      "pause": 1.5
+    }
+  ]
+}

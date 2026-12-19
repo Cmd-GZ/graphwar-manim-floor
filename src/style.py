@@ -1,75 +1,52 @@
-"""Visual theme, typography, LaTeX template, and subtitle safe-zone constants."""
+"""Authentic 3Blue1Brown visual palette, LaTeX typography, and safe-zone geometry."""
 
 from pathlib import Path
-from manim import TexTemplate, Text, MathTex, config
+from manim import MathTex, Tex, TexTemplate, Text
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 ASSETS_CROPS_DIR = ROOT_DIR / "assets" / "crops"
+SUBTITLES_EN_PATH = ROOT_DIR / "subtitles" / "en.json"
+BEATS_BUILD_DIR = ROOT_DIR / "build" / "cues"
 
-# Color palette — 3B1B dark slate with high-contrast accents
-BG_COLOR = "#0E1117"
-SURFACE_BG = "#161B24"
-SURFACE_ELEVATED = "#1D2432"
-BORDER_SUBTLE = "#2E384B"
-GRID_COLOR = "#222A38"
-AXIS_COLOR = "#8B97AD"
+# Pure black 3B1B canvas & classic high-contrast Manim colors
+BG_COLOR = "#000000"
+WHITE = "#FFFFFF"
+GRAY_LIGHT = "#CCCCCC"
+GRAY_AXIS = "#888888"
+GRAY_DIM = "#555555"
 
-TEXT_PRIMARY = "#F1F5F9"
-TEXT_SECONDARY = "#CBD5E1"
-TEXT_MUTED = "#7C8AA0"
+GRID_BLUE = "#1B4965"       # Iconic subtle deep-blue 3B1B grid on pure black
+BLUE = "#58C4DD"            # Classic Manim BLUE (primary curves)
+BLUE_B = "#9CDCEB"
+BLUE_D = "#29ABCA"
+TEAL = "#5CD0B3"
+GREEN = "#83C167"
+YELLOW = "#FFFF00"          # Classic Manim YELLOW (highlights, arrows, exact refs)
+GOLD = "#F0AC5F"            # Warm gold for reference floor(x)
+RED = "#FC6255"             # Classic Manim RED (errors, Gibbs, obstacles, cutoff)
+MAROON = "#C55F73"
+PURPLE = "#9A72AC"
 
-GOLD_EXACT = "#F5E6A8"     # Exact floor(x) / reference curves
-CYAN_MAIN = "#38BDF8"      # Primary approximation curve
-EMERALD_GOOD = "#34D399"   # Stable / final / passing results
-CORAL_BAD = "#F87171"      # Errors, Gibbs overshoot, cutoff, spikes
-AMBER_ACCENT = "#FBBF24"   # Finnley breakthroughs, key highlights
-VIOLET_ALT = "#A78BFA"     # Secondary functions / ODE / Rademacher bits
-BLUE_ACCENT = "#60A5FA"
-PINK_ACCENT = "#F472B6"
-
-# Typography
-SANS_FONT = "Cantarell"
 MONO_FONT = "JetBrainsMono Nerd Font"
 
-# Frame layout & Subtitle Safe Zone
-# Manim default frame: x in [-7.11, 7.11], y in [-4.0, 4.0]
-FRAME_W = config.frame_width
-FRAME_H = config.frame_height
-TOP_BAR_Y = 3.55
-SAFE_TOP = 3.05
-SAFE_BOTTOM = -2.85        # Bottom ~14.4% reserved exclusively for EN / bilingual subtitles
-CONTENT_CENTER_Y = 0.15
-SAFE_WIDTH = 13.0
+# Reserve bottom ~13.5% (y < -2.92) strictly clear for external EN / EN+ZH subtitles
+SAFE_BOTTOM = -2.92
+SAFE_TOP = 3.35
 
-# Shared LaTeX template with amsmath, amssymb, mathtools
+# Shared LaTeX template (Computer Modern serif + full AMS math)
 TEX_TEMPLATE = TexTemplate()
 TEX_TEMPLATE.add_to_preamble(r"\usepackage{amsmath}")
 TEX_TEMPLATE.add_to_preamble(r"\usepackage{amssymb}")
 TEX_TEMPLATE.add_to_preamble(r"\usepackage{mathtools}")
 
 
-def ui_text(
-    text: str,
-    font_size: float = 28,
-    color: str = TEXT_PRIMARY,
-    weight: str = "NORMAL",
-    font: str = SANS_FONT,
-    **kwargs,
-) -> Text:
-    return Text(text, font=font, font_size=font_size, color=color, weight=weight, **kwargs)
+def serif(text: str, font_size: float = 38, color: str = WHITE, **kwargs) -> Tex:
+    """Plain LaTeX Computer Modern serif text (matches 3B1B style)."""
+    return Tex(text, tex_template=TEX_TEMPLATE, font_size=font_size, color=color, **kwargs)
 
 
-def mono_text(
-    text: str,
-    font_size: float = 22,
-    color: str = TEXT_PRIMARY,
-    weight: str = "NORMAL",
-    **kwargs,
-) -> Text:
-    return Text(text, font=MONO_FONT, font_size=font_size, color=color, weight=weight, **kwargs)
-
-
-def mtex(*tex_strings: str, font_size: float = 36, color: str = TEXT_PRIMARY, **kwargs) -> MathTex:
+def mtex(*tex_strings: str, font_size: float = 40, color: str = WHITE, **kwargs) -> MathTex:
+    """LaTeX MathTex with shared AMS preamble."""
     return MathTex(
         *tex_strings,
         tex_template=TEX_TEMPLATE,
@@ -77,3 +54,8 @@ def mtex(*tex_strings: str, font_size: float = 36, color: str = TEXT_PRIMARY, **
         color=color,
         **kwargs,
     )
+
+
+def code_text(text: str, font_size: float = 20, color: str = WHITE, **kwargs) -> Text:
+    """Monospace text strictly for literal Graphwar input strings & Java code."""
+    return Text(text, font=MONO_FONT, font_size=font_size, color=color, **kwargs)
