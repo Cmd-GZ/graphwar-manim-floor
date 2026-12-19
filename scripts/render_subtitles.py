@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 """Independent Manim LaTeX subtitle renderer & ffmpeg compositor.
 
-Renders every subtitle cue from `subtitles/en.json` (with full LaTeX formulas!)
-as a crisp transparent RGBA PNG using Manim's own `Tex` + `Camera` in a single
-fast Python pass, then composites the subtitle layer onto any clean base video
-using exact frame-accurate cue timestamps from `build/cues/*.json`.
+Supports two rendering modes:
+- `--mode en` (YouTube English): Latin Modern Sans prose + Computer Modern LaTeX `$...$` math.
+- `--mode bilingual` (Bilibili EN+ZH): XeLaTeX with large bright `Source Han Sans CN` Chinese
+  on top + smaller muted `Noto Sans` English underneath + Computer Modern LaTeX `$...$` math
+  in both lines.
 
-Why this architecture:
-- Clean base video stays 100% subtitle-free (ideal for YouTube CC or future EN+ZH).
-- Real LaTeX math (floor(x), arctan(cot(pi x)), fractions, derivatives) inside subtitles.
-- Exact pixel-locked bottom band (`y = -3.30`, strictly below `SAFE_BOTTOM = -2.42`).
-- Switching between EN, ZH, or bilingual EN+ZH only re-runs this script (~15s),
-  never requiring any of the 9 math scenes to be re-rendered!
+Also supports sub-cue splitting (`segments` list on any cue entry) so long 8-13s beats display
+as 2-3 crisp short bilingual lines (1 line ZH + 1 line EN) synced to speech pauses, never
+shrinking font size or touching `SAFE_BOTTOM = -2.42`.
 """
 
 from __future__ import annotations
@@ -36,27 +34,47 @@ RES_MAP = {
 }
 
 
-def render_cue_pngs(
-    cues_by_id: dict[str, dict],
-    ordered_ids: list[str],
-    out_dir: Path,
+def _make_en_template():
+    from manim import TexTemplate
+
+    tpl = TexTemplate()
+    tpl.add_to_preamble(r"\usepackage[T1]{fontenc}")
+    tpl.add_to_preamble(r"\usepackage{lmodern}")
+    tpl.add_to_preamble(r"\usepackage{amsmath}")
+    tpl.add_to_preamble(r"\usepackage{amssymb}")
+    tpl.add_to_preamble(r"\usepackage{mathtools}")
+    tpl.add_to_preamble(r"\renewcommand{\familydefault}{\sfdefault}")
+    return tpl
+
+
+def _make_bilingual_template():
+    from manim import TexTemplate
+
+    tpl = TexTemplate(tex_compiler="xelatex", output_format=".xdv")
+    tpl.add_to_preamble(r"\usepackage{amsmath}")
+    tpl.add_to_preamble(r"\usepackage{amssymb}")
+    tpl.add_to_preamble(r"\usepackage{mathtools}")
+    tpl.add_to_preamble(r"\usepackage{fontspec}")
+    tpl.add_to_preamble(r"\usepackage{xeCJK}")
+    tpl.add_to_preamble(r"\setsansfont{Noto Sans}")
+    tpl.add_to_preamble(r"\setmonofont{DejaVu Sans Mono}")
+    tpl.add_to_preamble(r"\setCJKsansfont{Source Han Sans CN}")
+    tpl.add_to_preamble(r"\setCJKmainfont{Source Han Sans CN}")
+    tpl.add_to_preamble(r"\renewcommand{\familydefault}{\sfdefault}")
+    return tpl
+
+
+def _render_single_overlay(
+    primary_tex: str,
+    secondary_tex: str,
+    mode: str,
+    tpl,
     width: int,
     height: int,
-    lang_key: str = "tex",
-    bilingual_key: str | None = None,
-) -> dict[str, Path]:
-    """Use Manim's Camera + Tex (transparent RGBA) to render every cue PNG once."""
-    from manim import Camera, DOWN, Rectangle, Tex, TexTemplate, VGroup, config
+    out_png: Path,
+) -> None:
+    from manim import Camera, DOWN, Rectangle, Tex, VGroup, config
     from src.style import SUBTITLE_Y
-
-    # Clean sans-serif prose (Latin Modern Sans / Helvetica) while keeping all $...$ math in crisp Computer Modern!
-    sub_tex_template = TexTemplate()
-    sub_tex_template.add_to_preamble(r"\usepackage[T1]{fontenc}")
-    sub_tex_template.add_to_preamble(r"\usepackage{lmodern}")
-    sub_tex_template.add_to_preamble(r"\usepackage{amsmath}")
-    sub_tex_template.add_to_preamble(r"\usepackage{amssymb}")
-    sub_tex_template.add_to_preamble(r"\usepackage{mathtools}")
-    sub_tex_template.add_to_preamble(r"\renewcommand{\familydefault}{\sfdefault}")
 
     config.pixel_width = width
     config.pixel_height = height
@@ -64,9 +82,117 @@ def render_cue_pngs(
     config.frame_height = 8.0
     config.background_opacity = 0.0
 
+    if mode == "bilingual":
+        # Top: large bright Chinese (Source Han Sans CN); Bottom: smaller muted English (Noto Sans)
+        zh_wrapped = r"\parbox{13.0cm}{\centering " + primary_tex + "}"
+        zh_mob = Tex(zh_wrapped, tex_template=tpl, font_size=26.5, color="#F5F5F5")
+        if zh_mob.width > 12.8:
+            zh_mob.scale_to_fit_width(12.8)
+        if zh_mob.height > 0.72:
+            zh_mob.scale_to_fit_height(0.72)
+
+        if secondary_tex:
+            # Wider parbox compensates for smaller font_size (18.5 vs 26.5) so EN fits on 1 crisp line!
+            en_wrapped = r"\parbox{18.2cm}{\centering " + secondary_tex + "}"
+            en_mob = Tex(en_wrapped, tex_template=tpl, font_size=18.5, color="#BDBDBD")
+            if en_mob.width > 12.9:
+                en_mob.scale_to_fit_width(12.9)
+            if en_mob.height > 0.56:
+                en_mob.scale_to_fit_height(0.56)
+            sub_group = VGroup(zh_mob, en_mob).arrange(DOWN, buff=0.11)
+        else:
+            sub_group = VGroup(zh_mob)
+
+        if sub_group.height > 1.24:
+            sub_group.scale_to_fit_height(1.24)
+    else:
+        en_wrapped = r"\parbox{12.2cm}{\centering " + primary_tex + "}"
+        en_mob = Tex(en_wrapped, tex_template=tpl, font_size=27.5, color="#F5F5F5")
+        if en_mob.width > 12.8:
+            en_mob.scale_to_fit_width(12.8)
+        if en_mob.height > 1.05:
+            en_mob.scale_to_fit_height(1.05)
+        sub_group = VGroup(en_mob)
+
+    sub_group.move_to([0.0, SUBTITLE_Y, 0.0])
+
+    # Subtle dark transparent scrim strictly inside the bottom subtitle band
+    scrim = Rectangle(
+        width=sub_group.width + 0.52,
+        height=sub_group.height + 0.24,
+        fill_color="#000000",
+        fill_opacity=0.72,
+        stroke_width=0.0,
+    ).move_to(sub_group)
+
+    cam = Camera(pixel_width=width, pixel_height=height, background_opacity=0.0)
+    cam.capture_mobjects([scrim, sub_group])
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    cam.get_image().save(out_png)
+
+
+def expand_items_and_timeline(
+    cues_by_id: dict[str, dict],
+    raw_timeline: list[tuple[str, float, float, float | None]],
+    mode: str,
+) -> tuple[list[dict], list[tuple[str, float, float]]]:
+    """Expand cues into display items (supporting optional `segments` sub-cues)."""
+    items: list[dict] = []
+    expanded_tl: list[tuple[str, float, float]] = []
+
+    for cid, t0, t1, speech_dur in raw_timeline:
+        entry = cues_by_id[cid]
+        segs = entry.get("segments")
+        dur = max(0.1, t1 - t0)
+        # Anchor intra-cue split ratios against real speech_duration when available
+        # so bilingual subtitle flips land right on the speaker's natural breath pause!
+        split_span = min(dur, float(speech_dur)) if (speech_dur is not None and speech_dur > 0.2) else dur
+        if segs:
+            weights = [float(s.get("weight", max(1, len(s.get("tex", s.get("text", "")))))) for s in segs]
+            w_sum = sum(weights) or 1.0
+            cur = t0
+            for j, (seg, w) in enumerate(zip(segs, weights), start=1):
+                sid = f"{cid}_p{j}"
+                if "start_ratio" in seg and "end_ratio" in seg:
+                    st = t0 if j == 1 else (t0 + split_span * float(seg["start_ratio"]))
+                    et = t1 if j == len(segs) else (t0 + split_span * float(seg["end_ratio"]))
+                else:
+                    seg_d = split_span * (w / w_sum)
+                    st = cur
+                    et = t1 if j == len(segs) else (cur + seg_d)
+                    cur = et
+                en_tex = seg.get("tex") or seg.get("text") or ""
+                zh_tex = seg.get("zh") or ""
+                items.append({
+                    "id": sid,
+                    "primary": zh_tex if mode == "bilingual" else en_tex,
+                    "secondary": en_tex if mode == "bilingual" else "",
+                })
+                expanded_tl.append((sid, st, et))
+        else:
+            en_tex = entry.get("tex") or entry["text"]
+            zh_tex = entry.get("zh") or ""
+            items.append({
+                "id": cid,
+                "primary": zh_tex if (mode == "bilingual" and zh_tex) else en_tex,
+                "secondary": en_tex if (mode == "bilingual" and zh_tex) else "",
+            })
+            expanded_tl.append((cid, t0, t1))
+
+    return items, expanded_tl
+
+
+def render_items_pngs(
+    items: list[dict],
+    out_dir: Path,
+    width: int,
+    height: int,
+    mode: str = "en",
+) -> dict[str, Path]:
+    """Render every subtitle item PNG once with SHA-style manifest caching."""
+    tpl = _make_bilingual_template() if mode == "bilingual" else _make_en_template()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Blank transparent frame for pauses between cues
     blank_path = out_dir / "_blank.png"
     if not blank_path.exists():
         Image.new("RGBA", (width, height), (0, 0, 0, 0)).save(blank_path)
@@ -77,63 +203,23 @@ def render_cue_pngs(
     )
     rendered: dict[str, Path] = {"_blank": blank_path}
 
-    for idx, cid in enumerate(ordered_ids, start=1):
-        entry = cues_by_id[cid]
-        tex_str = entry.get(lang_key) or entry["text"]
-        bilingual_str = entry.get(bilingual_key, "") if bilingual_key else ""
-        cache_key = f"sf|{width}x{height}|{tex_str}|{bilingual_str}"
-        out_png = out_dir / f"{cid}.png"
+    for idx, it in enumerate(items, start=1):
+        sid = it["id"]
+        primary = it["primary"]
+        secondary = it["secondary"]
+        cache_key = f"{mode}_v2|{width}x{height}|{primary}|{secondary}"
+        out_png = out_dir / f"{sid}.png"
 
-        if out_png.exists() and manifest.get(cid) == cache_key:
-            rendered[cid] = out_png
+        if out_png.exists() and manifest.get(sid) == cache_key:
+            rendered[sid] = out_png
             continue
 
-        # Wrap inside a centered LaTeX parbox so sans-serif prose + inline $...$ formulas balance cleanly!
-        wrapped = r"\parbox{11.4cm}{\centering " + tex_str + "}"
-        mob = Tex(wrapped, tex_template=sub_tex_template, font_size=28, color="#F5F5F5")
-        if mob.width > 12.8:
-            mob.scale_to_fit_width(12.8)
-        if mob.height > 1.05:
-            mob.scale_to_fit_height(1.05)
+        _render_single_overlay(primary, secondary, mode, tpl, width, height, out_png)
+        manifest[sid] = cache_key
+        rendered[sid] = out_png
 
-        if bilingual_str:
-            second = Tex(
-                r"\parbox{11.4cm}{\centering " + bilingual_str + "}",
-                tex_template=sub_tex_template,
-                font_size=24,
-                color="#DCDCDC",
-            )
-            if second.width > 12.8:
-                second.scale_to_fit_width(12.8)
-            sub_group = VGroup(mob, second).arrange(DOWN, buff=0.10)
-            if sub_group.height > 1.18:
-                sub_group.scale_to_fit_height(1.18)
-        else:
-            sub_group = VGroup(mob)
-
-        sub_group.move_to([0.0, SUBTITLE_Y, 0.0])
-
-        # Subtle dark transparent scrim strictly inside the bottom subtitle band for contrast
-        scrim = Rectangle(
-            width=sub_group.width + 0.50,
-            height=sub_group.height + 0.24,
-            fill_color="#000000",
-            fill_opacity=0.72,
-            stroke_width=0.0,
-        ).move_to(sub_group)
-
-        cam = Camera(
-            pixel_width=width,
-            pixel_height=height,
-            background_opacity=0.0,
-        )
-        cam.capture_mobjects([scrim, sub_group])
-        cam.get_image().save(out_png)
-        manifest[cid] = cache_key
-        rendered[cid] = out_png
-
-        if idx % 20 == 0 or idx == len(ordered_ids):
-            print(f"Rendered subtitle PNGs: {idx}/{len(ordered_ids)}")
+        if idx % 20 == 0 or idx == len(items):
+            print(f"Rendered subtitle PNGs ({mode}): {idx}/{len(items)}", flush=True)
 
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
     return rendered
@@ -154,13 +240,13 @@ def composite_subtitles(
 
     lines: list[str] = []
     cursor = 0.0
-    for cid, t0, t1 in timeline:
+    for sid, t0, t1 in timeline:
         t0 = max(cursor, t0)
         t1 = max(t0 + 0.05, t1)
         if t0 > cursor + 0.005:
             lines.append(f"file '{blank}'")
             lines.append(f"duration {t0 - cursor:.4f}")
-        p = png_map[cid].resolve()
+        p = png_map[sid].resolve()
         lines.append(f"file '{p}'")
         lines.append(f"duration {t1 - t0:.4f}")
         cursor = t1
@@ -168,7 +254,6 @@ def composite_subtitles(
     if total_duration > cursor + 0.005:
         lines.append(f"file '{blank}'")
         lines.append(f"duration {total_duration - cursor:.4f}")
-    # ffmpeg concat demuxer requires repeating the final image entry without duration
     lines.append(f"file '{blank}'")
 
     concat_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -189,30 +274,82 @@ def composite_subtitles(
     print(f"Composited Manim LaTeX subtitles onto: {out_mp4}")
 
 
+def run_bilingual_preview(out_dir: Path) -> None:
+    """Render two 1920x1080 bilingual subtitle mockups composited onto real scene frames."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    tpl = _make_bilingual_template()
+
+    samples = [
+        (
+            "preview_s03_12_1080p.png",
+            ROOT / "media" / "videos" / "s03_arctan_evolution" / "480p15" / "S03ArctanEvolution.mp4",
+            96.0,
+            r"最大 $\arctan$ 误差为 $0.0133$，换算到取整函数约为 $0.004$。",
+            r"The maximum $\arctan$ error is $0.0133$, about $0.004$ for $\lfloor x \rfloor$ away from integers.",
+        ),
+        (
+            "preview_s06_10_1080p.png",
+            ROOT / "media" / "videos" / "s06_dlc_ode" / "480p15" / "S06DlcOde.mp4",
+            91.5,
+            r"回到 \texttt{Function.java}：\texttt{endFunc = true} 仅在普通模式下触发。",
+            r"Back in \texttt{Function.java}: \texttt{endFunc = true} only runs in normal mode.",
+        ),
+    ]
+
+    for fname, src_mp4, ts, zh_tex, en_tex in samples:
+        bg_png = out_dir / f"_bg_{fname}"
+        sub_png = out_dir / f"_sub_{fname}"
+        final_png = out_dir / fname
+
+        # Extract clean scene frame upscaled to 1920x1080 for exact layout proportion check
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-loglevel", "error",
+                "-ss", f"{ts:.2f}", "-i", str(src_mp4),
+                "-vf", "scale=1920:1080:flags=lanczos",
+                "-frames:v", "1", str(bg_png),
+            ],
+            check=True,
+        )
+        _render_single_overlay(zh_tex, en_tex, "bilingual", tpl, 1920, 1080, sub_png)
+        bg = Image.open(bg_png).convert("RGBA")
+        ov = Image.open(sub_png).convert("RGBA")
+        Image.alpha_composite(bg, ov).convert("RGB").save(final_png)
+        bg_png.unlink(missing_ok=True)
+        sub_png.unlink(missing_ok=True)
+        print(f"Created 1080p bilingual preview: {final_png}", flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Render independent Manim LaTeX subtitles & composite onto video.")
     parser.add_argument("targets", nargs="*", help="Optional scene IDs like s01 s02 (empty = all 9)")
     parser.add_argument("-q", "--quality", choices=["l", "m", "h", "k"], default="l")
+    parser.add_argument("--mode", choices=["en", "bilingual"], default="en")
     parser.add_argument("--subtitles-json", type=Path, default=ROOT / "subtitles" / "en.json")
-    parser.add_argument("--base-mp4", type=Path, required=True, help="Clean subtitle-free base MP4")
-    parser.add_argument("-o", "--out", type=Path, required=True, help="Output composited MP4 with Manim LaTeX subtitles")
-    parser.add_argument("--bilingual-key", type=str, default=None, help="Optional secondary key (e.g. 'zh') for bilingual stack")
+    parser.add_argument("--base-mp4", type=Path, default=None, help="Clean subtitle-free base MP4")
+    parser.add_argument("-o", "--out", type=Path, default=None, help="Output composited MP4 with Manim LaTeX subtitles")
+    parser.add_argument("--preview-bilingual", action="store_true", help="Render 2 full 1080p bilingual preview stills")
     args = parser.parse_args()
+
+    if args.preview_bilingual:
+        run_bilingual_preview(ROOT / "outputs" / "bilingual_preview")
+        return
+
+    if not args.base_mp4 or not args.out:
+        parser.error("--base-mp4 and -o/--out are required unless --preview-bilingual is set.")
 
     width, height, fps = RES_MAP[args.quality]
     qdir = QUALITY_DIRS[args.quality]
     selected = [m for m in SCENE_META if not args.targets or m[0] in args.targets]
 
-    # Load master subtitle JSON (with `tex` formulas)
     sub_data = json.loads(args.subtitles_json.read_text(encoding="utf-8"))
     cues_by_id: dict[str, dict] = {}
-    for _, items in sub_data.items():
-        for item in items:
-            cues_by_id[item["id"]] = item
+    for _, items_list in sub_data.items():
+        if isinstance(items_list, list):
+            for item in items_list:
+                cues_by_id[item["id"]] = item
 
-    # Build exact global timeline from rendered scene cue logs + ffprobe durations
-    timeline: list[tuple[str, float, float]] = []
-    ordered_ids: list[str] = []
+    raw_timeline: list[tuple[str, float, float, float | None]] = []
     offset = 0.0
     for sid, stem, cls_name in selected:
         mp4 = ROOT / "media" / "videos" / stem / qdir / f"{cls_name}.mp4"
@@ -220,16 +357,18 @@ def main() -> None:
         if not mp4.exists() or not cue_file.exists():
             raise FileNotFoundError(f"Missing {mp4} or {cue_file}")
         for c in json.loads(cue_file.read_text(encoding="utf-8")):
-            cid = c["id"]
-            timeline.append((cid, offset + float(c["start"]), offset + float(c["end"])))
-            ordered_ids.append(cid)
+            raw_timeline.append((
+                c["id"],
+                offset + float(c["start"]),
+                offset + float(c["end"]),
+                float(c["speech_duration"]) if "speech_duration" in c else None,
+            ))
         offset += probe_duration(mp4)
 
-    png_dir = ROOT / "build" / f"subtitle_pngs_{width}x{height}"
-    png_map = render_cue_pngs(
-        cues_by_id, ordered_ids, png_dir, width, height, bilingual_key=args.bilingual_key
-    )
-    composite_subtitles(args.base_mp4, timeline, offset, png_map, args.out, fps)
+    items, expanded_tl = expand_items_and_timeline(cues_by_id, raw_timeline, args.mode)
+    png_dir = ROOT / "build" / f"subtitle_pngs_{args.mode}_{width}x{height}"
+    png_map = render_items_pngs(items, png_dir, width, height, mode=args.mode)
+    composite_subtitles(args.base_mp4, expanded_tl, offset, png_map, args.out, fps)
 
 
 if __name__ == "__main__":

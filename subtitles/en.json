@@ -4,109 +4,257 @@
       "id": "s01_01",
       "text": "How do you build the floor function, a staircase full of sharp vertical jumps,",
       "tex": "How do you build the floor function, a staircase full of sharp vertical jumps,",
-      "pause": 0.4
+      "pause": 0.4,
+      "spoken": "How do you build the floor function, a staircase full of sharp vertical jumps,",
+      "zh": "如何构造向下取整函数 $\\lfloor x \\rfloor$，一条布满陡峭垂直跳变的阶梯，"
     },
     {
       "id": "s01_02",
       "text": "using nothing but smooth elementary functions like sine, cosine, and exponentials?",
       "tex": "using nothing but smooth elementary functions like sine, cosine, and exponentials?",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "using nothing but smooth elementary functions like sine, cosine, and exponentials?",
+      "zh": "而只使用正弦、余弦和指数这类光滑的初等函数？"
     },
     {
       "id": "s01_03",
       "text": "This question comes from a wonderful little artillery game called Graphwar.",
       "tex": "This question comes from a wonderful little artillery game called Graphwar.",
-      "pause": 0.6
+      "pause": 0.6,
+      "spoken": "This question comes from a wonderful little artillery game called Graphwar.",
+      "zh": "这个问题源自一款非常有意思的数学弹道小游戏：Graphwar。"
     },
     {
       "id": "s01_04",
       "text": "The battlefield is a Cartesian plane spanning from -25 to 25 horizontally, and roughly -15 to 15 vertically.",
       "tex": "The battlefield is a Cartesian plane spanning from $-25$ to $25$ horizontally, and roughly $-15$ to $15$ vertically.",
-      "pause": 0.5
+      "pause": 0.5,
+      "spoken": "The battlefield is a Cartesian plane spanning from minus twenty-five to twenty-five horizontally, and roughly minus fifteen to fifteen vertically.",
+      "zh": "游戏战场是一张笛卡尔坐标平面，横轴为 $[-25, 25]$，纵轴约为 $[-15, 15]$。",
+      "segments": [
+        {
+          "zh": "游戏战场是一张笛卡尔坐标平面，",
+          "tex": "The battlefield is a Cartesian plane,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.2453
+        },
+        {
+          "zh": "横轴跨度 $[-25, 25]$，纵轴约为 $[-15, 15]$。",
+          "tex": "spanning from $-25$ to $25$ horizontally, and roughly $-15$ to $15$ vertically.",
+          "start_ratio": 0.2453,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s01_05",
       "text": "Your soldier stands on the left, your enemy stands on the right, and scattered between you are solid circular obstacles.",
       "tex": "Your soldier stands on the left, your enemy stands on the right, and scattered between you are solid circular obstacles.",
-      "pause": 0.6
+      "pause": 0.6,
+      "spoken": "Your soldier stands on the left, your enemy stands on the right, and scattered between you are solid circular obstacles.",
+      "zh": "你的士兵站在左侧，敌人在右侧，中间散布着实心圆形障碍物。",
+      "segments": [
+        {
+          "zh": "你的士兵站在左侧，敌人位于右侧，",
+          "tex": "Your soldier stands on the left, your enemy on the right,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5136
+        },
+        {
+          "zh": "中间散布着实心圆形障碍物。",
+          "tex": "and scattered between you are solid circular obstacles.",
+          "start_ratio": 0.5136,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s01_06",
       "text": "To fire a shot, you type in a mathematical function y = f(x).",
       "tex": "To fire a shot, you type in a mathematical function $y = f(x)$.",
-      "pause": 0.5
+      "pause": 0.5,
+      "spoken": "To fire a shot, you type in a mathematical function, y equals f of x.",
+      "zh": "开火时，你需要输入一个数学函数 $y = f(x)$。"
     },
     {
       "id": "s01_07",
       "text": "Graphwar automatically shifts your curve vertically so that it starts right at your soldier's position (x0, y0),",
       "tex": "Graphwar automatically shifts your curve vertically so that it starts right at your soldier's position $(x_0, y_0)$,",
-      "pause": 0.5
+      "pause": 0.5,
+      "spoken": "Graphwar automatically shifts your curve vertically so that it starts right at your soldier's position, x naught, y naught,",
+      "zh": "Graphwar 会自动将曲线竖直平移，使其恰好从你士兵的位置 $(x_0, y_0)$ 出发，",
+      "segments": [
+        {
+          "zh": "Graphwar 会自动将你的曲线竖直平移，",
+          "tex": "Graphwar automatically shifts your curve vertically,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.4293
+        },
+        {
+          "zh": "使其恰好从你士兵的位置 $(x_0, y_0)$ 出发，",
+          "tex": "so that it starts right at your soldier's position $(x_0, y_0)$,",
+          "start_ratio": 0.4293,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s01_08",
       "text": "and traces the bullet strictly from left to right.",
       "tex": "and traces the bullet strictly from left to right.",
-      "pause": 0.6
+      "pause": 0.6,
+      "spoken": "and traces the bullet strictly from left to right.",
+      "zh": "并严格从左向右发射出弹道轨迹。"
     },
     {
       "id": "s01_09",
       "text": "If your curve hits an obstacle, the shot explodes on impact and stops right there.",
       "tex": "If your curve hits an obstacle, the shot explodes on impact and stops right there.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "If your curve hits an obstacle, the shot explodes on impact and stops right there.",
+      "zh": "一旦曲线撞上障碍物，弹道就会在撞击处炸毁并立即终止。"
     },
     {
       "id": "s01_10",
       "text": "So you adjust your formula to weave cleanly around every obstacle and strike the target on the other side.",
       "tex": "So you adjust your formula to weave cleanly around every obstacle and strike the target on the other side.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "So you adjust your formula to weave cleanly around every obstacle and strike the target on the other side.",
+      "zh": "因此你要不断调整公式，巧妙绕过每个障碍，命中另一侧的目标。",
+      "segments": [
+        {
+          "zh": "因此你需要不断调整公式，巧妙绕过每个障碍，",
+          "tex": "So you adjust your formula to weave cleanly around every obstacle",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5628
+        },
+        {
+          "zh": "最终命中另一侧的敌人。",
+          "tex": "and strike the target on the other side.",
+          "start_ratio": 0.5628,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s01_11",
       "text": "Here is the constraint that makes floor(x) so interesting.",
       "tex": "Here is the constraint that makes $\\lfloor x \\rfloor$ so interesting.",
-      "pause": 0.5
+      "pause": 0.5,
+      "spoken": "Here is the constraint that makes the floor of x so interesting.",
+      "zh": "而真正让 $\\lfloor x \\rfloor$ 变得极具挑战的，是游戏的运算限制。"
     },
     {
       "id": "s01_12",
       "text": "Graphwar only gives you thirteen basic operators: arithmetic, powers, square roots, logarithms, absolute value, sin, cos, tan, and exp.",
       "tex": "Graphwar only gives you thirteen basic operators: arithmetic, powers, square roots, logarithms, absolute value, $\\sin$, $\\cos$, $\\tan$, and $\\exp$.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "Graphwar only gives you thirteen basic operators: arithmetic, powers, square roots, logarithms, absolute value, sine, cosine, tangent, and exponential.",
+      "zh": "Graphwar 只提供 13 种基本运算：四则、幂、开方、对数、绝对值、$\\sin$、$\\cos$、$\\tan$ 和 $\\exp$。",
+      "segments": [
+        {
+          "zh": "Graphwar 只提供 13 种基本运算：四则、幂、开方、对数、",
+          "tex": "Graphwar only gives you 13 basic operators: arithmetic, powers, roots, logs,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.7008
+        },
+        {
+          "zh": "以及绝对值、$\\sin$、$\\cos$、$\\tan$ 和 $\\exp$。",
+          "tex": "absolute value, $\\sin$, $\\cos$, $\\tan$, and $\\exp$.",
+          "start_ratio": 0.7008,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s01_13",
       "text": "There is no floor, no modulo, no inverse trig functions like arctan or arcsin, no sign function, and no piecewise if-statements.",
       "tex": "There is no $\\lfloor x \\rfloor$, no $\\bmod$, no inverse trig like $\\arctan$ or $\\arcsin$, no $\\operatorname{sgn}$, and no piecewise if-statements.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "There is no floor, no modulo, no inverse trig functions like arctangent or arcsine, no sign function, and no piecewise if statements.",
+      "zh": "没有取整、取模、$\\arctan$/$\\arcsin$ 等反三角函数，也没有符号函数和分段语句。",
+      "segments": [
+        {
+          "zh": "这里没有取整 $\\lfloor x \\rfloor$、没有取模 $\\bmod$、没有反三角函数，",
+          "tex": "There is no $\\lfloor x \\rfloor$, no $\\bmod$, no inverse trig like $\\arctan$ or $\\arcsin$,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.626
+        },
+        {
+          "zh": "也没有符号函数 $\\operatorname{sgn}$ 和分段条件语句。",
+          "tex": "no $\\operatorname{sgn}$, and no piecewise if-statements.",
+          "start_ratio": 0.626,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s01_14",
       "text": "Moreover, the exact floor function has jump discontinuities at every integer,",
       "tex": "Moreover, the exact floor function has jump discontinuities at every integer,",
-      "pause": 0.5
+      "pause": 0.5,
+      "spoken": "Moreover, the exact floor function has jump discontinuities at every integer,",
+      "zh": "更麻烦的是，精确的取整函数在每个整数点都有跳跃间断点，"
     },
     {
       "id": "s01_15",
       "text": "breakpoints that Graphwar's numerical plotter simply cannot step across.",
       "tex": "breakpoints that Graphwar's numerical plotter simply cannot step across.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "breakpoints that Graphwar's numerical plotter simply cannot step across.",
+      "zh": "而 Graphwar 的数值绘图引擎根本无法跨越这类断点。"
     },
     {
       "id": "s01_16",
       "text": "So we aren't looking for zero error; we're looking for a great approximation, which splits cleanly into two subquestions.",
       "tex": "So we aren't looking for zero error; we're looking for a great approximation, which splits cleanly into two subquestions.",
-      "pause": 0.6
+      "pause": 0.6,
+      "spoken": "So we aren't looking for zero error; we're looking for a great approximation, which splits cleanly into two subquestions.",
+      "zh": "所以我们追求的不是零误差，而是高精度近似；整个问题自然拆成两个子问题。",
+      "segments": [
+        {
+          "zh": "因此我们追求的不是零误差，而是一个高精度近似，",
+          "tex": "So we aren't looking for zero error; we want a great approximation,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.6469
+        },
+        {
+          "zh": "这正好将问题拆分为两个子问题。",
+          "tex": "which splits cleanly into two subquestions.",
+          "start_ratio": 0.6469,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s01_17",
       "text": "First: how can we approximate floor(x) using only Graphwar's allowed operators?",
       "tex": "First: how can we approximate $\\lfloor x \\rfloor$ using only Graphwar's allowed operators?",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "First: how can we approximate the floor of x using only Graphwar's allowed operators?",
+      "zh": "第一：如何仅用 Graphwar 允许的基本运算来近似 $\\lfloor x \\rfloor$？"
     },
     {
       "id": "s01_18",
       "text": "And second: how do we process that formula so it actually runs inside Graphwar without dying at the integers?",
       "tex": "And second: how do we process that formula so it actually runs inside Graphwar without dying at the integers?",
-      "pause": 1.2
+      "pause": 1.2,
+      "spoken": "And second: how do we process that formula so it actually runs inside Graphwar without dying at the integers?",
+      "zh": "第二：如何进一步处理公式，使它在游戏里真正画得出来，而不在整数处中断？",
+      "segments": [
+        {
+          "zh": "第二：如何进一步处理这个公式，",
+          "tex": "And second: how do we process that formula",
+          "start_ratio": 0.0,
+          "end_ratio": 0.4038
+        },
+        {
+          "zh": "使它在 Graphwar 中完整运行，而不在整数处中断？",
+          "tex": "so it actually runs in Graphwar without dying at the integers?",
+          "start_ratio": 0.4038,
+          "end_ratio": 1.0
+        }
+      ]
     }
   ],
   "s02_trivial_finnley": [
@@ -114,121 +262,259 @@
       "id": "s02_01",
       "text": "Two textbook approaches immediately come to mind, and both naturally avoid discontinuous breakpoints.",
       "tex": "Two textbook approaches immediately come to mind, and both naturally avoid discontinuous breakpoints.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "Two textbook approaches immediately come to mind, and both naturally avoid discontinuous breakpoints.",
+      "zh": "首先很容易想到两种教科书式平凡解，而且它们天生没有间断点。"
     },
     {
       "id": "s02_02",
       "text": "The first is the Fourier series of the sawtooth wave, added to x - 1/2.",
       "tex": "The first is the Fourier series of the sawtooth wave, added to $x - \\tfrac{1}{2}$.",
-      "pause": 0.6
+      "pause": 0.6,
+      "spoken": "The first is the Fourier series of the sawtooth wave, added to x minus one half.",
+      "zh": "第一种思路是锯齿波的傅里叶级数，再加上 $x - \\tfrac{1}{2}$。"
     },
     {
       "id": "s02_03",
       "text": "With just N = 1 sine term, we only get a gentle wavy diagonal.",
       "tex": "With just $N = 1$ sine term, we only get a gentle wavy diagonal.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "With just N equals one sine term, we only get a gentle wavy diagonal.",
+      "zh": "当只取 $N = 1$ 项正弦时，我们只得到一条微微起伏的斜线。"
     },
     {
       "id": "s02_04",
       "text": "As we add more harmonics, going from N = 3 to 10, 25, and all the way up to 60,",
       "tex": "As we add more harmonics, going from $N = 3$ to $10$, $25$, and all the way up to $60$,",
-      "pause": 0.5
+      "pause": 0.5,
+      "spoken": "As we add more harmonics, going from N equals three to ten, twenty-five, and all the way up to sixty,",
+      "zh": "随着谐波项不断增加，从 $N = 3$ 到 $10$、$25$，一直叠加到 $60$，"
     },
     {
       "id": "s02_05",
       "text": "the flat treads slowly take shape, but convergence is painfully slow.",
       "tex": "the flat treads slowly take shape, but convergence is painfully slow.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "the flat treads slowly take shape, but convergence is painfully slow.",
+      "zh": "平直的台阶才慢慢显现出来，但收敛速度实在太慢。"
     },
     {
       "id": "s02_06",
       "text": "Even after summing sixty sine waves, points away from the integers still carry an error of about 0.02.",
       "tex": "Even after summing sixty sine waves, points away from the integers still carry an error of about $0.02$.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "Even after summing sixty sine waves, points away from the integers still carry an error of about zero point zero two.",
+      "zh": "即使叠加了 60 个正弦波，远离整数处仍有约 $0.02$ 的波纹误差。",
+      "segments": [
+        {
+          "zh": "即使叠加了 60 个正弦波，",
+          "tex": "Even after summing sixty sine waves,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.3166
+        },
+        {
+          "zh": "远离整数的位置依然带着约 $0.02$ 的误差。",
+          "tex": "points away from integers still carry an error of about $0.02$.",
+          "start_ratio": 0.3166,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s02_07",
       "text": "Worse still, zoom in near x = 1 and you see the Gibbs phenomenon:",
       "tex": "Worse still, zoom in near $x = 1$ and you see the Gibbs phenomenon:",
-      "pause": 0.5
+      "pause": 0.5,
+      "spoken": "Worse still, zoom in near x equals one and you see the Gibbs phenomenon:",
+      "zh": "更糟的是，放大 $x = 1$ 附近就能看到经典的吉布斯现象："
     },
     {
       "id": "s02_08",
       "text": "near every integer jump, the curve stubbornly overshoots and rings. That error never vanishes no matter how large N becomes.",
       "tex": "near every integer jump, the curve stubbornly overshoots and rings. That error never vanishes no matter how large $N$ becomes.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "near every integer jump, the curve stubbornly overshoots and rings. That error never vanishes no matter how large N becomes.",
+      "zh": "在每个整数跳变旁曲线都会顽固过冲振荡，无论 $N$ 多大都不会消失。",
+      "segments": [
+        {
+          "zh": "在每个整数跳变旁，曲线都会顽固地过冲并振荡；",
+          "tex": "Near every integer jump, the curve stubbornly overshoots and rings.",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5743
+        },
+        {
+          "zh": "无论 $N$ 取多大，这部分误差都永不消失。",
+          "tex": "That error never vanishes no matter how large $N$ becomes.",
+          "start_ratio": 0.5743,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s02_09",
       "text": "What about a second trivial idea? Take a steep logistic sigmoid s(x) = 1 / (1 + e^(-Mx)).",
       "tex": "What about a second trivial idea? Take a steep logistic sigmoid $s(x) = \\frac{1}{1 + e^{-Mx}}$.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "What about a second trivial idea? Take a steep logistic sigmoid, s of x equals one over one plus e to the minus M x.",
+      "zh": "那第二种平凡思路呢？构造一个陡峭的 Sigmoid 阶跃 $s(x) = \\frac{1}{1 + e^{-Mx}}$。"
     },
     {
       "id": "s02_10",
       "text": "For large M, it behaves like a smooth unit step at zero.",
       "tex": "For large $M$, it behaves like a smooth unit step at zero.",
-      "pause": 0.6
+      "pause": 0.6,
+      "spoken": "For large M, it behaves like a smooth unit step at zero.",
+      "zh": "当 $M$ 很大时，它在零点附近就像一个光滑的单位阶跃函数。"
     },
     {
       "id": "s02_11",
       "text": "Since Graphwar's horizontal range is [-25, 25), we can just shift and add fifty-one of these steps together.",
       "tex": "Since Graphwar's horizontal range is $[-25, 25)$, we can just shift and add fifty-one of these steps together.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "Since Graphwar's horizontal range is minus twenty-five to twenty-five, we can just shift and add fifty-one of these steps together.",
+      "zh": "既然战场横坐标只在 $[-25, 25)$，直接把 51 个平移阶跃加起来不就行了？",
+      "segments": [
+        {
+          "zh": "既然 Graphwar 的横坐标范围只有 $[-25, 25)$，",
+          "tex": "Since Graphwar's horizontal range is $[-25, 25)$,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5554
+        },
+        {
+          "zh": "我们直接把 51 个平移后的阶跃加起来即可。",
+          "tex": "we can simply shift and add fifty-one of these steps together.",
+          "start_ratio": 0.5554,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s02_12",
       "text": "The curve looks razor-sharp, has arbitrary precision, and runs smoothly in Graphwar.",
       "tex": "The curve looks razor-sharp, has arbitrary precision, and runs smoothly in Graphwar.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "The curve looks razor-sharp, has arbitrary precision, and runs smoothly in Graphwar.",
+      "zh": "曲线锐利无比、精度任意可调，而且在 Graphwar 里丝滑运行。"
     },
     {
       "id": "s02_13",
       "text": "There's just one fatal catch: typing all fifty-one exponentials produces a monster over a thousand characters long.",
       "tex": "There's just one fatal catch: typing all fifty-one exponentials produces a monster over a thousand characters long.",
-      "pause": 1.2
+      "pause": 1.2,
+      "spoken": "There's just one fatal catch: typing all fifty-one exponentials produces a monster over a thousand characters long.",
+      "zh": "唯一的致命硬伤：把 51 个指数全敲出来，会得到一串超过一千字符的怪物。",
+      "segments": [
+        {
+          "zh": "但有一个致命硬伤：",
+          "tex": "There's just one fatal catch:",
+          "start_ratio": 0.0,
+          "end_ratio": 0.2667
+        },
+        {
+          "zh": "写全 51 个指数项会得到一条超过一千字符的庞然大物。",
+          "tex": "typing all fifty-one exponentials makes a monster over 1,000 characters long.",
+          "start_ratio": 0.2667,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s02_14",
       "text": "After those initial attempts hit a wall, I asked the official Graphwar Discord server for help.",
       "tex": "After those initial attempts hit a wall, I asked the official Graphwar Discord server for help.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "After those initial attempts hit a wall, I asked the official Graphwar Discord server for help.",
+      "zh": "这几轮初步尝试碰壁后，我去 Graphwar 官方 Discord 服务器发帖求助。"
     },
     {
       "id": "s02_15",
       "text": "Within hours, a member named Finnley came back with two remarkably clever answers.",
       "tex": "Within hours, a member named Finnley came back with two remarkably clever answers.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "Within hours, a member named Finnley came back with two remarkably clever answers.",
+      "zh": "短短几小时内，一位名叫 Finnley 的群友给出了两个极其巧妙的构造。"
     },
     {
       "id": "s02_16",
       "text": "His first formula uses steep periodic sigmoids driven by sin(pi x) to switch between two shifted sine-squared curves, plus a small harmonic correction.",
       "tex": "His first formula uses steep periodic sigmoids driven by $\\sin(\\pi x)$ to switch between two shifted $\\sin^2$ curves, plus a small harmonic correction.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "His first formula uses steep periodic sigmoids driven by sine of pi x to switch between two shifted sine-squared curves, plus a small harmonic correction.",
+      "zh": "他的第一个公式用 $\\sin(\\pi x)$ 驱动的周期 Sigmoid 在两段 $\\sin^2$ 间切换，并加上谐波微调。",
+      "segments": [
+        {
+          "zh": "他的第一个公式用 $\\sin(\\pi x)$ 驱动的周期 Sigmoid，",
+          "tex": "His first formula uses steep periodic sigmoids driven by $\\sin(\\pi x)$",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5184
+        },
+        {
+          "zh": "在两段平移 $\\sin^2$ 曲线间切换，再辅以小幅谐波修正。",
+          "tex": "to switch between two shifted $\\sin^2$ curves, plus a harmonic correction.",
+          "start_ratio": 0.5184,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s02_17",
       "text": "At distance greater than 0.05 from the integers, its maximum error is around 0.02.",
       "tex": "At distance greater than $0.05$ from the integers, its maximum error is around $0.02$.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "At distance greater than zero point zero five from the integers, its maximum error is around zero point zero two.",
+      "zh": "在距整数超过 $0.05$ 的区间内，它的最大误差约为 $0.02$。"
     },
     {
       "id": "s02_18",
       "text": "Then, just two hours later, he improved it by feeding tan into the sigmoids and blending two shifted branches,",
       "tex": "Then, just two hours later, he improved it by feeding $\\tan$ into the sigmoids and blending two shifted branches,",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "Then, just two hours later, he improved it by feeding tangent into the sigmoids and blending two shifted branches,",
+      "zh": "仅仅两小时后，他又把 $\\tan$ 塞进 Sigmoid 并混合两条错位分支，"
     },
     {
       "id": "s02_19",
       "text": "dropping the error down to about 0.0005 away from integers, while running smoothly in Graphwar.",
       "tex": "dropping the error down to about $0.0005$ away from integers, while running smoothly in Graphwar.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "dropping the error down to about zero point zero zero zero five away from integers, while running smoothly in Graphwar.",
+      "zh": "将远离整数处的误差压低到约 $0.0005$，且在游戏里稳定运行。",
+      "segments": [
+        {
+          "zh": "将远离整数处的误差一举压低到约 $0.0005$，",
+          "tex": "dropping the error down to about $0.0005$ away from integers,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.784
+        },
+        {
+          "zh": "同时依然能在 Graphwar 中丝滑绘制。",
+          "tex": "while running smoothly inside Graphwar.",
+          "start_ratio": 0.784,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s02_20",
       "text": "Both answers are vastly shorter than our trivial tries, yet they still feel a little mysterious. Is there a more direct mathematical path?",
       "tex": "Both answers are vastly shorter than our trivial tries, yet they still feel a little mysterious. Is there a more direct mathematical path?",
-      "pause": 1.2
+      "pause": 1.2,
+      "spoken": "Both answers are vastly shorter than our trivial tries, yet they still feel a little mysterious. Is there a more direct mathematical path?",
+      "zh": "这两个答案比平凡解短得多，但仍像黑魔法；有没有更直截了当的数学路径？",
+      "segments": [
+        {
+          "zh": "两个答案比平凡解短得多，却仍带点黑魔法的神秘感；",
+          "tex": "Both answers are far shorter than trivial tries, yet still feel mysterious.",
+          "start_ratio": 0.0,
+          "end_ratio": 0.7089
+        },
+        {
+          "zh": "有没有一条更直截了当的数学路径？",
+          "tex": "Is there a more direct mathematical path?",
+          "start_ratio": 0.7089,
+          "end_ratio": 1.0
+        }
+      ]
     }
   ],
   "s03_arctan_evolution": [
@@ -236,121 +522,329 @@
       "id": "s03_01",
       "text": "Let's try a completely different route: consider the composition arctan(cot(x)).",
       "tex": "Let's try a completely different route: consider the composition $\\arctan(\\cot(x))$.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "Let's try a completely different route: consider the composition arctangent of cotangent of x.",
+      "zh": "我们换一条截然不同的路线：考察复合函数 $\\arctan(\\cot(x))$。"
     },
     {
       "id": "s03_02",
       "text": "Start with cot(pi x) = 1 / tan(pi x), a periodic curve that drops from +infinity to -infinity on every unit interval.",
       "tex": "Start with $\\cot(\\pi x) = 1/\\tan(\\pi x)$, a periodic curve that drops from $+\\infty$ to $-\\infty$ on every unit interval.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "Start with cotangent of pi x, equal to one over tangent of pi x, a periodic curve that drops from positive infinity to negative infinity on every unit interval.",
+      "zh": "先看 $\\cot(\\pi x) = 1/\\tan(\\pi x)$：它在每个单位区间上都从 $+\\infty$ 降到 $-\\infty$。",
+      "segments": [
+        {
+          "zh": "先看 $\\cot(\\pi x) = 1/\\tan(\\pi x)$，",
+          "tex": "Start with $\\cot(\\pi x) = 1/\\tan(\\pi x)$,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.2235
+        },
+        {
+          "zh": "它在每个单位区间上都从 $+\\infty$ 周期性降到 $-\\infty$。",
+          "tex": "a periodic curve dropping from $+\\infty$ to $-\\infty$ on every unit interval.",
+          "start_ratio": 0.2235,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s03_03",
       "text": "Now apply arctan. Since arctan undoes tan up to a constant phase shift, it straightens every curved branch into a perfectly linear sawtooth.",
       "tex": "Now apply $\\arctan$. Since $\\arctan$ undoes $\\tan$ up to a constant phase shift, it straightens every curved branch into a perfectly linear sawtooth.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "Now apply arctangent. Since arctangent undoes tangent up to a constant phase shift, it straightens every curved branch into a perfectly linear sawtooth.",
+      "zh": "再套上 $\\arctan$：它在相差常数相位下抵消 $\\tan$，将每段曲线拉直成完美的线性锯齿波。",
+      "segments": [
+        {
+          "zh": "再套上 $\\arctan$：它在相差常数相位下恰好抵消 $\\tan$，",
+          "tex": "Now apply $\\arctan$, which undoes $\\tan$ up to a constant phase shift,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.4152
+        },
+        {
+          "zh": "将每一段曲线拉直成完美的线性锯齿波。",
+          "tex": "straightening every curved branch into a perfectly linear sawtooth.",
+          "start_ratio": 0.4152,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s03_04",
       "text": "Dividing by pi scales the slope to exactly -1: on each interval (k, k+1), it equals -x + 1/2 + k.",
       "tex": "Dividing by $\\pi$ scales the slope to $-1$: on each interval $(k, k+1)$, it equals $-x + \\tfrac{1}{2} + k$.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "Dividing by pi scales the slope to exactly minus one: on each interval k to k plus one, it equals minus x plus one half plus k.",
+      "zh": "除以 $\\pi$ 后斜率恰好缩放到 $-1$：在 $(k, k+1)$ 上等于 $-x + \\tfrac{1}{2} + k$。",
+      "segments": [
+        {
+          "zh": "除以 $\\pi$ 把斜率恰好缩放到 $-1$：",
+          "tex": "Dividing by $\\pi$ scales the slope to $-1$:",
+          "start_ratio": 0.0,
+          "end_ratio": 0.3949
+        },
+        {
+          "zh": "在每个区间 $(k, k+1)$ 上，它等于 $-x + \\tfrac{1}{2} + k$。",
+          "tex": "on each interval $(k, k+1)$, it equals $-x + \\tfrac{1}{2} + k$.",
+          "start_ratio": 0.3949,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s03_05",
       "text": "Add x - 1/2, and the -x and +1/2 cancel out completely, leaving the exact floor function everywhere away from the integers.",
       "tex": "Add $x - \\tfrac{1}{2}$, and the $-x$ and $+\\tfrac{1}{2}$ cancel out completely, leaving the exact floor function everywhere away from the integers.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "Add x minus one half, and the minus x and plus one half cancel out completely, leaving the exact floor function everywhere away from the integers.",
+      "zh": "加上 $x - \\tfrac{1}{2}$，$-x$ 与 $+\\tfrac{1}{2}$ 完全抵消，非整数处直接得到精确的 $\\lfloor x \\rfloor$。",
+      "segments": [
+        {
+          "zh": "加上 $x - \\tfrac{1}{2}$，$-x$ 与 $+\\tfrac{1}{2}$ 彻底抵消，",
+          "tex": "Add $x - \\tfrac{1}{2}$, and the $-x$ and $+\\tfrac{1}{2}$ cancel completely,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.3832
+        },
+        {
+          "zh": "在所有非整数处留下精确的向下取整函数。",
+          "tex": "leaving the exact floor function everywhere away from the integers.",
+          "start_ratio": 0.3832,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s03_06",
       "text": "That would solve Subquestion 1 in a single line, except Graphwar doesn't have arctan.",
       "tex": "That would solve Subquestion 1 in a single line, except Graphwar doesn't have $\\arctan$.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "That would solve Subquestion One in a single line, except Graphwar doesn't have arctangent.",
+      "zh": "这一行就能直接解决子问题 1，可惜 Graphwar 里并没有 $\\arctan$。"
     },
     {
       "id": "s03_07",
       "text": "So our problem boils down to something much simpler: find a compact, accurate approximation of arctan(x).",
       "tex": "So our problem boils down to something much simpler: find a compact, accurate approximation of $\\arctan(x)$.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "So our problem boils down to something much simpler: find a compact, accurate approximation of arctangent of x.",
+      "zh": "于是问题瞬间简化为：找一个简短而精确的 $\\arctan(x)$ 近似公式。"
     },
     {
       "id": "s03_08",
       "text": "First try: recall the exact identity arctan(x) = arcsin(x / sqrt(1 + x^2)).",
       "tex": "First try: recall the exact identity $\\arctan(x) = \\arcsin\\!\\left(\\frac{x}{\\sqrt{1 + x^2}}\\right)$.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "First try: recall the exact identity, arctangent of x equals arcsine of x over the square root of one plus x squared.",
+      "zh": "第一次尝试：回忆恒等式 $\\arctan(x) = \\arcsin\\!\\left(\\frac{x}{\\sqrt{1 + x^2}}\\right)$。"
     },
     {
       "id": "s03_09",
       "text": "If we roughly replace arcsin(t) with (pi/2) t, we get the right horizontal asymptotes +/- pi/2, but the wrong slope at zero.",
       "tex": "If we roughly replace $\\arcsin(t)$ with $\\tfrac{\\pi}{2}t$, we get the right asymptotes $\\pm\\tfrac{\\pi}{2}$, but the wrong slope at zero.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "If we roughly replace arcsine of t with pi over two times t, we get the right horizontal asymptotes plus or minus pi over two, but the wrong slope at zero.",
+      "zh": "如果粗略用 $\\tfrac{\\pi}{2}t$ 代替 $\\arcsin(t)$，渐近线 $\\pm\\tfrac{\\pi}{2}$ 对了，但零点斜率偏大。",
+      "segments": [
+        {
+          "zh": "如果粗略把 $\\arcsin(t)$ 换成 $\\tfrac{\\pi}{2}t$，",
+          "tex": "If we roughly replace $\\arcsin(t)$ with $\\tfrac{\\pi}{2}t$,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.4386
+        },
+        {
+          "zh": "水平渐近线 $\\pm\\tfrac{\\pi}{2}$ 是对的，但原点斜率不对。",
+          "tex": "we get the right asymptotes $\\pm\\tfrac{\\pi}{2}$, but the wrong slope at zero.",
+          "start_ratio": 0.4386,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s03_10",
       "text": "Adding a constant c to the denominator and requiring f'(0) = 1 fixes c = pi/2 - 1.",
       "tex": "Adding a constant $c$ to the denominator and requiring $f'(0) = 1$ fixes $c = \\tfrac{\\pi}{2} - 1$.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "Adding a constant c to the denominator and requiring f prime of zero equals one fixes c equals pi over two minus one.",
+      "zh": "在分母加常数 $c$ 并令 $f'(0) = 1$，立刻解出 $c = \\tfrac{\\pi}{2} - 1$。"
     },
     {
       "id": "s03_11",
       "text": "Let's plot both the curve and its magnified error f(u) - arctan(u) side by side.",
       "tex": "Let's plot both the curve and its magnified error $f(u) - \\arctan(u)$ side by side.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "Let's plot both the curve and its magnified error, f of u minus arctangent of u, side by side.",
+      "zh": "我们把近似曲线与放大的误差 $f(u) - \\arctan(u)$ 并排画出来对比。"
     },
     {
       "id": "s03_12",
       "text": "The maximum arctan error is 0.0133, which translates to a floor error of about 0.004 away from integers.",
       "tex": "The maximum $\\arctan$ error is $0.0133$, which translates to a floor error of about $0.004$ away from integers.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "The maximum arctangent error is zero point zero one three three, which translates to a floor error of about zero point zero zero four away from integers.",
+      "zh": "最大 $\\arctan$ 误差为 $0.0133$，换算到取整函数约为 $0.004$。",
+      "segments": [
+        {
+          "zh": "最大 $\\arctan$ 误差是 $0.0133$，",
+          "tex": "The maximum $\\arctan$ error is $0.0133$,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.457
+        },
+        {
+          "zh": "换算到非整数处的取整误差约为 $0.004$。",
+          "tex": "which translates to a floor error of about $0.004$ away from integers.",
+          "start_ratio": 0.457,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s03_13",
       "text": "Next, Finnley generalized that template to ax / (b + sqrt(c + x^2)) with three free parameters.",
       "tex": "Next, Finnley generalized that template to $\\frac{ax}{b + \\sqrt{c + x^2}}$ with three free parameters.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "Next, Finnley generalized that template to a x over b plus the square root of c plus x squared, with three free parameters.",
+      "zh": "接着，Finnley 将模板推广为含三个自由参数的 $\\frac{ax}{b + \\sqrt{c + x^2}}$。"
     },
     {
       "id": "s03_14",
       "text": "Matching three exact facts (f'(0) = 1, f(1) = pi/4, and the limit pi/2 at infinity) uniquely determines a, b ≈ 0.620, and c ≈ 0.903.",
       "tex": "Matching three exact facts ($f'(0)=1$, $f(1)=\\tfrac{\\pi}{4}$, and $\\tfrac{\\pi}{2}$ at $\\infty$) uniquely fixes $a$, $b \\approx 0.620$, and $c \\approx 0.903$.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "Matching three exact facts, f prime of zero equals one, f of one equals pi over four, and the limit pi over two at infinity, uniquely determines a, b about zero point six two zero, and c about zero point nine zero three.",
+      "zh": "匹配三条精确条件：$f'(0)=1$、$f(1)=\\tfrac{\\pi}{4}$ 与无穷极限 $\\tfrac{\\pi}{2}$，唯一确定 $b \\approx 0.620$、$c \\approx 0.903$。",
+      "segments": [
+        {
+          "zh": "令它同时满足 $f'(0)=1$、$f(1)=\\tfrac{\\pi}{4}$ 与无穷远极限 $\\tfrac{\\pi}{2}$，",
+          "tex": "Matching $f'(0)=1$, $f(1)=\\tfrac{\\pi}{4}$, and the limit $\\tfrac{\\pi}{2}$ at $\\infty$",
+          "start_ratio": 0.0,
+          "end_ratio": 0.4685
+        },
+        {
+          "zh": "便唯一解出 $a$、$b \\approx 0.620$ 与 $c \\approx 0.903$。",
+          "tex": "uniquely determines $a$, $b \\approx 0.620$, and $c \\approx 0.903$.",
+          "start_ratio": 0.4685,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s03_15",
       "text": "Watch the error wave shrink by more than six-fold, bringing the arctan error down to 0.0021 and the floor error to about 0.0007.",
       "tex": "Watch the error wave shrink by more than six-fold, bringing the $\\arctan$ error down to $0.0021$ and the floor error to about $0.0007$.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "Watch the error wave shrink by more than six-fold, bringing the arctangent error down to zero point zero zero two one and the floor error to about zero point zero zero zero seven.",
+      "zh": "看误差波形骤降六倍以上：$\\arctan$ 误差降至 $0.0021$，取整误差仅约 $0.0007$。",
+      "segments": [
+        {
+          "zh": "观察误差曲线骤缩六倍以上，",
+          "tex": "Watch the error wave shrink by more than six-fold,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.4013
+        },
+        {
+          "zh": "$\\arctan$ 误差降至 $0.0021$，取整误差降到约 $0.0007$。",
+          "tex": "bringing the $\\arctan$ error to $0.0021$ and the floor error to about $0.0007$.",
+          "start_ratio": 0.4013,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s03_16",
       "text": "Finally, searching online turned up a gem on Inigo Quilez's website: pi^2 x / (4 + sqrt(34 + (2 pi x)^2)).",
       "tex": "Finally, searching online turned up a gem on Inigo Quilez's website: $\\frac{\\pi^2 x}{4 + \\sqrt{34 + (2\\pi x)^2}}$.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "Finally, searching online turned up a gem on Inigo Quilez's website: pi squared x over four plus the square root of thirty-four plus two pi x quantity squared.",
+      "zh": "最后，在网上查到了 Inigo Quilez 的宝藏公式：$\\pi^2 x / (4 + \\sqrt{34 + (2\\pi x)^2})$。",
+      "segments": [
+        {
+          "zh": "最后，在网上翻到了 Inigo Quilez 网站上的宝藏公式：",
+          "tex": "Finally, searching online turned up a gem on Inigo Quilez's website:",
+          "start_ratio": 0.0,
+          "end_ratio": 0.7991
+        },
+        {
+          "zh": "$\\pi^2 x / \\left(4 + \\sqrt{34 + (2\\pi x)^2}\\right)$。",
+          "tex": "$\\pi^2 x / \\left(4 + \\sqrt{34 + (2\\pi x)^2}\\right)$.",
+          "start_ratio": 0.7991,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s03_17",
       "text": "Using just two tiny integers, 4 and 34, the maximum error drops even further to 0.001525, under 0.0005 for floor(x).",
       "tex": "Using just two tiny integers, $4$ and $34$, the maximum error drops even further to $0.001525$, under $0.0005$ for $\\lfloor x \\rfloor$.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "Using just two tiny integers, four and thirty-four, the maximum error drops even further to zero point zero zero one five two five, under zero point zero zero zero five for floor of x.",
+      "zh": "只用 $4$ 和 $34$ 两个小整数，最大误差再降至 $0.001525$，取整误差不到 $0.0005$。",
+      "segments": [
+        {
+          "zh": "仅凭 $4$ 和 $34$ 两个小整数，最大误差再降至 $0.001525$，",
+          "tex": "Using just $4$ and $34$, the maximum error drops further to $0.001525$,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.7112
+        },
+        {
+          "zh": "换算到 $\\lfloor x \\rfloor$ 已低于 $0.0005$。",
+          "tex": "bringing the error for $\\lfloor x \\rfloor$ under $0.0005$.",
+          "start_ratio": 0.7112,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s03_18",
       "text": "As a small bonus, a numerical minimax search on the same family can squeeze the error all the way down to 0.000431,",
       "tex": "As a small bonus, a numerical minimax search on the same family can squeeze the error all the way down to $0.000431$,",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "As a small bonus, a numerical minimax search on the same family can squeeze the error all the way down to zero point zero zero zero four three one,",
+      "zh": "顺带一提，对同族形式做数值极小极大搜索，能把误差进一步压到 $0.000431$，",
+      "segments": [
+        {
+          "zh": "作为小彩蛋，对同族形式做数值极小极大搜索，",
+          "tex": "As a small bonus, a numerical minimax search on the same family",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5322
+        },
+        {
+          "zh": "还能把取整误差一路压低到 $0.000431$，",
+          "tex": "can squeeze the error all the way down to $0.000431$,",
+          "start_ratio": 0.5322,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s03_19",
       "text": "though Inigo Quilez's formula easily wins for simplicity and elegance.",
       "tex": "though Inigo Quilez's formula easily wins for simplicity and elegance.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "though Inigo Quilez's formula easily wins for simplicity and elegance.",
+      "zh": "但论简洁与优雅，Inigo Quilez 的公式依然完胜。"
     },
     {
       "id": "s03_20",
       "text": "Plugging cot(pi x) into Inigo Quilez's formula solves Subquestion 1 cleanly. Now let's see what happens when we actually fire it in Graphwar I.",
       "tex": "Plugging $\\cot(\\pi x)$ into Inigo Quilez's formula solves Subquestion 1 cleanly. Now let's see what happens when we fire it in Graphwar I.",
-      "pause": 1.2
+      "pause": 1.2,
+      "spoken": "Plugging cotangent of pi x into Inigo Quilez's formula solves Subquestion One cleanly. Now let's see what happens when we actually fire it in Graphwar One.",
+      "zh": "把 $\\cot(\\pi x)$ 代入便漂亮解决子问题 1；现在看看把它真正打进 Graphwar I 会怎样。",
+      "segments": [
+        {
+          "zh": "将 $\\cot(\\pi x)$ 代入 Inigo Quilez 公式，子问题 1 漂亮收官。",
+          "tex": "Plugging $\\cot(\\pi x)$ into Inigo Quilez's formula solves Subquestion 1.",
+          "start_ratio": 0.0,
+          "end_ratio": 0.424
+        },
+        {
+          "zh": "现在来看看把它真正发射进 Graphwar I 会发生什么。",
+          "tex": "Now let's see what happens when we actually fire it in Graphwar I.",
+          "start_ratio": 0.424,
+          "end_ratio": 1.0
+        }
+      ]
     }
   ],
   "s04_breakpoints_cot": [
@@ -358,103 +852,263 @@
       "id": "s04_01",
       "text": "We type our brand-new formula into Graphwar I and hit Fire...",
       "tex": "We type our brand-new formula into Graphwar I and hit Fire\\dots",
-      "pause": 0.6
+      "pause": 0.6,
+      "spoken": "We type our brand-new formula into Graphwar One and hit Fire...",
+      "zh": "把崭新的公式输入 Graphwar I，按下开火……"
     },
     {
       "id": "s04_02",
       "text": "and the bullet vanishes mid-air the instant it hits the very first integer!",
       "tex": "and the bullet vanishes mid-air the instant it hits the very first integer!",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "and the bullet vanishes mid-air the instant it hits the very first integer!",
+      "zh": "弹道刚碰到第一个整数，就在半空中瞬间凭空消失了！"
     },
     {
       "id": "s04_03",
       "text": "To see why, let's look directly inside Graphwar I's Java source code.",
       "tex": "To see why, let's look directly inside Graphwar I's Java source code.",
-      "pause": 0.6
+      "pause": 0.6,
+      "spoken": "To see why, let's look directly inside Graphwar One's Java source code.",
+      "zh": "要搞清原因，我们直接翻看 Graphwar I 的 Java 源码。"
     },
     {
       "id": "s04_04",
       "text": "To trace a curve smoothly, Graphwar starts with a step size dx = 0.01 and checks the squared arc length dx^2 + dy^2.",
       "tex": "To trace a curve smoothly, Graphwar starts with a step size $\\Delta x = 0.01$ and checks the squared arc length $\\Delta x^2 + \\Delta y^2$.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "To trace a curve smoothly, Graphwar starts with a step size delta x equals zero point zero one and checks the squared arc length, delta x squared plus delta y squared.",
+      "zh": "为平滑描点，Graphwar 以步长 $\\Delta x = 0.01$ 起步，并检查弧长平方 $\\Delta x^2 + \\Delta y^2$。",
+      "segments": [
+        {
+          "zh": "为平滑描绘曲线，Graphwar 以初始步长 $\\Delta x = 0.01$ 前进，",
+          "tex": "To trace a curve smoothly, Graphwar starts with step size $\\Delta x = 0.01$",
+          "start_ratio": 0.0,
+          "end_ratio": 0.6
+        },
+        {
+          "zh": "并检查每一步的弧长平方 $\\Delta x^2 + \\Delta y^2$。",
+          "tex": "and checks the squared arc length $\\Delta x^2 + \\Delta y^2$.",
+          "start_ratio": 0.6,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s04_05",
       "text": "Whenever that distance exceeds 0.001, it repeatedly halves dx and recomputes the next point.",
       "tex": "Whenever that distance exceeds $0.001$, it repeatedly halves $\\Delta x$ and recomputes the next point.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "Whenever that distance exceeds zero point zero zero one, it repeatedly halves delta x and recomputes the next point.",
+      "zh": "只要步距超过 $0.001$，程序就反复将 $\\Delta x$ 折半并重新计算下一点。"
     },
     {
       "id": "s04_06",
       "text": "But if dx shrinks all the way down to 10^-5 and the step is still too large, Graphwar sets endFunc = true in normal mode and stops the shot.",
       "tex": "But if $\\Delta x$ shrinks down to $10^{-5}$ and the step is still too large, normal mode sets \\texttt{endFunc = true} and stops the shot.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "But if delta x shrinks all the way down to ten to the minus five and the step is still too large, Graphwar sets endFunc equals true in normal mode and stops the shot.",
+      "zh": "若 $\\Delta x$ 缩到 $10^{-5}$ 步长仍过大，普通模式就置 \\texttt{endFunc = true} 终止弹道。",
+      "segments": [
+        {
+          "zh": "但如果 $\\Delta x$ 缩到 $10^{-5}$ 后步长依然过大，",
+          "tex": "But if $\\Delta x$ shrinks down to $10^{-5}$ and the step is still too large,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5993
+        },
+        {
+          "zh": "普通模式就会置 \\texttt{endFunc = true} 直接中断弹道。",
+          "tex": "normal mode sets \\texttt{endFunc = true} and stops the shot.",
+          "start_ratio": 0.5993,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s04_07",
       "text": "That imposes a hard geometric ceiling on slope: roughly sqrt(0.001) / 10^-5, or about 3,162.",
       "tex": "That imposes a hard geometric ceiling on slope: roughly $\\sqrt{0.001}/10^{-5}$, or about $3{,}162$.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "That imposes a hard geometric ceiling on slope: roughly the square root of zero point zero zero one over ten to the minus five, or about three thousand one hundred and sixty-two.",
+      "zh": "这等价于一道斜率硬上限：约 $\\sqrt{0.001}/10^{-5} \\approx 3{,}162$。",
+      "segments": [
+        {
+          "zh": "这给曲线施加了一道几何斜率上限：",
+          "tex": "That imposes a hard geometric ceiling on slope:",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5814
+        },
+        {
+          "zh": "大约为 $\\sqrt{0.001}/10^{-5} \\approx 3{,}162$。",
+          "tex": "roughly $\\sqrt{0.001}/10^{-5}$, or about $3{,}162$.",
+          "start_ratio": 0.5814,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s04_08",
       "text": "Our cotangent shoots to infinity at every integer, blowing straight past that ceiling.",
       "tex": "Our cotangent shoots to infinity at every integer, blowing straight past that ceiling.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "Our cotangent shoots to infinity at every integer, blowing straight past that ceiling.",
+      "zh": "而我们的 $\\cot$ 在每个整数点直冲无穷大，瞬间击穿了这道上限。"
     },
     {
       "id": "s04_09",
       "text": "How do we tame cot(x) without breaking it away from integers? Start from the half-angle identity cot(x) = sin(2x) / (1 - cos(2x)).",
       "tex": "How do we tame $\\cot(x)$ without breaking it away from integers? Start from the half-angle identity $\\cot(x) = \\frac{\\sin(2x)}{1 - \\cos(2x)}$.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "How do we tame cotangent of x without breaking it away from integers? Start from the half-angle identity, cotangent of x equals sine of two x over one minus cosine of two x.",
+      "zh": "如何在不破坏非整数处精度的前提下驯服 $\\cot(x)$？从半角恒等式 $\\cot(x) = \\frac{\\sin(2x)}{1 - \\cos(2x)}$ 出发。",
+      "segments": [
+        {
+          "zh": "如何在不破坏非整数处精度的前提下驯服 $\\cot(x)$？",
+          "tex": "How do we tame $\\cot(x)$ without breaking it away from integers?",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5693
+        },
+        {
+          "zh": "从半角恒等式 $\\cot(x) = \\frac{\\sin(2x)}{1 - \\cos(2x)}$ 出发。",
+          "tex": "Start from the half-angle identity $\\cot(x) = \\frac{\\sin(2x)}{1 - \\cos(2x)}$.",
+          "start_ratio": 0.5693,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s04_10",
       "text": "Now add a tiny positive constant epsilon to the denominator.",
       "tex": "Now add a tiny positive constant $\\varepsilon$ to the denominator.",
-      "pause": 0.6
+      "pause": 0.6,
+      "spoken": "Now add a tiny positive constant epsilon to the denominator.",
+      "zh": "现在，在分母上加上一个极小的正常数 $\\varepsilon$。"
     },
     {
       "id": "s04_11",
       "text": "Away from integers, 1 - cos(2 pi x) is far larger than epsilon, so the curve barely changes.",
       "tex": "Away from integers, $1 - \\cos(2\\pi x)$ is far larger than $\\varepsilon$, so the curve barely changes.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "Away from integers, one minus cosine of two pi x is far larger than epsilon, so the curve barely changes.",
+      "zh": "远离整数时，$1 - \\cos(2\\pi x)$ 远大于 $\\varepsilon$，曲线几乎毫发无损。"
     },
     {
       "id": "s04_12",
       "text": "Right at an integer, however, the denominator stays at epsilon instead of zero, replacing every infinite pole with a smooth finite peak.",
       "tex": "Right at an integer, however, the denominator stays at $\\varepsilon$ instead of zero, replacing every infinite pole with a smooth finite peak.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "Right at an integer, however, the denominator stays at epsilon instead of zero, replacing every infinite pole with a smooth finite peak.",
+      "zh": "而在整数点处分母保持为 $\\varepsilon$ 而非零，把每个无穷极点变成光滑有限峰值。",
+      "segments": [
+        {
+          "zh": "但恰好在整数点处，分母停留在 $\\varepsilon$ 而非零，",
+          "tex": "Right at an integer, however, the denominator stays at $\\varepsilon$ instead of zero,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5919
+        },
+        {
+          "zh": "把每个无穷极点替换成了一座光滑的有限峰。",
+          "tex": "replacing every infinite pole with a smooth finite peak.",
+          "start_ratio": 0.5919,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s04_13",
       "text": "Watch the trade-off as we dial epsilon down: at 0.25 the steps are rounded; at 0.02 they sharpen nicely.",
       "tex": "Watch the trade-off as we dial $\\varepsilon$ down: at $0.25$ the steps are rounded; at $0.02$ they sharpen nicely.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "Watch the trade-off as we dial epsilon down: at zero point two five the steps are rounded; at zero point zero two they sharpen nicely.",
+      "zh": "观察调小 $\\varepsilon$ 的权衡：$0.25$ 时拐角圆润，$0.02$ 时台阶迅速锐化。",
+      "segments": [
+        {
+          "zh": "看逐步调小 $\\varepsilon$ 时的权衡：",
+          "tex": "Watch the trade-off as we dial $\\varepsilon$ down:",
+          "start_ratio": 0.0,
+          "end_ratio": 0.3175
+        },
+        {
+          "zh": "$0.25$ 时台阶偏圆润，$0.02$ 时棱角已经相当利落。",
+          "tex": "at $0.25$ the steps are rounded; at $0.02$ they sharpen nicely.",
+          "start_ratio": 0.3175,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s04_14",
       "text": "At epsilon = 0.0001, the slope peaks near 20,000, smashing past 3,162 and dying in Graphwar I.",
       "tex": "At $\\varepsilon = 0.0001$, the slope peaks near $20{,}000$, smashing past $3{,}162$ and dying in Graphwar I.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "At epsilon equals zero point zero zero zero one, the slope peaks near twenty thousand, smashing past three thousand one hundred and sixty-two and dying in Graphwar One.",
+      "zh": "当 $\\varepsilon = 0.0001$ 时峰值斜率逼近 $20{,}000$，超过 $3{,}162$ 导致在 Graphwar I 中断。",
+      "segments": [
+        {
+          "zh": "当 $\\varepsilon = 0.0001$ 时，峰值斜率冲到近 $20{,}000$，",
+          "tex": "At $\\varepsilon = 0.0001$, the slope peaks near $20{,}000$,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5578
+        },
+        {
+          "zh": "超过 $3{,}162$ 上限，在 Graphwar I 中再次截断。",
+          "tex": "smashing past $3{,}162$ and dying in Graphwar I.",
+          "start_ratio": 0.5578,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s04_15",
       "text": "Right around epsilon = 0.0007, the peak slope sits near 2,868, slipping just beneath Graphwar I's cutoff, while Graphwar II handles epsilon down to 10^-11.",
       "tex": "Right around $\\varepsilon = 0.0007$, the peak slope sits near $2{,}868$, slipping just beneath Graphwar I's cutoff, while Graphwar II handles $\\varepsilon$ down to $10^{-11}$.",
-      "pause": 1.1
+      "pause": 1.1,
+      "spoken": "Right around epsilon equals zero point zero zero zero seven, the peak slope sits near two thousand eight hundred and sixty-eight, slipping just beneath Graphwar One's cutoff, while Graphwar Two handles epsilon down to ten to the minus eleven.",
+      "zh": "在 $\\varepsilon = 0.0007$ 左右，最大斜率约 $2{,}868$ 刚好卡过 Graphwar I 上限；二代可低至 $10^{-11}$。",
+      "segments": [
+        {
+          "zh": "在 $\\varepsilon = 0.0007$ 附近，最大斜率约 $2{,}868$，刚好卡过一代上限，",
+          "tex": "Around $\\varepsilon = 0.0007$, the slope sits near $2{,}868$, just under GW I's cutoff,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5565
+        },
+        {
+          "zh": "而 Graphwar II 甚至能承受低至 $10^{-11}$ 的 $\\varepsilon$。",
+          "tex": "while Graphwar II handles $\\varepsilon$ all the way down to $10^{-11}$.",
+          "start_ratio": 0.5565,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s04_16",
       "text": "Here it is running live inside Graphwar I, firing floor(2 sin(x)) cleanly across the arena.",
       "tex": "Here it is running live inside Graphwar I, firing $\\lfloor 2\\sin(x) \\rfloor$ cleanly across the arena.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "Here it is running live inside Graphwar One, firing the floor of two sine of x cleanly across the arena.",
+      "zh": "这就是它在 Graphwar I 中的实测：$\\lfloor 2\\sin(x) \\rfloor$ 干脆利落地飞越整片战场。"
     },
     {
       "id": "s04_17",
       "text": "With that, both subquestions are solved. Still, composing floor(g(x)) forces you to retune epsilon each time and replace x five separate times.",
       "tex": "With that, both subquestions are solved. Still, composing $\\lfloor g(x) \\rfloor$ forces you to retune $\\varepsilon$ each time and replace $x$ five separate times.",
-      "pause": 1.2
+      "pause": 1.2,
+      "spoken": "With that, both subquestions are solved. Still, composing the floor of g of x forces you to retune epsilon each time and replace x five separate times.",
+      "zh": "至此两个子问题都已解决；但复合 $\\lfloor g(x) \\rfloor$ 时每次都要重调 $\\varepsilon$，且要替换五处 $x$。",
+      "segments": [
+        {
+          "zh": "至此，两个子问题都已经解决；",
+          "tex": "With that, both subquestions are solved.",
+          "start_ratio": 0.0,
+          "end_ratio": 0.2967
+        },
+        {
+          "zh": "但复合 $\\lfloor g(x) \\rfloor$ 时既要重调 $\\varepsilon$，还得替换五处 $x$。",
+          "tex": "Still, composing $\\lfloor g(x) \\rfloor$ forces retuning $\\varepsilon$ and replacing $x$ five times.",
+          "start_ratio": 0.2967,
+          "end_ratio": 1.0
+        }
+      ]
     }
   ],
   "s05_plot_twist": [
@@ -462,103 +1116,249 @@
       "id": "s05_01",
       "text": "Just when it looked like the problem was finished, a playful detour changed everything.",
       "tex": "Just when it looked like the problem was finished, a playful detour changed everything.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "Just when it looked like the problem was finished, a playful detour changed everything.",
+      "zh": "就在一切看似圆满收尾时，一次随手的歪打正着彻底改写了结局。"
     },
     {
       "id": "s05_02",
       "text": "Using the identity arcsin(x) = arctan(x / sqrt(1 - x^2)), our Inigo Quilez formula instantly gives an approximation for arcsin too.",
       "tex": "Using the identity $\\arcsin(x) = \\arctan\\!\\left(\\frac{x}{\\sqrt{1 - x^2}}\\right)$, our Inigo Quilez formula gives an approximation for $\\arcsin$ too.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "Using the identity arcsine of x equals arctangent of x over the square root of one minus x squared, our Inigo Quilez formula instantly gives an approximation for arcsine too.",
+      "zh": "利用 $\\arcsin(x) = \\arctan\\!\\left(\\frac{x}{\\sqrt{1-x^2}}\\right)$，Inigo Quilez 公式顺手就给了 $\\arcsin$ 的近似。",
+      "segments": [
+        {
+          "zh": "利用恒等式 $\\arcsin(x) = \\arctan\\!\\left(\\frac{x}{\\sqrt{1 - x^2}}\\right)$，",
+          "tex": "Using $\\arcsin(x) = \\arctan\\!\\left(\\frac{x}{\\sqrt{1 - x^2}}\\right)$,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.3514
+        },
+        {
+          "zh": "Inigo Quilez 公式立刻也给出了 $\\arcsin$ 的近似。",
+          "tex": "our Inigo Quilez formula instantly gives an approximation for $\\arcsin$ too.",
+          "start_ratio": 0.3514,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s05_03",
       "text": "Purely for fun, I plugged sin(x) into that arcsin approximation and fired this crisp triangle wave in Graphwar I.",
       "tex": "Purely for fun, I plugged $\\sin(x)$ into that $\\arcsin$ approximation and fired this crisp triangle wave in Graphwar I.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "Purely for fun, I plugged sine of x into that arcsine approximation and fired this crisp triangle wave in Graphwar One.",
+      "zh": "纯粹图个乐，我把 $\\sin(x)$ 代进去，在 Graphwar I 里打出了这条利落的三角波。",
+      "segments": [
+        {
+          "zh": "纯粹图个好玩，我把 $\\sin(x)$ 代进了这个 $\\arcsin$ 近似，",
+          "tex": "Purely for fun, I plugged $\\sin(x)$ into that $\\arcsin$ approximation",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5412
+        },
+        {
+          "zh": "在 Graphwar I 里打出了这条利落的三角波。",
+          "tex": "and fired this crisp triangle wave in Graphwar I.",
+          "start_ratio": 0.5412,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s05_04",
       "text": "Finnley took one look at that screenshot and realized immediately that it yields a brand-new floor construction.",
       "tex": "Finnley took one look at that screenshot and realized immediately that it yields a brand-new floor construction.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "Finnley took one look at that screenshot and realized immediately that it yields a brand-new floor construction.",
+      "zh": "Finnley 看了一眼这张截图，立刻敏锐地意识到它能引出全新的取整构造。"
     },
     {
       "id": "s05_05",
       "text": "Here is the geometric idea. Replace sin with cos to get phi(pi x) ≈ arcsin(cos(pi x)), a triangle wave alternating between slope +1 and slope -1.",
       "tex": "Here is the geometric idea. Replace $\\sin$ with $\\cos$ to get $\\phi(\\pi x) \\approx \\arcsin(\\cos(\\pi x))$, a triangle wave alternating between slope $+1$ and $-1$.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "Here is the geometric idea. Replace sine with cosine to get phi of pi x, approximately arcsine of cosine of pi x, a triangle wave alternating between slope plus one and slope minus one.",
+      "zh": "几何直觉极其清晰：把 $\\sin$ 换成 $\\cos$，得到斜率在 $+1$ 与 $-1$ 间交替的三角波 $\\phi(\\pi x)$。",
+      "segments": [
+        {
+          "zh": "几何直觉很清晰：将 $\\sin$ 换为 $\\cos$，得到 $\\phi(\\pi x) \\approx \\arcsin(\\cos(\\pi x))$，",
+          "tex": "Replace $\\sin$ with $\\cos$ to get $\\phi(\\pi x) \\approx \\arcsin(\\cos(\\pi x))$,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.4397
+        },
+        {
+          "zh": "一条斜率在 $+1$ 与 $-1$ 间交替变化的三角波。",
+          "tex": "a triangle wave alternating between slope $+1$ and slope $-1$.",
+          "start_ratio": 0.4397,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s05_06",
       "text": "On every interval where sin(pi x) is positive, phi already slopes downward like our desired sawtooth.",
       "tex": "On every interval where $\\sin(\\pi x) > 0$, $\\phi$ already slopes downward like our desired sawtooth.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "On every interval where sine of pi x is positive, phi already slopes downward like our desired sawtooth.",
+      "zh": "在所有 $\\sin(\\pi x) > 0$ 的区间上，$\\phi$ 已经如锯齿波那样向下倾斜。"
     },
     {
       "id": "s05_07",
       "text": "Where sin(pi x) is negative, it slopes upward, with the exact opposite sign.",
       "tex": "Where $\\sin(\\pi x) < 0$, it slopes upward, with the exact opposite sign.",
-      "pause": 0.7
+      "pause": 0.7,
+      "spoken": "Where sine of pi x is negative, it slopes upward, with the exact opposite sign.",
+      "zh": "而在 $\\sin(\\pi x) < 0$ 的区间上，它向上倾斜，符号刚好完全相反。"
     },
     {
       "id": "s05_08",
       "text": "So multiply by a smooth sign wave: tanh((M/2) sin(pi x)) = 1 - 2 / (1 + e^(M sin(pi x))).",
       "tex": "So multiply by a smooth sign wave: $\\tanh\\!\\left(\\tfrac{M}{2}\\sin(\\pi x)\\right) = 1 - \\frac{2}{1 + e^{M\\sin(\\pi x)}}$.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "So multiply by a smooth sign wave: hyperbolic tangent of M over two times sine of pi x, equal to one minus two over one plus e to the M sine of pi x.",
+      "zh": "于是乘以光滑符号波 $\\tanh\\!\\left(\\tfrac{M}{2}\\sin(\\pi x)\\right) = 1 - \\frac{2}{1 + e^{M\\sin(\\pi x)}}$。"
     },
     {
       "id": "s05_09",
       "text": "Every upward leg flips upside down into a continuous sawtooth that glides smoothly through zero at every integer, with no epsilon tuning needed.",
       "tex": "Every upward leg flips upside down into a continuous sawtooth that glides through zero at every integer, with no $\\varepsilon$ tuning needed.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "Every upward leg flips upside down into a continuous sawtooth that glides smoothly through zero at every integer, with no epsilon tuning needed.",
+      "zh": "每段上升折线都翻转成连续锯齿波，平滑穿过所有整数零点，无需调 $\\varepsilon$。",
+      "segments": [
+        {
+          "zh": "每段上升斜边翻转后拼接成连续锯齿波，",
+          "tex": "Every upward leg flips into a continuous sawtooth",
+          "start_ratio": 0.0,
+          "end_ratio": 0.2854
+        },
+        {
+          "zh": "平滑穿过每个整数零点，彻底告别 $\\varepsilon$ 调参。",
+          "tex": "gliding smoothly through zero at every integer, with no $\\varepsilon$ tuning.",
+          "start_ratio": 0.2854,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s05_10",
       "text": "Add x - 0.5, and we get a rock-solid floor function that composes safely in Graphwar I.",
       "tex": "Add $x - 0.5$, and we get a rock-solid floor function that composes safely in Graphwar I.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "Add x minus zero point five, and we get a rock-solid floor function that composes safely in Graphwar One.",
+      "zh": "加上 $x - 0.5$，便得到在 Graphwar I 里稳如磐石、可自由复合的取整函数。"
     },
     {
       "id": "s05_11",
       "text": "The only drawback: written out directly, the expression was longer and contained x six separate times.",
       "tex": "The only drawback: written out directly, the expression was longer and contained $x$ six separate times.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "The only drawback: written out directly, the expression was longer and contained x six separate times.",
+      "zh": "唯一的遗憾是：直接展开后的表达式偏长，而且 $x$ 出现了整整六次。"
     },
     {
       "id": "s05_12",
       "text": "Then Finnley spotted two trig identities that collapsed the entire expression.",
       "tex": "Then Finnley spotted two trig identities that collapsed the entire expression.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "Then Finnley spotted two trig identities that collapsed the entire expression.",
+      "zh": "紧接着，Finnley 发现两条三角恒等式，让整个式子发生了惊人的代数坍缩。"
     },
     {
       "id": "s05_13",
       "text": "First, inside the bottom square root, cos^2 / (1 - cos^2) is simply cot^2(pi x) = 1 / tan^2(pi x). That drops us from six x's down to five.",
       "tex": "First, inside the bottom square root, $\\frac{\\cos^2}{1 - \\cos^2}$ is simply $\\cot^2(\\pi x) = \\frac{1}{\\tan^2(\\pi x)}$. That drops us from six $x$'s down to five.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "First, inside the bottom square root, cosine squared over one minus cosine squared is simply cotangent squared of pi x, equal to one over tangent squared of pi x. That drops us from six x's down to five.",
+      "zh": "首先，分母根号里的 $\\frac{\\cos^2}{1 - \\cos^2}$ 就是 $\\frac{1}{\\tan^2(\\pi x)}$，立刻把 $x$ 从 6 个减到 5 个。",
+      "segments": [
+        {
+          "zh": "首先，分母根号内的 $\\frac{\\cos^2}{1 - \\cos^2}$ 就是 $\\cot^2(\\pi x) = \\frac{1}{\\tan^2(\\pi x)}$，",
+          "tex": "First, inside the bottom root, $\\frac{\\cos^2}{1 - \\cos^2} = \\cot^2(\\pi x) = \\frac{1}{\\tan^2(\\pi x)}$.",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5845
+        },
+        {
+          "zh": "这一步就让 $x$ 从六个减少到了五个。",
+          "tex": "That drops us from six $x$'s down to five.",
+          "start_ratio": 0.5845,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s05_14",
       "text": "Second, since sin(pi x) equals sgn(sin(pi x)) times sqrt(1 - cos^2(pi x)), the remaining radical in the numerator simplifies to sgn(sin(pi x)) / tan(pi x).",
       "tex": "Second, since $\\sin(\\pi x) = \\operatorname{sgn}(\\sin(\\pi x))\\sqrt{1 - \\cos^2(\\pi x)}$, the remaining radical simplifies to $\\frac{\\operatorname{sgn}(\\sin(\\pi x))}{\\tan(\\pi x)}$.",
-      "pause": 1.1
+      "pause": 1.1,
+      "spoken": "Second, since sine of pi x equals the sign of sine of pi x times the square root of one minus cosine squared of pi x, the remaining radical in the numerator simplifies to the sign of sine of pi x over tangent of pi x.",
+      "zh": "其次，由 $\\sin(\\pi x) = \\operatorname{sgn}(\\sin(\\pi x))\\sqrt{1-\\cos^2(\\pi x)}$，剩余根式化简为 $\\frac{\\operatorname{sgn}(\\sin(\\pi x))}{\\tan(\\pi x)}$。",
+      "segments": [
+        {
+          "zh": "其次，因为 $\\sin(\\pi x) = \\operatorname{sgn}(\\sin(\\pi x))\\sqrt{1 - \\cos^2(\\pi x)}$，",
+          "tex": "Second, since $\\sin(\\pi x) = \\operatorname{sgn}(\\sin(\\pi x))\\sqrt{1 - \\cos^2(\\pi x)}$,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.41
+        },
+        {
+          "zh": "剩下的根式化简为 $\\frac{\\operatorname{sgn}(\\sin(\\pi x))}{\\tan(\\pi x)}$。",
+          "tex": "the remaining radical simplifies to $\\frac{\\operatorname{sgn}(\\sin(\\pi x))}{\\tan(\\pi x)}$.",
+          "start_ratio": 0.41,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s05_15",
       "text": "Replacing sgn(sin(pi x)) with the same smooth tanh factor squares the numerator and brings tan(pi x) cleanly outside the denominator,",
       "tex": "Replacing $\\operatorname{sgn}(\\sin(\\pi x))$ with the same smooth $\\tanh$ factor squares the numerator and pulls $\\tan(\\pi x)$ cleanly outside,",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "Replacing the sign of sine of pi x with the same smooth hyperbolic tangent factor squares the numerator and brings tangent of pi x cleanly outside the denominator,",
+      "zh": "再用同一个光滑 $\\tanh$ 替换符号函数，分子自然平方，分母利落提出 $\\tan(\\pi x)$，",
+      "segments": [
+        {
+          "zh": "再用同一个光滑 $\\tanh$ 因子替换 $\\operatorname{sgn}(\\sin(\\pi x))$，",
+          "tex": "Replacing $\\operatorname{sgn}(\\sin(\\pi x))$ with the same smooth $\\tanh$ factor",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5372
+        },
+        {
+          "zh": "分子刚好合并成平方，分母则干净地提出 $\\tan(\\pi x)$，",
+          "tex": "squares the numerator and pulls $\\tan(\\pi x)$ cleanly outside,",
+          "start_ratio": 0.5372,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s05_16",
       "text": "leaving just four occurrences of x: shorter than continuous cotangent, accurate to 0.000485, and requiring zero epsilon tuning.",
       "tex": "leaving just four occurrences of $x$: shorter than continuous cotangent, accurate to $0.000485$, and requiring zero $\\varepsilon$ tuning.",
-      "pause": 1.1
+      "pause": 1.1,
+      "spoken": "leaving just four occurrences of x: shorter than continuous cotangent, accurate to zero point zero zero zero four eight five, and requiring zero epsilon tuning.",
+      "zh": "最终仅剩四个 $x$：比连续 $\\cot$ 更短、误差仅 $0.000485$，且彻底免调 $\\varepsilon$。",
+      "segments": [
+        {
+          "zh": "最终只剩下四个 $x$：比连续 $\\cot$ 更短，",
+          "tex": "leaving just four occurrences of $x$: shorter than continuous $\\cot$,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5675
+        },
+        {
+          "zh": "精度高达 $0.000485$，而且完全不需要调整 $\\varepsilon$。",
+          "tex": "accurate to $0.000485$, and requiring zero $\\varepsilon$ tuning.",
+          "start_ratio": 0.5675,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s05_17",
       "text": "And here it is firing cleanly in both Graphwar I and Graphwar II: our undisputed normal-mode champion.",
       "tex": "And here it is firing cleanly in both Graphwar I and Graphwar II: our undisputed normal-mode champion.",
-      "pause": 1.3
+      "pause": 1.3,
+      "spoken": "And here it is firing cleanly in both Graphwar One and Graphwar Two: our undisputed normal-mode champion.",
+      "zh": "它在 Graphwar 一代和二代中均完美运行：当之无愧的普通模式冠军。"
     }
   ],
   "s06_dlc_ode": [
@@ -566,79 +1366,245 @@
       "id": "s06_01",
       "text": "That wraps up normal mode, but Graphwar hides two more game modes, and mathematics offers three extra ways to build floor(x).",
       "tex": "That wraps up normal mode, but Graphwar hides two more game modes, and mathematics offers three extra ways to build $\\lfloor x \\rfloor$.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "That wraps up normal mode, but Graphwar hides two more game modes, and mathematics offers three extra ways to build the floor of x.",
+      "zh": "普通模式告一段落，但 Graphwar 还有另外两种模式，数学也还藏着三条额外路径。",
+      "segments": [
+        {
+          "zh": "普通模式到此收官，但 Graphwar 还藏着另外两种玩法，",
+          "tex": "That wraps up normal mode, but Graphwar hides two more game modes,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5505
+        },
+        {
+          "zh": "数学世界也提供了三条构造 $\\lfloor x \\rfloor$ 的额外路径。",
+          "tex": "and mathematics offers three extra ways to build $\\lfloor x \\rfloor$.",
+          "start_ratio": 0.5505,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s06_02",
       "text": "First DLC: differential equation mode, where you specify y' or y'' and Graphwar integrates your shot forward with 4th-order Runge-Kutta.",
       "tex": "First DLC: differential equation mode, where you specify $y'$ or $y''$ and Graphwar integrates your shot forward with 4th-order Runge-Kutta.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "First DLC: differential equation mode, where you specify y prime or y double prime and Graphwar integrates your shot forward with fourth-order Runge-Kutta.",
+      "zh": "DLC 1：微分方程模式。输入 $y'$ 或 $y''$，游戏会用四阶龙格-库塔法向前积分出弹道。",
+      "segments": [
+        {
+          "zh": "第一篇 DLC：微分方程模式，由你直接输入 $y'$ 或 $y''$，",
+          "tex": "First DLC: differential equation mode, where you specify $y'$ or $y''$",
+          "start_ratio": 0.0,
+          "end_ratio": 0.6224
+        },
+        {
+          "zh": "Graphwar 用四阶龙格-库塔法（RK4）自动积分绘制弹道。",
+          "tex": "and Graphwar integrates your shot with 4th-order Runge-Kutta.",
+          "start_ratio": 0.6224,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s06_03",
       "text": "In y' mode, what is the derivative of a staircase? Zero everywhere between integers, and a unit Dirac delta spike at every integer.",
       "tex": "In $y'$ mode, what is the derivative of a staircase? Zero everywhere between integers, and a unit Dirac delta spike at every integer.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "In y prime mode, what is the derivative of a staircase? Zero everywhere between integers, and a unit Dirac delta spike at every integer.",
+      "zh": "在 $y'$ 模式下，阶梯的导数是什么？整数之间全为零，每个整数点是一根单位狄拉克 $\\delta$ 脉冲。",
+      "segments": [
+        {
+          "zh": "在 $y'$ 模式下，阶梯函数的导数是什么？",
+          "tex": "In $y'$ mode, what is the derivative of a staircase?",
+          "start_ratio": 0.0,
+          "end_ratio": 0.3667
+        },
+        {
+          "zh": "整数之间处处为零，每个整数处立着一根单位狄拉克 $\\delta$ 脉冲。",
+          "tex": "Zero between integers, and a unit Dirac delta spike at every integer.",
+          "start_ratio": 0.3667,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s06_04",
       "text": "Recall how the Dirac delta composes with a function psi(x): it places a spike at every root r, scaled by 1 / |psi'(r)|.",
       "tex": "Recall how the Dirac delta composes with a function $\\psi(x)$: it places a spike at every root $r$, scaled by $1/|\\psi'(r)|$.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "Recall how the Dirac delta composes with a function psi of x: it places a spike at every root r, scaled by one over the absolute value of psi prime of r.",
+      "zh": "回忆 $\\delta$ 与 $\\psi(x)$ 的复合性质：它在每个零点 $r$ 放一根脉冲，权重为 $1/|\\psi'(r)|$。",
+      "segments": [
+        {
+          "zh": "回忆狄拉克 $\\delta$ 与函数 $\\psi(x)$ 的复合法则：",
+          "tex": "Recall how the Dirac delta composes with a function $\\psi(x)$:",
+          "start_ratio": 0.0,
+          "end_ratio": 0.6158
+        },
+        {
+          "zh": "它在每个零点 $r$ 处产生一根脉冲，并按 $1/|\\psi'(r)|$ 缩放。",
+          "tex": "it places a spike at every root $r$, scaled by $1/|\\psi'(r)|$.",
+          "start_ratio": 0.6158,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s06_05",
       "text": "Set psi(x) = sin(pi x). Its roots are all integers k, where |psi'(k)| = pi, so multiplying by pi gives a unit spike at every integer.",
       "tex": "Set $\\psi(x) = \\sin(\\pi x)$. Its roots are all integers $k$, where $|\\psi'(k)| = \\pi$, so multiplying by $\\pi$ gives a unit spike at every integer.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "Set psi of x equals sine of pi x. Its roots are all integers k, where the absolute value of psi prime of k equals pi, so multiplying by pi gives a unit spike at every integer.",
+      "zh": "取 $\\psi(x) = \\sin(\\pi x)$，零点正是全部整数 $k$ 且 $|\\psi'(k)| = \\pi$，乘以 $\\pi$ 便得到单位脉冲串。",
+      "segments": [
+        {
+          "zh": "令 $\\psi(x) = \\sin(\\pi x)$，其零点恰好是所有整数 $k$ 且 $|\\psi'(k)| = \\pi$，",
+          "tex": "Set $\\psi(x) = \\sin(\\pi x)$: its roots are all integers $k$ with $|\\psi'(k)| = \\pi$,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.4097
+        },
+        {
+          "zh": "因此乘上 $\\pi$ 就得到每个整数处的单位脉冲。",
+          "tex": "so multiplying by $\\pi$ gives a unit spike at every integer.",
+          "start_ratio": 0.4097,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s06_06",
       "text": "Integrate from x0, and every time the bullet crosses an integer, y jumps up by 1, reproducing floor(x) up to the starting vertical shift.",
       "tex": "Integrate from $x_0$, and every time the bullet crosses an integer, $y$ jumps up by $1$, reproducing $\\lfloor x \\rfloor$ up to the starting shift.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "Integrate from x naught, and every time the bullet crosses an integer, y jumps up by one, reproducing the floor of x up to the starting vertical shift.",
+      "zh": "从 $x_0$ 开始积分，弹道每跨过一个整数，$y$ 就跃升 $1$，完美还原出 $\\lfloor x \\rfloor$。",
+      "segments": [
+        {
+          "zh": "从起点 $x_0$ 积分，每当弹道跨过一个整数，$y$ 便跃升 $1$，",
+          "tex": "Integrate from $x_0$: each time the bullet crosses an integer, $y$ jumps by $1$,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.6184
+        },
+        {
+          "zh": "除去初始纵向平移外，精确还原 $\\lfloor x \\rfloor$。",
+          "tex": "reproducing $\\lfloor x \\rfloor$ up to the starting vertical shift.",
+          "start_ratio": 0.6184,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s06_07",
       "text": "Replace delta with any smooth narrow kernel of width a. First, a Gaussian bell curve.",
       "tex": "Replace $\\delta$ with any smooth narrow kernel of width $a$. First, a Gaussian bell curve.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "Replace delta with any smooth narrow kernel of width a. First, a Gaussian bell curve.",
+      "zh": "把 $\\delta$ 换成任意宽度为 $a$ 的光滑窄核即可。首先是高斯核。"
     },
     {
       "id": "s06_08",
       "text": "Swap in a Lorentzian kernel, and the entire floor equation shrinks to y' = a / (sin(pi x)^2 + a^2): just eighteen characters!",
       "tex": "Swap in a Lorentzian kernel, and the entire floor equation shrinks to $y' = \\frac{a}{\\sin^2(\\pi x) + a^2}$: just eighteen characters!",
-      "pause": 1.1
+      "pause": 1.1,
+      "spoken": "Swap in a Lorentzian kernel, and the entire floor equation shrinks to y prime equals a over sine squared of pi x plus a squared: just eighteen characters!",
+      "zh": "换成洛伦兹核，整个取整方程浓缩为 $y' = \\frac{a}{\\sin^2(\\pi x) + a^2}$：仅仅 18 个字符！",
+      "segments": [
+        {
+          "zh": "换成洛伦兹核，整个取整方程瞬间浓缩为",
+          "tex": "Swap in a Lorentzian kernel, and the floor equation shrinks to",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5917
+        },
+        {
+          "zh": "$y' = \\frac{a}{\\sin^2(\\pi x) + a^2}$：仅仅 18 个字符！",
+          "tex": "$y' = \\frac{a}{\\sin^2(\\pi x) + a^2}$: just eighteen characters!",
+          "start_ratio": 0.5917,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s06_09",
       "text": "Hyperbolic secant squared and a smooth rectangular box work just as cleanly.",
       "tex": "Hyperbolic secant squared and a smooth rectangular box work just as cleanly.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "Hyperbolic secant squared and a smooth rectangular box work just as cleanly.",
+      "zh": "双曲正割平方 $\\operatorname{sech}^2$ 核与光滑矩形窗核同样干净利落。"
     },
     {
       "id": "s06_10",
       "text": "Look back at Function.java: endFunc = true only fires in normal mode, so ODE mode never kills steep slopes, letting both kernels draw razor-sharp staircases in Graphwar I.",
       "tex": "Look back at \\texttt{Function.java}: \\texttt{endFunc = true} only runs in normal mode, so RK4 never kills steep slopes in Graphwar I.",
-      "pause": 1.2
+      "pause": 1.2,
+      "spoken": "Look back at Function dot Java: endFunc equals true only fires in normal mode, so ODE mode never kills steep slopes, letting both kernels draw razor-sharp staircases in Graphwar One.",
+      "zh": "回到 \\texttt{Function.java}：\\texttt{endFunc = true} 仅限普通模式，RK4 永不截断陡坡。",
+      "segments": [
+        {
+          "zh": "回到 \\texttt{Function.java}：\\texttt{endFunc = true} 只在普通模式触发，",
+          "tex": "Look back at \\texttt{Function.java}: \\texttt{endFunc = true} only runs in normal mode,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.4548
+        },
+        {
+          "zh": "因此 RK4 永不截断陡坡，在 Graphwar I 中也能打出锋利阶梯。",
+          "tex": "so RK4 never kills steep slopes, firing sharp staircases in Graphwar I.",
+          "start_ratio": 0.4548,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s06_11",
       "text": "What about second-order y'' mode? Simply differentiate the spike train into positive-negative dipoles: y'' = pi^2 cos(pi x) delta'(sin(pi x)).",
       "tex": "What about second-order $y''$ mode? Differentiate the spike train into positive-negative dipoles: $y'' = \\pi^2\\cos(\\pi x)\\delta'(\\sin\\pi x)$.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "What about second-order y double prime mode? Simply differentiate the spike train into positive-negative dipoles: y double prime equals pi squared cosine of pi x times delta prime of sine of pi x.",
+      "zh": "二阶 $y''$ 模式呢？再求一次导，把脉冲串变成正负偶极子：$y'' = \\pi^2\\cos(\\pi x)\\delta'(\\sin\\pi x)$。",
+      "segments": [
+        {
+          "zh": "那二阶 $y''$ 模式呢？把脉冲串再求一次导，",
+          "tex": "What about second-order $y''$ mode? Differentiate the spike train",
+          "start_ratio": 0.0,
+          "end_ratio": 0.4996
+        },
+        {
+          "zh": "得到正负成对的偶极子：$y'' = \\pi^2\\cos(\\pi x)\\delta'(\\sin\\pi x)$。",
+          "tex": "into positive-negative dipoles: $y'' = \\pi^2\\cos(\\pi x)\\delta'(\\sin\\pi x)$.",
+          "start_ratio": 0.4996,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s06_12",
       "text": "Integrating once recovers our spike train, plus the initial slope tan(theta) set by your launch angle.",
       "tex": "Integrating once recovers our spike train, plus the initial slope $\\tan\\theta$ set by your launch angle.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "Integrating once recovers our spike train, plus the initial slope tangent of theta set by your launch angle.",
+      "zh": "积分一次便恢复出脉冲串，外加由发射仰角决定的初始斜率 $\\tan\\theta$。"
     },
     {
       "id": "s06_13",
       "text": "Aim upward or downward, and the entire staircase tilts by tan(theta); aim flat at 0 degrees, and a level floor staircase reappears.",
       "tex": "Aim upward or downward, and the entire staircase tilts by $\\tan\\theta$; aim flat at $0^\\circ$, and a level floor staircase reappears.",
-      "pause": 1.2
+      "pause": 1.2,
+      "spoken": "Aim upward or downward, and the entire staircase tilts by tangent of theta; aim flat at zero degrees, and a level floor staircase reappears.",
+      "zh": "抬枪或压枪会让整条阶梯按 $\\tan\\theta$ 倾斜；水平 $0^\\circ$ 发射，平直阶梯立刻重现。",
+      "segments": [
+        {
+          "zh": "向上或向下瞄准，整条阶梯就会随 $\\tan\\theta$ 整体倾斜；",
+          "tex": "Aim upward or downward, and the staircase tilts by $\\tan\\theta$;",
+          "start_ratio": 0.0,
+          "end_ratio": 0.549
+        },
+        {
+          "zh": "以 $0^\\circ$ 水平发射，平直的取整阶梯立刻重现。",
+          "tex": "aim flat at $0^\\circ$, and a level floor staircase reappears.",
+          "start_ratio": 0.549,
+          "end_ratio": 1.0
+        }
+      ]
     }
   ],
   "s07_dlc_fixed_points": [
@@ -646,43 +1612,141 @@
       "id": "s07_01",
       "text": "Second DLC: what if we ban divisions, tangents, and exponentials altogether, and use only a single sine function?",
       "tex": "Second DLC: what if we ban divisions, tangents, and exponentials altogether, and use only a single sine function?",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "Second DLC: what if we ban divisions, tangents, and exponentials altogether, and use only a single sine function?",
+      "zh": "DLC 2：如果把除法、正切和指数统统禁用，只允许用唯一一个 $\\sin$ 函数呢？",
+      "segments": [
+        {
+          "zh": "第二篇 DLC：如果彻底禁用除法、正切和指数，",
+          "tex": "Second DLC: what if we ban divisions, tangents, and exponentials altogether,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.7072
+        },
+        {
+          "zh": "只靠唯一一个正弦函数 $\\sin$，能构造出阶梯吗？",
+          "tex": "and use nothing but a single sine function?",
+          "start_ratio": 0.7072,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s07_02",
       "text": "Look at the iterated map f(u) = u - sin(u), whose derivative is 1 - cos(u).",
       "tex": "Look at the iterated map $f(u) = u - \\sin u$, whose derivative is $f'(u) = 1 - \\cos u$.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "Look at the iterated map f of u equals u minus sine of u, whose derivative is one minus cosine of u.",
+      "zh": "考察迭代映射 $f(u) = u - \\sin u$，它的导数是 $f'(u) = 1 - \\cos u$。"
     },
     {
       "id": "s07_03",
       "text": "At even multiples 2k pi, the slope is zero. That makes them superattracting fixed points with fast cubic convergence d_{k+1} ≈ d_k^3 / 6.",
       "tex": "At even multiples $2k\\pi$, the slope is zero. That makes them superattracting fixed points with cubic convergence $d_{k+1} \\approx d_k^3 / 6$.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "At even multiples two k pi, the slope is zero. That makes them superattracting fixed points with fast cubic convergence, d sub k plus one approximately d sub k cubed over six.",
+      "zh": "在偶倍 $2k\\pi$ 处导数为零，它们是超吸引不动点，按 $d_{k+1} \\approx d_k^3/6$ 三次收敛。",
+      "segments": [
+        {
+          "zh": "在偶数倍 $2k\\pi$ 处斜率为零，它们是超吸引不动点，",
+          "tex": "At even multiples $2k\\pi$, slope is zero: superattracting fixed points",
+          "start_ratio": 0.0,
+          "end_ratio": 0.6443
+        },
+        {
+          "zh": "以极快的三次收敛速度 $d_{k+1} \\approx d_k^3 / 6$ 吸向目标。",
+          "tex": "with rapid cubic convergence $d_{k+1} \\approx d_k^3 / 6$.",
+          "start_ratio": 0.6443,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s07_04",
       "text": "At odd multiples (2k - 1) pi, the slope is 2. Those are repelling fixed points that push every nearby point away toward the nearest 2k pi.",
       "tex": "At odd multiples $(2k-1)\\pi$, the slope is $2$. Those are repelling fixed points that push nearby points away toward the nearest $2k\\pi$.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "At odd multiples two k minus one times pi, the slope is two. Those are repelling fixed points that push every nearby point away toward the nearest two k pi.",
+      "zh": "在奇倍 $(2k-1)\\pi$ 处斜率为 $2$，这些排斥不动点把邻近点全部推向最近的 $2k\\pi$。",
+      "segments": [
+        {
+          "zh": "在奇数倍 $(2k-1)\\pi$ 处斜率为 $2$，属于排斥不动点，",
+          "tex": "At odd multiples $(2k-1)\\pi$, slope is $2$: repelling fixed points",
+          "start_ratio": 0.0,
+          "end_ratio": 0.4265
+        },
+        {
+          "zh": "会把周围所有点推离，驱向最近的 $2k\\pi$。",
+          "tex": "that push every nearby point away toward the nearest $2k\\pi$.",
+          "start_ratio": 0.4265,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s07_05",
       "text": "Rescale to unit steps with g_M(x) = f^M(2 pi (x - 1/2)) / (2 pi) and watch iteration after iteration flatten the curve onto floor(x).",
       "tex": "Rescale to unit steps with $g_M(x) = \\tfrac{1}{2\\pi} f^M(2\\pi(x - \\tfrac{1}{2}))$ and watch each iteration flatten the curve onto $\\lfloor x \\rfloor$.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "Rescale to unit steps with g sub M of x equals f to the M of two pi times x minus one half, all over two pi, and watch iteration after iteration flatten the curve onto the floor of x.",
+      "zh": "缩放到单位步长 $g_M(x) = \\tfrac{1}{2\\pi}f^M(2\\pi(x-\\tfrac{1}{2}))$，看曲线逐次迭代压平到 $\\lfloor x \\rfloor$。",
+      "segments": [
+        {
+          "zh": "用 $g_M(x) = \\tfrac{1}{2\\pi} f^M(2\\pi(x - \\tfrac{1}{2}))$ 缩放到单位步长，",
+          "tex": "Rescale to unit steps with $g_M(x) = \\tfrac{1}{2\\pi} f^M(2\\pi(x - \\tfrac{1}{2}))$,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.4402
+        },
+        {
+          "zh": "观察一次次迭代如何将斜线迅速压平到 $\\lfloor x \\rfloor$。",
+          "tex": "and watch iteration after iteration flatten the curve onto $\\lfloor x \\rfloor$.",
+          "start_ratio": 0.4402,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s07_06",
       "text": "Right at each integer, the starting value hits a repelling fixed point and never moves, staying pinned at half-integers floor(x) - 1/2.",
       "tex": "Right at each integer, the starting value hits a repelling fixed point and stays pinned at the half-integers $\\lfloor x \\rfloor - \\tfrac{1}{2}$.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "Right at each integer, the starting value hits a repelling fixed point and never moves, staying pinned at half-integers, floor of x minus one half.",
+      "zh": "恰好在整数点上，初值落在排斥不动点纹丝不动，始终钉在半整数 $\\lfloor x \\rfloor - \\tfrac{1}{2}$。",
+      "segments": [
+        {
+          "zh": "恰好在每个整数处，初值正中排斥不动点而纹丝不动，",
+          "tex": "Right at each integer, the input hits a repelling fixed point,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.591
+        },
+        {
+          "zh": "始终钉在半整数 $\\lfloor x \\rfloor - \\tfrac{1}{2}$ 的位置。",
+          "tex": "staying pinned at the half-integers $\\lfloor x \\rfloor - \\tfrac{1}{2}$.",
+          "start_ratio": 0.591,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s07_07",
       "text": "The catch is purely practical: nesting f inside itself doubles the formula's length every step, passing 1,300 characters by M = 6.",
       "tex": "The catch is purely practical: nesting $f$ inside itself doubles the formula's length every step, passing $1{,}300$ characters by $M = 6$.",
-      "pause": 1.2
+      "pause": 1.2,
+      "spoken": "The catch is purely practical: nesting f inside itself doubles the formula's length every step, passing thirteen hundred characters by M equals six.",
+      "zh": "缺点非常现实：每次自我嵌套都会让公式长度翻倍，到 $M = 6$ 就超过 $1{,}300$ 字符。",
+      "segments": [
+        {
+          "zh": "局限纯粹出在工程长度上：每嵌套一次公式长度就翻倍，",
+          "tex": "The catch is purely practical: nesting $f$ doubles formula length each step,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.686
+        },
+        {
+          "zh": "仅仅迭代到 $M = 6$ 便突破了 $1{,}300$ 个字符。",
+          "tex": "passing $1{,}300$ characters by $M = 6$.",
+          "start_ratio": 0.686,
+          "end_ratio": 1.0
+        }
+      ]
     }
   ],
   "s08_dlc_rademacher": [
@@ -690,55 +1754,157 @@
       "id": "s08_01",
       "text": "Our final DLC borrows an idea straight from computer science: representing integers in binary.",
       "tex": "Our final DLC borrows an idea straight from computer science: representing integers in binary.",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "Our final DLC borrows an idea straight from computer science: representing integers in binary.",
+      "zh": "最后一篇 DLC 直接借用计算机科学的经典思想：用二进制表示整数。"
     },
     {
       "id": "s08_02",
       "text": "Using smooth Rademacher square waves t_k(x) of height 2^k and period 2^(k+1), each term encodes a single binary bit.",
       "tex": "Using smooth Rademacher square waves $t_k(x)$ of height $2^k$ and period $2^{k+1}$, each term encodes a single binary bit.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "Using smooth Rademacher square waves t sub k of x, of height two to the k and period two to the k plus one, each term encodes a single binary bit.",
+      "zh": "利用高度 $2^k$、周期 $2^{k+1}$ 的光滑 Rademacher 方波 $t_k(x)$，每一项编码一个二进制位。",
+      "segments": [
+        {
+          "zh": "构造高度为 $2^k$、周期为 $2^{k+1}$ 的光滑 Rademacher 方波 $t_k(x)$，",
+          "tex": "Using smooth Rademacher waves $t_k(x)$ of height $2^k$ and period $2^{k+1}$,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.602
+        },
+        {
+          "zh": "每一项刚好独立编码一个二进制比特位。",
+          "tex": "each term encodes a single binary bit.",
+          "start_ratio": 0.602,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s08_03",
       "text": "Start with the 1-bit wave t0, add the 2-bit wave t1, and add the 4-bit wave t2. Their sum locks straight onto floor(x) from 0 to 7.",
       "tex": "Start with the 1-bit wave $t_0$, add the 2-bit wave $t_1$, and add the 4-bit wave $t_2$. Their sum locks right onto $\\lfloor x \\rfloor$ from $0$ to $7$.",
-      "pause": 1.1
+      "pause": 1.1,
+      "spoken": "Start with the one-bit wave t naught, add the two-bit wave t one, and add the four-bit wave t two. Their sum locks straight onto the floor of x from zero to seven.",
+      "zh": "从 $1$-bit 方波 $t_0$ 起步，加上 $t_1$ 和 $t_2$，三者之和直接严丝合缝锁上 $[0, 7]$ 的 $\\lfloor x \\rfloor$。",
+      "segments": [
+        {
+          "zh": "从 $1$-bit 方波 $t_0$ 起步，依次叠加 $2$-bit 的 $t_1$ 和 $4$-bit 的 $t_2$，",
+          "tex": "Start with $t_0$, add the 2-bit wave $t_1$, and add the 4-bit wave $t_2$.",
+          "start_ratio": 0.0,
+          "end_ratio": 0.6193
+        },
+        {
+          "zh": "三项之和直接严丝合缝锁上 $0$ 到 $7$ 的 $\\lfloor x \\rfloor$。",
+          "tex": "Their sum locks right onto $\\lfloor x \\rfloor$ from $0$ to $7$.",
+          "start_ratio": 0.6193,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s08_04",
       "text": "With just six terms (k = 0 to 5) shifted by 32, we cover [-32, 32), the entire Graphwar battlefield.",
       "tex": "With just six terms ($k = 0$ to $5$) shifted by $32$, we cover $[-32, 32)$, the entire Graphwar battlefield.",
-      "pause": 0.9
+      "pause": 0.9,
+      "spoken": "With just six terms, k equals zero to five, shifted by thirty-two, we cover minus thirty-two to thirty-two, the entire Graphwar battlefield.",
+      "zh": "仅需六项（$k = 0$ 到 $5$）再平移 $32$，就完整覆盖了 $[-32, 32)$ 整张战场。"
     },
     {
       "id": "s08_05",
       "text": "Wait: look closely at the exponent. Why does t_k have an extra factor of 2^k multiplying M?",
       "tex": "Wait: look closely at the exponent. Why does $t_k$ have an extra factor of $2^k$ multiplying $M$?",
-      "pause": 0.8
+      "pause": 0.8,
+      "spoken": "Wait: look closely at the exponent. Why does t sub k have an extra factor of two to the k multiplying M?",
+      "zh": "等等，细看指数部分：为什么 $t_k$ 的指数里要额外给 $M$ 乘上一个 $2^k$？"
     },
     {
       "id": "s08_06",
       "text": "Try leaving it out. At x = 0, the 32-bit jumps up while the five smaller bits drop down, producing massive spikes across the graph.",
       "tex": "Try leaving it out. At $x = 0$, the 32-bit jumps up while the five smaller bits drop down, producing massive spikes across the graph.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "Try leaving it out. At x equals zero, the thirty-two-bit jumps up while the five smaller bits drop down, producing massive spikes across the graph.",
+      "zh": "试着去掉它：$x = 0$ 处 $32$ 位上跳而低五位下掉，画面立刻爆出巨大毛刺。",
+      "segments": [
+        {
+          "zh": "试着把它删掉：在 $x = 0$ 处，最高位 $32$ 向上跃升，",
+          "tex": "Try leaving it out. At $x = 0$, the 32-bit jumps up",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5173
+        },
+        {
+          "zh": "而五个低位同时下坠，曲线立刻爆出刺眼的尖峰。",
+          "tex": "while the five smaller bits drop down, producing massive spikes.",
+          "start_ratio": 0.5173,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s08_07",
       "text": "Why? Without 2^k, higher bits transition 2^k times more slowly, so their wide upward rise fails to cancel the narrow downward drops of smaller bits.",
       "tex": "Why? Without $2^k$, higher bits transition $2^k$ times more slowly, so their wide rise fails to cancel the narrow drops of smaller bits.",
-      "pause": 1.0
+      "pause": 1.0,
+      "spoken": "Why? Without two to the k, higher bits transition two to the k times more slowly, so their wide upward rise fails to cancel the narrow downward drops of smaller bits.",
+      "zh": "因为缺少 $2^k$ 时，高位跳变慢了 $2^k$ 倍，宽缓的上升抵消不了低位窄陡的下降。",
+      "segments": [
+        {
+          "zh": "原因在于：没乘 $2^k$ 时，高位的过渡比低位慢了 $2^k$ 倍，",
+          "tex": "Without $2^k$, higher bits transition $2^k$ times more slowly,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.5215
+        },
+        {
+          "zh": "宽缓的上升无法抵消低位窄陡的骤降。",
+          "tex": "so their wide rise fails to cancel the narrow drops of smaller bits.",
+          "start_ratio": 0.5215,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s08_08",
       "text": "Multiply each exponent by 2^k, and both the jump height and transition speed scale by 2^k, keeping the transition width L identical for every bit.",
       "tex": "Multiply each exponent by $2^k$, and both jump height and transition speed scale by $2^k$, keeping the transition width $L$ identical for every bit.",
-      "pause": 1.1
+      "pause": 1.1,
+      "spoken": "Multiply each exponent by two to the k, and both the jump height and transition speed scale by two to the k, keeping the transition width L identical for every bit.",
+      "zh": "把每个指数乘上 $2^k$ 后，跳变高度与速度同比例放大 $2^k$，所有位共享相同的过渡宽度 $L$。",
+      "segments": [
+        {
+          "zh": "把每个指数乘以 $2^k$ 后，跳变高度与速度同步放大 $2^k$ 倍，",
+          "tex": "Multiply each exponent by $2^k$: jump height and speed both scale by $2^k$,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.713
+        },
+        {
+          "zh": "使每一比特位的过渡宽度 $L$ 严格相等。",
+          "tex": "keeping the transition width $L$ identical for every bit.",
+          "start_ratio": 0.713,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s08_09",
       "text": "Now the opposite jumps match perfectly and cancel out, turning chaotic spikes into crisp staircases in both Graphwar I and Graphwar II.",
       "tex": "Now the opposite jumps match and cancel out, turning chaotic spikes into crisp staircases in both Graphwar I and Graphwar II.",
-      "pause": 1.3
+      "pause": 1.3,
+      "spoken": "Now the opposite jumps match perfectly and cancel out, turning chaotic spikes into crisp staircases in both Graphwar One and Graphwar Two.",
+      "zh": "现在反向跳变严丝合缝相互抵消，毛刺瞬间消失，一代和二代都能画出利落阶梯。",
+      "segments": [
+        {
+          "zh": "现在反向跳变严丝合缝地相互抵消，",
+          "tex": "Now the opposite jumps match perfectly and cancel out,",
+          "start_ratio": 0.0,
+          "end_ratio": 0.413
+        },
+        {
+          "zh": "杂乱尖峰化作清晰阶梯，一代和二代均稳定通过。",
+          "tex": "turning chaotic spikes into crisp staircases in Graphwar I and II.",
+          "start_ratio": 0.413,
+          "end_ratio": 1.0
+        }
+      ]
     }
   ],
   "s09_outro_summary": [
@@ -746,19 +1912,67 @@
       "id": "s09_01",
       "text": "One simple staircase, eight wildly different mathematical worlds: from Fourier waves and Inigo Quilez's arctan to Dirac deltas, cubic fixed points, and binary bits.",
       "tex": "One simple staircase, eight mathematical worlds: from Fourier waves and Inigo Quilez's $\\arctan$ to Dirac deltas, cubic fixed points, and binary bits.",
-      "pause": 1.2
+      "pause": 1.2,
+      "spoken": "One simple staircase, eight wildly different mathematical worlds: from Fourier waves and Inigo Quilez's arctangent to Dirac deltas, cubic fixed points, and binary bits.",
+      "zh": "一条简单阶梯，串联八重数学世界：傅里叶、$\\arctan$、狄拉克 $\\delta$、三次不动点与二进制位。",
+      "segments": [
+        {
+          "zh": "一条简单的阶梯，竟串联起八个截然不同的数学世界：",
+          "tex": "One simple staircase, eight different mathematical worlds:",
+          "start_ratio": 0.0,
+          "end_ratio": 0.3619
+        },
+        {
+          "zh": "从傅里叶与 $\\arctan$，到狄拉克 $\\delta$、三次不动点与二进制比特。",
+          "tex": "from Fourier and $\\arctan$ to Dirac deltas, cubic fixed points, and binary bits.",
+          "start_ratio": 0.3619,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s09_02",
       "text": "If you actually want to fire floor(x) in a match, two champions stand above the rest: our four-x tanh^2/tan formula in normal mode, and the 18-character Lorentzian in y' mode.",
       "tex": "If you actually want to fire $\\lfloor x \\rfloor$ in a match, two champions stand out: our four-$x$ $\\tanh^2/\\tan$ formula in normal mode, and the 18-character Lorentzian in $y'$ mode.",
-      "pause": 1.3
+      "pause": 1.3,
+      "spoken": "If you actually want to fire the floor of x in a match, two champions stand above the rest: our four-x hyperbolic tangent squared over tangent formula in normal mode, and the eighteen-character Lorentzian in y prime mode.",
+      "zh": "实战推荐两大冠军：普通模式的四 $x$ 版 $\\tanh^2/\\tan$，与 $y'$ 模式的 18 字符洛伦兹公式。",
+      "segments": [
+        {
+          "zh": "若想在实战中直接打出 $\\lfloor x \\rfloor$，两位冠军脱颖而出：",
+          "tex": "If you want to fire $\\lfloor x \\rfloor$ in a match, two champions stand out:",
+          "start_ratio": 0.0,
+          "end_ratio": 0.3819
+        },
+        {
+          "zh": "普通模式的四 $x$ 版 $\\tanh^2/\\tan$，与 $y'$ 模式的 18 字符洛伦兹核。",
+          "tex": "our four-$x$ $\\tanh^2/\\tan$ formula in normal mode, and the 18-char Lorentzian in $y'$ mode.",
+          "start_ratio": 0.3819,
+          "end_ratio": 1.0
+        }
+      ]
     },
     {
       "id": "s09_03",
       "text": "Huge thanks to Finnley, Inigo Quilez, and the Graphwar Discord community for making this journey so much fun. Thanks for watching!",
       "tex": "Huge thanks to Finnley, Inigo Quilez, and the Graphwar Discord community for making this journey so much fun. Thanks for watching!",
-      "pause": 1.5
+      "pause": 1.5,
+      "spoken": "Huge thanks to Finnley, Inigo Quilez, and the Graphwar Discord community for making this journey so much fun. Thanks for watching!",
+      "zh": "由衷感谢 Finnley、Inigo Quilez 与 Graphwar Discord 社区让这段探索充满乐趣。感谢观看！",
+      "segments": [
+        {
+          "zh": "由衷感谢 Finnley、Inigo Quilez 以及 Graphwar Discord 社区，",
+          "tex": "Huge thanks to Finnley, Inigo Quilez, and the Graphwar Discord community",
+          "start_ratio": 0.0,
+          "end_ratio": 0.3562
+        },
+        {
+          "zh": "让这段数学探索充满乐趣。感谢观看！",
+          "tex": "for making this journey so much fun. Thanks for watching!",
+          "start_ratio": 0.3562,
+          "end_ratio": 1.0
+        }
+      ]
     }
   ]
 }

@@ -15,6 +15,7 @@ from contextlib import contextmanager
 import json
 import os
 import re
+import wave
 from pathlib import Path
 from typing import Dict, Iterator, List
 
@@ -22,9 +23,16 @@ from manim import FadeOut, Group, Scene
 
 from .style import BEATS_BUILD_DIR, BG_COLOR, SUBTITLES_EN_PATH
 
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
 # Natural unhurried reading / Grant Sanderson narration speed (~150 WPM = 2.5 words/sec)
 DEFAULT_WORDS_PER_SEC = 2.50
 MIN_CUE_DURATION = 2.60
+
+
+def _probe_wav_duration_stdlib(wav_path: Path) -> float:
+    with wave.open(str(wav_path), "rb") as wf:
+        return wf.getnframes() / float(wf.getframerate())
 
 
 class CueScene(Scene):
@@ -35,6 +43,7 @@ class CueScene(Scene):
         self.camera.background_color = BG_COLOR
         self._cues_by_id: Dict[str, dict] = {}
         self._timings_override: Dict[str, float] = {}
+        self._tts_durations: Dict[str, float] = {}
         self._cue_log: List[dict] = []
 
         if SUBTITLES_EN_PATH.is_file():
@@ -48,10 +57,33 @@ class CueScene(Scene):
             with open(override_path, "r", encoding="utf-8") as f:
                 self._timings_override = json.load(f)
 
+        # Auto-discover synthesized TTS WAV durations for frame-accurate audio-driven timing
+        tts_env = os.environ.get("GRAPHWAR_TTS_DIR", "").strip()
+        if tts_env.lower() != "none":
+            tts_dir = Path(tts_env) if tts_env else (_PROJECT_ROOT / "build" / "tts_audio" / "charon")
+            if tts_dir.is_dir():
+                manifest_p = tts_dir / "_manifest.json"
+                if manifest_p.is_file():
+                    mdata = json.loads(manifest_p.read_text(encoding="utf-8"))
+                    for cid, info in mdata.items():
+                        if isinstance(info, dict) and "duration" in info:
+                            self._tts_durations[cid] = float(info["duration"])
+                for cid in self._cues_by_id:
+                    if cid not in self._tts_durations:
+                        wp = tts_dir / f"{cid}.wav"
+                        if wp.is_file():
+                            self._tts_durations[cid] = _probe_wav_duration_stdlib(wp)
+
     def estimate_cue_duration(self, cue_id: str) -> float:
         if cue_id in self._timings_override:
             return float(self._timings_override[cue_id])
         item = self._cues_by_id.get(cue_id)
+        if cue_id in self._tts_durations:
+            wav_dur = self._tts_durations[cue_id]
+            raw_pause = float(item.get("pause", 0.55)) if item else 0.55
+            # Natural breathing room after spoken cue finishes (0.35s - 0.85s)
+            tail_pause = min(0.85, max(0.35, raw_pause * 0.65))
+            return wav_dur + tail_pause
         if not item:
             return MIN_CUE_DURATION
         if "duration" in item:
@@ -62,7 +94,7 @@ class CueScene(Scene):
 
     @contextmanager
     def cue(self, cue_id: str, min_tail_wait: float = 0.25) -> Iterator[None]:
-        """Synchronize a block of Manim animations with one standalone subtitle cue."""
+        """Synchronize a block of Manim animations with one standalone subtitle/audio cue."""
         start_t = float(self.renderer.time)
         yield
         now_t = float(self.renderer.time)
@@ -75,17 +107,19 @@ class CueScene(Scene):
 
         item = self._cues_by_id.get(cue_id, {})
         text = item.get("text", "")
-        # Leave a tiny 0.12s subtitle gap before next cue for crisp SRT readability
-        sub_end = max(start_t + 0.5, end_t - 0.12)
-        self._cue_log.append(
-            {
-                "id": cue_id,
-                "start": round(start_t, 3),
-                "end": round(sub_end, 3),
-                "beat_end": round(end_t, 3),
-                "text": text,
-            }
-        )
+        speech_dur = self._tts_durations.get(cue_id)
+        # Keep subtitle on screen through speech + slight settle, leaving crisp gap before next cue
+        sub_end = max(start_t + 0.5, end_t - 0.10)
+        entry = {
+            "id": cue_id,
+            "start": round(start_t, 3),
+            "end": round(sub_end, 3),
+            "beat_end": round(end_t, 3),
+            "text": text,
+        }
+        if speech_dur is not None:
+            entry["speech_duration"] = round(speech_dur, 4)
+        self._cue_log.append(entry)
 
     def clear_stage(self, *exclude, run_time: float = 0.6) -> None:
         excl = set(exclude)
