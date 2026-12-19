@@ -1,238 +1,256 @@
-"""Chapter 8 (DLC 3): Rademacher Binary Series & the 2^k Spike-Cancellation Mechanism."""
+"""Chapter 8 (DLC 3): Rademacher Binary Series & the 2^k Spike-Cancellation Mechanism.
+
+Pure 3Blue1Brown style: #000000 black, Computer Modern LaTeX typography, zero boxes/pills,
+single-VMobject in-place curve morphs, driven 1-to-1 by standalone subtitles.
+"""
 
 from __future__ import annotations
 
 import numpy as np
 from manim import (
+    Arrow,
     Create,
     DOWN,
     FadeIn,
     FadeOut,
     FadeTransform,
     LEFT,
+    Line,
     RIGHT,
-    RoundedRectangle,
     Transform,
     UP,
     VGroup,
+    Write,
 )
 
-from src.beats import BeatScene
+from src.beats import CueScene
 from src.components import (
     make_axes,
-    make_chapter_title_card,
+    make_blue_grid,
     make_exact_floor_segments,
-    make_formula_box,
-    make_grid_lines,
-    make_media_card,
-    make_top_badge,
-    plot_function_clean,
+    make_screenshot,
+    plot_continuous_curve,
 )
 from src.math_utils import rademacher_floor, rademacher_term
 from src.style import (
-    AMBER_ACCENT,
-    BORDER_SUBTLE,
-    CORAL_BAD,
-    CYAN_MAIN,
-    EMERALD_GOOD,
-    GOLD_EXACT,
-    PINK_ACCENT,
-    SURFACE_BG,
-    SURFACE_ELEVATED,
-    TEXT_MUTED,
-    TEXT_PRIMARY,
-    TEXT_SECONDARY,
-    VIOLET_ALT,
-    mono_text,
+    BLUE,
+    GOLD,
+    GRAY_AXIS,
+    GRAY_DIM,
+    GRAY_LIGHT,
+    GREEN,
+    PURPLE,
+    RED,
+    WHITE,
+    YELLOW,
     mtex,
-    ui_text,
+    serif,
 )
 
 
-class S08DlcRademacher(BeatScene):
+class S08DlcRademacher(CueScene):
     scene_id = "s08_dlc_rademacher"
 
     def construct(self) -> None:
         # ------------------------------------------------------------------
-        # Beat 1: Chapter opener
+        # Opener
         # ------------------------------------------------------------------
-        self.start_beat("s08_b01")
-        opener = make_chapter_title_card(
-            "Chapter 8  ·  DLC 3",
-            "Rademacher Binary Series",
-            "Constructing floor(x) bit by bit — and canceling giant spikes with 2ᵏ",
-            accent=VIOLET_ALT,
-        )
-        self.play(FadeIn(opener, shift=UP * 0.2), run_time=0.8)
-        self.end_beat(default_wait=1.5)
-        self.play(FadeOut(opener), run_time=0.5)
+        with self.cue("s08_01"):
+            heading = serif("DLC 3: Rademacher Binary Series", font_size=46, color=WHITE).move_to([0, 0.75, 0])
+            ul = Line(LEFT * 3.6, RIGHT * 3.6, color=GRAY_AXIS, stroke_width=1.4).next_to(heading, DOWN, buff=0.22)
+            sub = serif(r"Building $\lfloor x \rfloor$ bit by bit", font_size=28, color=PURPLE).next_to(ul, DOWN, buff=0.35)
+            self.play(Write(heading), Create(ul), FadeIn(sub), run_time=1.4)
 
-        badge = make_top_badge("Chapter 8 · DLC 3", "Binary Bit Waves")
-        self.play(FadeIn(badge), run_time=0.35)
+        self.clear_stage(run_time=0.5)
 
         # ------------------------------------------------------------------
-        # Beat 2: Building floor(x) on [0, 8) by stacking t_0 + t_1 + t_2!
+        # Bit waves t_0, t_1, t_2 snapping together into floor(x) on [0, 8)
         # ------------------------------------------------------------------
-        self.start_beat("s08_b02")
-        rad_eq = make_formula_box(
-            r"t_k(x) = \frac{2^k}{1 + e^{M\cdot 2^k \sin(\pi x / 2^k)}},"
-            r"\qquad \lfloor x \rfloor \approx -32 + \sum_{k=0}^{5} t_k(x+32),\; x\in[-32,32)",
-            font_size=22, border_color=VIOLET_ALT, max_width=12.0, buff_y=0.18,
-            label="Smooth Binary Bits (Only 6 Terms Cover All of Graphwar!)", label_color=VIOLET_ALT,
-        ).move_to([0, 2.66, 0])
+        top_eq = mtex(
+            r"t_k(x) = \frac{2^k}{1 + e^{M\cdot 2^k \sin(\pi x / 2^k)}}",
+            font_size=36, color=WHITE,
+        ).move_to([0, 3.00, 0])
 
-        # Left: 3 stacked bit tracks t_0 (bit 1), t_1 (bit 2), t_2 (bit 4)
         track_specs = [
-            (0, 1.35, CYAN_MAIN, "t₀(x)  [bit 2⁰ = 1]"),
-            (1, 2.5, VIOLET_ALT, "t₁(x)  [bit 2¹ = 2]"),
-            (2, 4.8, AMBER_ACCENT, "t₂(x)  [bit 2² = 4]"),
+            (0, 1.35, BLUE, r"t_0(x)\;\;(\text{bit } 2^0 = 1)"),
+            (1, 2.5, PURPLE, r"t_1(x)\;\;(\text{bit } 2^1 = 2)"),
+            (2, 4.8, GOLD, r"t_2(x)\;\;(\text{bit } 2^2 = 4)"),
         ]
-        track_groups = VGroup()
+        y_centers = [1.15, -0.35, -1.85]
+        track_axes = VGroup()
         track_curves = []
-        y_centers = [0.78, -0.64, -2.06]
-        for (k, ymax, col, lbl), yc in zip(track_specs, y_centers):
-            ax_k = make_axes((0, 7.9, 1), (0, ymax, ymax), x_length=5.2, y_length=0.98, include_numbers=False)
-            ax_k.move_to([-3.4, yc, 0])
-            t_lbl = mono_text(lbl, font_size=15, color=col, weight="BOLD").next_to(ax_k, UP, buff=0.05)
-            c_k = plot_function_clean(
+        for (k, ymax, col, lbl_str), yc in zip(track_specs, y_centers):
+            ax_k = make_axes((0, 7.9, 1), (0, ymax, ymax), x_length=5.2, y_length=0.95, include_numbers=False)
+            ax_k.move_to([-3.35, yc, 0])
+            lbl_k = mtex(lbl_str, font_size=20, color=col).next_to(ax_k, UP, buff=0.06)
+            c_k = plot_continuous_curve(
                 ax_k, lambda x, kk=k: rademacher_term(x, k=kk, M=45.0, scaled=True),
-                x_min=0.0, x_max=7.9, samples=900, color=col, stroke_width=2.4,
+                x_min=0.0, x_max=7.9, samples=1000, color=col, stroke_width=2.4,
             )
-            track_groups.add(VGroup(ax_k, t_lbl))
+            track_axes.add(VGroup(ax_k, lbl_k))
             track_curves.append(c_k)
 
-        # Right: Cumulative sum on [0, 8)
-        sum_ax = make_axes((0, 7.9, 1), (-0.5, 7.8, 2), x_length=5.8, y_length=3.55, font_size=16)
-        sum_ax.move_to([3.3, -0.68, 0])
-        sum_grid = make_grid_lines(sum_ax)
-        sum_exact = make_exact_floor_segments(sum_ax, 0.0, 7.9, color=GOLD_EXACT, dashed=True, stroke_width=2.0)
-        sum_lbl = mono_text("Sum = t₀(x)", font_size=19, color=CYAN_MAIN, weight="BOLD")
-        sum_lbl.next_to(sum_ax, UP, buff=0.10)
+        sum_ax = make_axes((0, 7.9, 1), (-0.5, 7.8, 2), x_length=5.8, y_length=3.75, font_size=18)
+        sum_ax.move_to([3.25, -0.45, 0])
+        sum_grid = make_blue_grid(sum_ax)
+        sum_exact = make_exact_floor_segments(sum_ax, 0.0, 7.9, color=GOLD, dashed=True, stroke_width=2.0)
 
-        self.play(FadeIn(rad_eq, shift=DOWN * 0.15), run_time=0.6)
-        self.play(FadeIn(track_groups), FadeIn(sum_grid), Create(sum_ax), Create(sum_exact), run_time=0.8)
+        with self.cue("s08_02"):
+            self.play(Write(top_eq), FadeIn(track_axes), FadeIn(sum_grid), Create(sum_ax), Create(sum_exact), run_time=1.3)
 
-        # Reveal bits one by one and watch cumulative staircase snap into place!
-        c_sum = plot_function_clean(
+        c_sum = plot_continuous_curve(
             sum_ax, lambda x: rademacher_term(x, 0, M=45.0, scaled=True),
-            x_min=0.0, x_max=7.9, samples=1000, color=CYAN_MAIN, stroke_width=2.8,
+            x_min=0.0, x_max=7.9, samples=1200, color=BLUE, stroke_width=2.8,
         )
-        self.play(Create(track_curves[0]), Create(c_sum), FadeIn(sum_lbl), run_time=0.8)
-        self.wait(0.45)
+        sum_lbl = mtex(r"t_0(x)", font_size=26, color=BLUE).next_to(sum_ax, UP, buff=0.14)
 
-        c_sum_01 = plot_function_clean(
+        c_sum_01 = plot_continuous_curve(
             sum_ax,
             lambda x: rademacher_term(x, 0, M=45.0, scaled=True) + rademacher_term(x, 1, M=45.0, scaled=True),
-            x_min=0.0, x_max=7.9, samples=1000, color=VIOLET_ALT, stroke_width=2.8,
+            x_min=0.0, x_max=7.9, samples=1200, color=PURPLE, stroke_width=2.8,
         )
-        lbl_01 = mono_text("Sum = t₀(x) + t₁(x)", font_size=19, color=VIOLET_ALT, weight="BOLD").next_to(sum_ax, UP, buff=0.10)
-        self.play(Create(track_curves[1]), Transform(c_sum, c_sum_01), FadeTransform(sum_lbl, lbl_01), run_time=0.85)
-        sum_lbl = lbl_01
-        self.wait(0.45)
+        lbl_01 = mtex(r"t_0(x) + t_1(x)", font_size=26, color=PURPLE).next_to(sum_ax, UP, buff=0.14)
 
-        c_sum_012 = plot_function_clean(
+        c_sum_012 = plot_continuous_curve(
             sum_ax,
             lambda x: (
                 rademacher_term(x, 0, M=45.0, scaled=True)
                 + rademacher_term(x, 1, M=45.0, scaled=True)
                 + rademacher_term(x, 2, M=45.0, scaled=True)
             ),
-            x_min=0.0, x_max=7.9, samples=1100, color=EMERALD_GOOD, stroke_width=3.0,
+            x_min=0.0, x_max=7.9, samples=1200, color=GREEN, stroke_width=3.0,
         )
-        lbl_012 = mono_text("Sum = t₀ + t₁ + t₂  ≈  ⌊x⌋ !", font_size=19, color=EMERALD_GOOD, weight="BOLD").next_to(sum_ax, UP, buff=0.10)
-        self.play(Create(track_curves[2]), Transform(c_sum, c_sum_012), FadeTransform(sum_lbl, lbl_012), run_time=0.9)
-        self.end_beat(default_wait=1.8)
+        lbl_012 = mtex(r"t_0(x) + t_1(x) + t_2(x) \approx \lfloor x \rfloor", font_size=26, color=GREEN).next_to(sum_ax, UP, buff=0.14)
 
-        self.clear_stage(badge)
+        with self.cue("s08_03"):
+            self.play(Create(track_curves[0]), Create(c_sum), FadeIn(sum_lbl), run_time=1.1)
+            self.wait(0.6)
+            self.play(Create(track_curves[1]), Transform(c_sum, c_sum_01), FadeTransform(sum_lbl, lbl_01), run_time=1.1)
+            sum_lbl = lbl_01
+            self.wait(0.6)
+            self.play(Create(track_curves[2]), Transform(c_sum, c_sum_012), FadeTransform(sum_lbl, lbl_012), run_time=1.2)
+
+        self.clear_stage(run_time=0.6)
 
         # ------------------------------------------------------------------
-        # Beat 3: The Climax Detail — Constant M (Spikes!) vs Scaled M*2^k!
+        # 6 terms cover [-32, 32) -> spotlight the 2^k factor in the exponent
         # ------------------------------------------------------------------
-        self.start_beat("s08_b03")
-        badge2 = make_top_badge("Chapter 8 · DLC 3", "Why the 2ᵏ Factor Matters")
-        self.play(Transform(badge, badge2), run_time=0.4)
+        full_sum = mtex(
+            r"\lfloor x \rfloor \approx -32 + \sum_{k=0}^{5} t_k(x + 32), \qquad x \in [-32, 32)",
+            font_size=38, color=BLUE,
+        ).move_to([0, 0.85, 0])
+        domain_note = serif(
+            r"Just 6 terms cover the entire Graphwar battlefield $[-25, 25)$",
+            font_size=28, color=GRAY_LIGHT,
+        ).next_to(full_sum, DOWN, buff=0.55)
 
-        # Left: Naive unscaled exponent (M) -> giant needle spike at x = 0!
-        sp_ax = make_axes((-4.5, 4.5, 2), (-7.5, 6.5, 2), x_length=5.6, y_length=3.15, font_size=15)
-        sp_ax.move_to([-3.25, -0.35, 0])
-        sp_grid = make_grid_lines(sp_ax)
-        sp_exact = make_exact_floor_segments(sp_ax, -4.5, 4.5, color=GOLD_EXACT, dashed=True, stroke_width=1.7)
-        sp_curve = plot_function_clean(
-            sp_ax, lambda x: rademacher_floor(x, n=5, M=60.0, scaled=False, shift=32.0),
-            samples=2200, color=CORAL_BAD, stroke_width=2.6, y_bounds=(-7.5, 6.5),
-        )
-        sp_box = make_formula_box(
-            r"t_k(x) = \frac{2^k}{1 + e^{M\sin(\pi x / 2^k)}}",
-            font_size=23, border_color=CORAL_BAD, max_width=5.7, buff_y=0.18,
-            label="Without 2ᵏ: Giant Spikes at 2ᵏℤ!", label_color=CORAL_BAD,
-        ).move_to([-3.25, 2.42, 0])
+        with self.cue("s08_04"):
+            self.play(Write(full_sum), FadeIn(domain_note), run_time=1.5)
 
-        # Right: Scaled exponent (M * 2^k) -> invariant transition width -> ZERO spikes!
-        cl_ax = make_axes((-4.5, 4.5, 2), (-7.5, 6.5, 2), x_length=5.6, y_length=3.15, font_size=15)
-        cl_ax.move_to([3.25, -0.35, 0])
-        cl_grid = make_grid_lines(cl_ax)
-        cl_exact = make_exact_floor_segments(cl_ax, -4.5, 4.5, color=GOLD_EXACT, dashed=True, stroke_width=1.7)
-        cl_curve = plot_function_clean(
-            cl_ax, lambda x: rademacher_floor(x, n=5, M=60.0, scaled=True, shift=32.0),
-            samples=2200, color=EMERALD_GOOD, stroke_width=2.8, y_bounds=(-7.5, 6.5),
-        )
-        cl_box = make_formula_box(
+        exp_spot = mtex(
             r"t_k(x) = \frac{2^k}{1 + e^{M\cdot 2^k \sin(\pi x / 2^k)}}",
-            font_size=23, border_color=EMERALD_GOOD, max_width=5.7, buff_y=0.18,
-            label="With 2ᵏ: Matching Widths Cancel Cleanly!", label_color=EMERALD_GOOD,
-        ).move_to([3.25, 2.42, 0])
+            font_size=48, color=WHITE,
+        ).move_to([0, 0.65, 0])
+        # Pointer aiming gently toward the exponent region (2^k right above e^{M*2^k...})
+        exp_arrow = Arrow(
+            [0.35, -1.35, 0], [0.35, -0.05, 0],
+            buff=0.08, color=YELLOW, stroke_width=2.8, max_tip_length_to_length_ratio=0.18,
+        )
+        exp_q = serif(r"Why multiply the exponent by $2^k$?", font_size=30, color=YELLOW).next_to(exp_arrow, DOWN, buff=0.18)
 
-        ratio_bg = RoundedRectangle(
-            corner_radius=0.10, width=10.6, height=0.58,
-            fill_color=SURFACE_ELEVATED, fill_opacity=0.96, stroke_color=EMERALD_GOOD, stroke_width=1.5,
-        ).move_to([0, -2.55, 0])
-        ratio_tex = mtex(
-            r"t_k'(m) = \frac{2^k \pi M}{4} \;\Longrightarrow\; \text{width} = L\cdot\frac{\text{height}}{\text{speed}} = L\cdot\frac{2^k}{2^k} = L",
-            font_size=22, color=EMERALD_GOOD,
-        ).move_to(ratio_bg)
+        with self.cue("s08_05"):
+            self.play(FadeOut(VGroup(full_sum, domain_note)), Write(exp_spot), run_time=1.1)
+            self.play(Create(exp_arrow), FadeIn(exp_q), run_time=1.0)
 
-        self.play(FadeIn(sp_box, shift=DOWN * 0.15), FadeIn(sp_grid), Create(sp_ax), Create(sp_exact), run_time=0.7)
-        self.play(Create(sp_curve), run_time=1.0)
-        self.wait(0.6)
-        self.play(FadeIn(cl_box, shift=DOWN * 0.15), FadeIn(cl_grid), Create(cl_ax), Create(cl_exact), run_time=0.7)
-        self.play(Create(cl_curve), FadeIn(ratio_bg), FadeIn(ratio_tex), run_time=1.0)
-        self.end_beat(default_wait=2.0)
-
-        self.clear_stage(badge)
+        self.clear_stage(run_time=0.5)
 
         # ------------------------------------------------------------------
-        # Beat 4: Real Graphwar I & II Proof — Spikes vs Clean!
+        # Side-by-side: Unscaled M (spikes!) vs Scaled M*2^k (clean!)
         # ------------------------------------------------------------------
-        self.start_beat("s08_b04")
-        c_spike = make_media_card(
+        divider = Line([0, 2.85, 0], [0, -1.65, 0], color=GRAY_DIM, stroke_width=1.2)
+
+        sp_hdr = serif(r"Without $2^k$ (constant $M$)", font_size=26, color=RED).move_to([-3.35, 3.05, 0])
+        sp_eq = mtex(r"t_k(x) = \frac{2^k}{1 + e^{M\sin(\pi x / 2^k)}}", font_size=24, color=RED).move_to([-3.35, 2.25, 0])
+        sp_ax = make_axes((-4.5, 4.5, 2), (-7.5, 6.5, 2), x_length=5.5, y_length=3.1, font_size=15)
+        sp_ax.move_to([-3.35, -0.10, 0])
+        sp_grid = make_blue_grid(sp_ax)
+        sp_exact = make_exact_floor_segments(sp_ax, -4.5, 4.5, color=GOLD, dashed=True, stroke_width=1.6)
+        sp_curve = plot_continuous_curve(
+            sp_ax, lambda x: rademacher_floor(x, n=5, M=60.0, scaled=False, shift=32.0),
+            samples=2200, color=RED, stroke_width=2.6, y_clamp=(-7.5, 6.5),
+        )
+
+        with self.cue("s08_06"):
+            self.play(
+                FadeIn(sp_hdr), Write(sp_eq),
+                FadeIn(sp_grid), Create(sp_ax), Create(sp_exact),
+                run_time=1.0,
+            )
+            self.play(Create(sp_curve), run_time=1.5)
+
+        spike_arrow = Arrow(
+            sp_ax.c2p(2.0, -5.2), sp_ax.c2p(0.15, -5.8),
+            buff=0.06, color=YELLOW, stroke_width=2.4, max_tip_length_to_length_ratio=0.20,
+        )
+        spike_lbl = serif(r"mismatched widths", font_size=20, color=YELLOW).next_to(spike_arrow.get_start(), RIGHT, buff=0.06)
+        slow_note = serif(r"Higher bit rises $2^k\times$ slower", font_size=22, color=RED).next_to(sp_ax, DOWN, buff=0.14)
+
+        with self.cue("s08_07"):
+            self.play(Create(spike_arrow), FadeIn(spike_lbl), FadeIn(slow_note), run_time=1.2)
+
+        cl_hdr = serif(r"With $2^k$ (scaled $M\cdot 2^k$)", font_size=26, color=GREEN).move_to([3.35, 3.05, 0])
+        cl_eq = mtex(r"t_k(x) = \frac{2^k}{1 + e^{M\cdot 2^k\sin(\pi x / 2^k)}}", font_size=24, color=GREEN).move_to([3.35, 2.25, 0])
+        cl_ax = make_axes((-4.5, 4.5, 2), (-7.5, 6.5, 2), x_length=5.5, y_length=3.1, font_size=15)
+        cl_ax.move_to([3.35, -0.10, 0])
+        cl_grid = make_blue_grid(cl_ax)
+        cl_exact = make_exact_floor_segments(cl_ax, -4.5, 4.5, color=GOLD, dashed=True, stroke_width=1.6)
+        cl_curve = plot_continuous_curve(
+            cl_ax, lambda x: rademacher_floor(x, n=5, M=60.0, scaled=True, shift=32.0),
+            samples=2200, color=GREEN, stroke_width=2.8, y_clamp=(-7.5, 6.5),
+        )
+
+        ratio_eq = mtex(
+            r"t_k'(m) = \frac{2^k\pi M}{4} \;\Longrightarrow\; \text{width} = L\cdot\frac{\text{height}}{\text{speed}} = L\cdot\frac{2^k}{2^k} = L",
+            font_size=26, color=GREEN,
+        ).move_to([0, -2.42, 0])
+
+        with self.cue("s08_08"):
+            self.play(
+                FadeOut(slow_note),
+                Create(divider), FadeIn(cl_hdr), Write(cl_eq),
+                FadeIn(cl_grid), Create(cl_ax), Create(cl_exact),
+                run_time=1.0,
+            )
+            self.play(Create(cl_curve), Write(ratio_eq), run_time=1.4)
+
+        self.clear_stage(run_time=0.6)
+
+        # ------------------------------------------------------------------
+        # Real Graphwar I & II proof: Spikes vs Clean
+        # ------------------------------------------------------------------
+        s_spike = make_screenshot(
             "gw1_rademacher_spikes.png",
-            "Before 2ᵏ: unignorable spikes!",
-            source_tag="GW I · Unscaled",
-            tag_color=CORAL_BAD,
+            caption=r"Without $2^k$: spikes",
             max_width=4.05,
-            max_height=3.6,
-        ).move_to([-4.35, 0.25, 0])
+            max_height=3.8,
+        ).move_to([-4.35, 0.35, 0])
 
-        c_gw1 = make_media_card(
+        s_gw1 = make_screenshot(
             "gw1_rademacher_clean.png",
-            "With 2ᵏ: clean in Graphwar I",
-            source_tag="GW I · Scaled",
-            tag_color=EMERALD_GOOD,
+            caption=r"With $2^k$: Graphwar I",
             max_width=4.05,
-            max_height=3.6,
-        ).move_to([0.0, 0.25, 0])
+            max_height=3.8,
+        ).move_to([0.0, 0.35, 0])
 
-        c_gw2 = make_media_card(
+        s_gw2 = make_screenshot(
             "gw2_rademacher_clean.png",
-            "With 2ᵏ: clean in Graphwar II",
-            source_tag="GW II · Scaled",
-            tag_color=CYAN_MAIN,
-            max_width=4.15,
-            max_height=3.6,
-        ).move_to([4.35, 0.25, 0])
+            caption=r"With $2^k$: Graphwar II",
+            max_width=4.05,
+            max_height=3.8,
+        ).move_to([4.35, 0.35, 0])
 
-        self.play(FadeIn(c_spike, shift=UP * 0.2), run_time=0.6)
-        self.play(FadeIn(c_gw1, shift=UP * 0.2), FadeIn(c_gw2, shift=UP * 0.2), run_time=0.75)
-        self.end_beat(default_wait=2.2)
+        with self.cue("s08_09"):
+            self.play(FadeIn(s_spike), run_time=0.9)
+            self.play(FadeIn(s_gw1), FadeIn(s_gw2), run_time=1.1)
 
-        self.clear_stage()
+        self.clear_stage(run_time=0.7)

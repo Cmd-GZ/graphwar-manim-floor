@@ -1,16 +1,22 @@
-"""Chapter 1: Intro — What is Graphwar, allowed operators, and the two subquestions."""
+"""Chapter 1: What is Graphwar, how shots work, allowed operators, and the two subquestions.
+
+Authentic 3Blue1Brown minimalism: pure #000000 black, Computer Modern LaTeX typography,
+zero boxes/pills/sidebars, exact 1:1 isotropic Graphwar geometry, driven by standalone subtitles.
+"""
 
 from __future__ import annotations
 
 import numpy as np
 from manim import (
-    AnimationGroup,
+    Arrow,
     Circle,
     Create,
+    DashedVMobject,
     DOWN,
     Dot,
     FadeIn,
     FadeOut,
+    FadeTransform,
     Flash,
     GrowFromCenter,
     LaggedStart,
@@ -18,7 +24,6 @@ from manim import (
     Line,
     ORIGIN,
     RIGHT,
-    RoundedRectangle,
     Transform,
     UP,
     VGroup,
@@ -26,325 +31,325 @@ from manim import (
     linear,
 )
 
-from src.beats import BeatScene
+from src.beats import CueScene
 from src.components import (
     make_axes,
+    make_blue_grid,
     make_exact_floor_segments,
-    make_formula_box,
-    make_graphwar_board,
-    make_grid_lines,
+    make_graphwar_plane,
     make_sampled_curve,
-    make_top_badge,
+    make_section_heading,
+    plot_continuous_curve,
 )
 from src.math_utils import simulate_gw1_normal
 from src.style import (
-    AMBER_ACCENT,
     BG_COLOR,
-    BORDER_SUBTLE,
-    CORAL_BAD,
-    CYAN_MAIN,
-    EMERALD_GOOD,
-    GOLD_EXACT,
-    SURFACE_BG,
-    SURFACE_ELEVATED,
-    TEXT_MUTED,
-    TEXT_PRIMARY,
-    TEXT_SECONDARY,
-    mono_text,
+    BLUE,
+    GOLD,
+    GRAY_AXIS,
+    GRAY_DIM,
+    GRAY_LIGHT,
+    GREEN,
+    RED,
+    TEAL,
+    WHITE,
+    YELLOW,
+    code_text,
     mtex,
-    ui_text,
+    serif,
 )
 
 
-class S01Intro(BeatScene):
+class S01Intro(CueScene):
     scene_id = "s01_intro"
 
     def construct(self) -> None:
         # ------------------------------------------------------------------
-        # Beat 1: Title card with subtle animated staircase backdrop
+        # Opening: pure black, exact floor staircase + crisp title
         # ------------------------------------------------------------------
-        self.start_beat("s01_b01")
-        bg_ax = make_axes((-6, 6, 1), (-4, 4, 1), x_length=13.4, y_length=6.6, include_numbers=False)
-        bg_ax.move_to([0, 0.2, 0])
-        bg_ax.set_opacity(0.14)
-        bg_floor = make_exact_floor_segments(
-            bg_ax, -5.5, 5.5, color=CYAN_MAIN, dashed=False, stroke_width=3.0
+        ax_intro = make_axes((-4.2, 4.2, 1), (-3.5, 3.5, 1), x_length=10.5, y_length=5.6, include_numbers=False)
+        ax_intro.move_to([0, 0.35, 0])
+        grid_intro = make_blue_grid(ax_intro, color="#122B38", stroke_width=0.7)
+        floor_intro = make_exact_floor_segments(
+            ax_intro, -4.0, 4.0, color=GOLD, dashed=False, stroke_width=3.2, show_endpoints=True
         )
-        bg_floor.set_opacity(0.22)
 
-        tag = ui_text("MATHEMATICAL ARTILLERY", font_size=21, color=AMBER_ACCENT, weight="BOLD")
-        title_l1 = ui_text("Constructing", font_size=54, color=TEXT_PRIMARY, weight="BOLD")
-        title_floor = mtex(r"\lfloor x \rfloor", font_size=68, color=CYAN_MAIN)
-        title_l2 = ui_text("in Graphwar", font_size=54, color=TEXT_PRIMARY, weight="BOLD")
-        title_row = VGroup(title_l1, title_floor, title_l2).arrange(RIGHT, buff=0.28)
-        accent_bar = Line(LEFT * 3.0, RIGHT * 3.0, color=CYAN_MAIN, stroke_width=3.5)
-        subtitle = ui_text(
-            "From basic trig approximations to Dirac deltas & binary waves",
-            font_size=24,
-            color=TEXT_SECONDARY,
-        )
-        title_grp = VGroup(tag, title_row, accent_bar, subtitle).arrange(DOWN, buff=0.30)
-        title_grp.move_to([0, 0.35, 0])
+        with self.cue("s01_01"):
+            self.play(FadeIn(grid_intro), Create(ax_intro), run_time=0.9)
+            self.play(Create(floor_intro), run_time=1.8)
 
-        self.play(FadeIn(bg_ax), Create(bg_floor), run_time=1.0)
-        self.play(
-            FadeIn(tag, shift=UP * 0.2),
-            Write(title_row),
-            Create(accent_bar),
-            run_time=1.3,
-        )
-        self.play(FadeIn(subtitle, shift=UP * 0.15), run_time=0.6)
-        self.end_beat(default_wait=1.8)
+        title = VGroup(
+            serif("Constructing", font_size=56, color=WHITE),
+            mtex(r"\lfloor x \rfloor", font_size=66, color=BLUE),
+            serif("in Graphwar", font_size=56, color=WHITE),
+        ).arrange(RIGHT, buff=0.28).move_to([0, 0.55, 0])
+        title_line = Line(LEFT * 3.8, RIGHT * 3.8, color=GRAY_AXIS, stroke_width=1.4)
+        title_line.next_to(title, DOWN, buff=0.26)
 
-        self.play(FadeOut(VGroup(bg_ax, bg_floor, title_grp)), run_time=0.6)
+        with self.cue("s01_02"):
+            self.play(
+                grid_intro.animate.set_stroke(opacity=0.12),
+                ax_intro.animate.set_stroke(opacity=0.18),
+                floor_intro.animate.set_opacity(0.18),
+                Write(title),
+                Create(title_line),
+                run_time=1.6,
+            )
+
+        self.clear_stage(run_time=0.7)
 
         # ------------------------------------------------------------------
-        # Beat 2: What is Graphwar? Animated board & firing demo
+        # Graphwar battlefield (EXACT 1:1 isotropic scaling: 9.0 x 5.4 for 50 x 30!)
         # ------------------------------------------------------------------
-        self.start_beat("s01_b02")
-        badge = make_top_badge("Chapter 1", "The Challenge")
-        self.play(FadeIn(badge, shift=DOWN * 0.15), run_time=0.4)
-
-        obstacles = [
-            (-9.5, 8.2, 3.6),
-            (-2.0, -7.2, 4.0),
-            (5.5, 8.6, 3.4),
-            (11.0, -6.5, 3.8),
-        ]
         shooter = (-19.0, -3.5)
-        target = (16.5, 3.2)
+        target = (16.5, 8.62)
+        obstacles = [
+            (-12.0, 6.2, 3.6),   # upper-left
+            (-2.0, 1.0, 3.6),    # center — Shot 1 hits this directly
+            (7.5, -5.8, 3.6),    # lower-right
+            (11.0, 11.5, 2.8),   # upper-right
+        ]
 
-        def demo_func(x: float) -> float:
-            return 3.2 * np.sin(0.24 * (x + 19.0)) + 0.18 * (x + 19.0)
-
-        # Find exact hit point y to position target right on trajectory
-        hit_y = shooter[1] + (demo_func(16.5) - demo_func(shooter[0]))
-        target = (16.5, float(hit_y))
-
-        gw = make_graphwar_board(
-            width=9.2,
-            height=5.2,
+        gw = make_graphwar_plane(
+            x_length=9.0,
+            x_range=(-25, 25, 5),
+            y_range=(-15, 15, 5),
             obstacles=obstacles,
             shooter=shooter,
             targets=[target],
-            mode_label="y =",
-            formula_text="3.2*sin(0.24*(x+19)) + 0.18*x",
+            center=(0.0, 0.25, 0.0),
         )
-        gw["board"].move_to([-1.8, 0.25, 0])
+        ax = gw["axes"]
+        gw_title = serif("Graphwar", font_size=40, color=WHITE).move_to([0, 3.45, 0])
 
-        # Side callout card explaining Graphwar rules
-        rule_lines = VGroup(
-            ui_text("Graphwar Rules", font_size=24, color=AMBER_ACCENT, weight="BOLD"),
-            ui_text("• Type a function y = f(x)", font_size=19, color=TEXT_PRIMARY),
-            ui_text("• Auto-shifted through your", font_size=19, color=TEXT_SECONDARY),
-            ui_text("  soldier (x₀, y₀), firing right", font_size=19, color=TEXT_SECONDARY),
-            mtex(r"f_{\text{real}}(x) = f(x) + y_0 - f(x_0)", font_size=22, color=CYAN_MAIN),
-            ui_text("• Dodge black obstacles", font_size=19, color=TEXT_SECONDARY),
-            ui_text("• Hit enemies on the right", font_size=19, color=CORAL_BAD),
-            ui_text("• Domain: x ∈ [-25, 25)", font_size=19, color=TEXT_MUTED),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.16)
-        rule_card = RoundedRectangle(
-            corner_radius=0.16,
-            width=rule_lines.width + 0.50,
-            height=rule_lines.height + 0.50,
-            fill_color=SURFACE_BG,
-            fill_opacity=0.95,
-            stroke_color=BORDER_SUBTLE,
-            stroke_width=1.6,
+        with self.cue("s01_03"):
+            self.play(Write(gw_title), FadeIn(gw["grid"]), Create(gw["frame"]), run_time=1.2)
+
+        with self.cue("s01_04"):
+            self.play(
+                Create(ax),
+                FadeIn(gw["edge_lbls"]),
+                run_time=1.4,
+            )
+
+        s_lbl = serif("You", font_size=24, color=YELLOW).next_to(gw["shooter"], DOWN, buff=0.14)
+        e_lbl = serif("Enemy", font_size=24, color=RED).next_to(gw["targets"][0], DOWN, buff=0.14)
+
+        with self.cue("s01_05"):
+            self.play(
+                GrowFromCenter(gw["shooter"]),
+                FadeIn(s_lbl),
+                GrowFromCenter(gw["targets"][0]),
+                FadeIn(e_lbl),
+                LaggedStart(*[GrowFromCenter(o) for o in gw["obstacles"]], lag_ratio=0.18),
+                run_time=1.8,
+            )
+
+        # Show raw unshifted function y = 0.25 x first, then visually shift through (x0, y0)!
+        f1 = lambda x: 0.25 * x
+        eq_top = mtex(r"f(x) = 0.25\,x", font_size=34, color=BLUE).move_to([0, 3.45, 0])
+        raw_line = DashedVMobject(
+            plot_continuous_curve(ax, f1, x_min=-24.5, x_max=24.5, samples=300, color=GRAY_AXIS, stroke_width=2.0),
+            num_dashes=42,
         )
-        rule_lines.move_to(rule_card)
-        rules_grp = VGroup(rule_card, rule_lines).next_to(gw["board"], RIGHT, buff=0.35)
 
-        self.play(FadeIn(gw["board"], scale=0.96), FadeIn(rules_grp, shift=LEFT * 0.25), run_time=0.9)
+        with self.cue("s01_06"):
+            self.play(FadeTransform(gw_title, eq_top), Create(raw_line), run_time=1.2)
 
-        # Simulate bullet path using authentic Graphwar engine
-        xs, ys, _ = simulate_gw1_normal(
-            demo_func, shooter[0], shooter[1], x_max=target[0], obstacles=obstacles
+        # Shift raw_line vertically by dy = y0 - f1(x0) = -3.5 - (-4.75) = +1.25
+        shift_dy = shooter[1] - f1(shooter[0])
+        shifted_full = DashedVMobject(
+            plot_continuous_curve(
+                ax, lambda x: f1(x) + shift_dy, x_min=-24.5, x_max=24.5, samples=300, color=BLUE, stroke_width=2.0
+            ),
+            num_dashes=42,
         )
-        traj = make_sampled_curve(gw["axes"], xs, ys, color=CYAN_MAIN, stroke_width=3.0)
-        # Flash FIRE button then trace curve
-        self.play(gw["fire_btn"].animate.scale(1.08), run_time=0.15)
-        self.play(gw["fire_btn"].animate.scale(1 / 1.08), run_time=0.15)
-        self.play(Create(traj), run_time=1.8, rate_func=linear)
-        self.play(
-            Flash(gw["targets"][0].get_center(), color=CORAL_BAD, line_length=0.25, num_lines=10),
-            gw["targets"][0].animate.set_opacity(0.25),
-            run_time=0.55,
+        shift_eq = mtex(r"f_{\text{real}}(x) = f(x) + y_0 - f(x_0)", font_size=32, color=YELLOW).move_to([0, 3.45, 0])
+        shift_arrow = Arrow(
+            ax.c2p(shooter[0], f1(shooter[0])),
+            ax.c2p(shooter[0], shooter[1]),
+            buff=0.05,
+            color=YELLOW,
+            stroke_width=2.5,
+            max_tip_length_to_length_ratio=0.28,
         )
-        self.end_beat(default_wait=1.4)
 
-        self.clear_stage(badge)
+        with self.cue("s01_07"):
+            self.play(
+                FadeTransform(eq_top, shift_eq),
+                Transform(raw_line, shifted_full),
+                Create(shift_arrow),
+                run_time=1.4,
+            )
+
+        # Fade out left-of-shooter preview; keep only right-going shot preview
+        right_ray_preview = DashedVMobject(
+            plot_continuous_curve(
+                ax, lambda x: f1(x) + shift_dy, x_min=shooter[0], x_max=24.5, samples=200, color=BLUE, stroke_width=2.0
+            ).set_opacity(0.45),
+            num_dashes=32,
+        )
+        with self.cue("s01_08"):
+            self.play(FadeOut(shift_arrow), FadeTransform(raw_line, right_ray_preview), run_time=0.9)
+
+        # Shot 1: ACTUALLY hits obstacle #2 and carves a black crater!
+        xs1, ys1, _ = simulate_gw1_normal(f1, shooter[0], shooter[1], x_max=24.5, obstacles=obstacles)
+        shot1 = make_sampled_curve(ax, xs1, ys1, color=RED, stroke_width=3.2)
+        impact_pt = ax.c2p(float(xs1[-1]), float(ys1[-1]))
+        crater = Circle(radius=0.22, fill_color=BG_COLOR, fill_opacity=1.0, stroke_color=RED, stroke_width=1.4).move_to(impact_pt)
+
+        with self.cue("s01_09"):
+            self.play(FadeOut(right_ray_preview), Create(shot1), run_time=1.4, rate_func=linear)
+            self.play(
+                Flash(impact_pt, color=RED, line_length=0.28, num_lines=10),
+                GrowFromCenter(crater),
+                run_time=0.6,
+            )
+
+        # Shot 2: Dodge every obstacle with wide geometric clearance and hit the target!
+        f2 = lambda x: 0.20 * x - 6.2 * np.sin(0.115 * (x + 19.0))
+        eq_shot2 = mtex(r"f(x) = 0.20\,x - 6.2\sin(0.115(x + 19))", font_size=32, color=BLUE).move_to([0, 3.45, 0])
+        xs2, ys2, _ = simulate_gw1_normal(f2, shooter[0], shooter[1], x_max=target[0], obstacles=obstacles)
+        shot2 = make_sampled_curve(ax, xs2, ys2, color=BLUE, stroke_width=3.2)
+
+        with self.cue("s01_10"):
+            self.play(
+                FadeOut(shot1),
+                crater.animate.set_stroke(opacity=0),
+                FadeTransform(shift_eq, eq_shot2),
+                run_time=0.8,
+            )
+            self.play(Create(shot2), run_time=2.2, rate_func=linear)
+            self.play(
+                Flash(gw["targets"][0].get_center(), color=YELLOW, line_length=0.32, num_lines=12),
+                gw["targets"][0].animate.set_opacity(0.25),
+                e_lbl.animate.set_opacity(0.25),
+                run_time=0.6,
+            )
+
+        self.clear_stage(run_time=0.7)
 
         # ------------------------------------------------------------------
-        # Beat 3: The 13 Allowed Operators vs Forbidden Functions
+        # Allowed vs Not Allowed — Pure 3B1B minimalism (NO boxes, NO pills!)
         # ------------------------------------------------------------------
-        self.start_beat("s01_b03")
-        sec_title = ui_text("Only 13 operators are allowed in Graphwar", font_size=30, color=TEXT_PRIMARY, weight="BOLD")
-        sec_title.move_to([0, 2.75, 0])
+        with self.cue("s01_11"):
+            q_hook = serif(r"Can we fire $\lfloor x \rfloor$ in Graphwar?", font_size=44, color=WHITE).move_to([0, 0.5, 0])
+            self.play(Write(q_hook), run_time=1.1)
 
-        allowed_ops = [
-            ("+", "a + b"),
-            ("-", "a - b"),
-            ("×", "a * b"),
-            ("÷", "a / b"),
-            ("a^b", "a ^ b"),
-            ("√", "sqrt()"),
-            ("ln", "ln()"),
-            ("log₁₀", "log()"),
-            ("|x|", "abs()"),
-            ("sin", "sin()"),
-            ("cos", "cos()"),
-            ("tan", "tan()"),
-            ("exp", "exp()"),
-            ("π, e", "pi, e"),
+        self.play(FadeOut(q_hook), run_time=0.45)
+
+        left_hdr = serif("Allowed", font_size=36, color=GREEN).move_to([-3.3, 2.75, 0])
+        left_ul = Line(LEFT * 2.2, RIGHT * 2.2, color=GRAY_DIM, stroke_width=1.3).next_to(left_hdr, DOWN, buff=0.14)
+        divider = Line([0, 2.95, 0], [0, -2.35, 0], color=GRAY_DIM, stroke_width=1.2)
+
+        allowed_rows = VGroup(
+            mtex(r"+ \quad - \quad \times \quad \div", font_size=40, color=WHITE),
+            mtex(r"x^y \qquad \sqrt{x} \qquad |x|", font_size=38, color=WHITE),
+            mtex(r"\ln x \qquad \log x \qquad e^x", font_size=38, color=WHITE),
+            mtex(r"\sin x \qquad \cos x \qquad \tan x", font_size=38, color=WHITE),
+            serif(r"(plus constants $\pi$ and $e$)", font_size=26, color=GRAY_AXIS),
+        ).arrange(DOWN, buff=0.44).move_to([-3.3, -0.05, 0])
+
+        with self.cue("s01_12"):
+            self.play(FadeIn(left_hdr), Create(left_ul), Create(divider), run_time=0.7)
+            self.play(LaggedStart(*[FadeIn(r, shift=UP * 0.12) for r in allowed_rows], lag_ratio=0.22), run_time=2.2)
+
+        right_hdr = serif("Not Allowed", font_size=36, color=RED).move_to([3.3, 2.75, 0])
+        right_ul = Line(LEFT * 2.2, RIGHT * 2.2, color=GRAY_DIM, stroke_width=1.3).next_to(right_hdr, DOWN, buff=0.14)
+
+        forb_items = [
+            mtex(r"\lfloor x \rfloor", font_size=38, color=RED),
+            mtex(r"\operatorname{mod}(x, 1)", font_size=36, color=RED),
+            mtex(r"\arctan x,\;\; \arcsin x", font_size=36, color=RED),
+            mtex(r"\operatorname{sgn}(x)", font_size=36, color=RED),
+            serif(r"piecewise \texttt{if}", font_size=34, color=RED),
         ]
-        allowed_pills = VGroup()
-        for sym, syn in allowed_ops:
-            s_t = mono_text(syn, font_size=19, color=EMERALD_GOOD, weight="BOLD")
-            bg = RoundedRectangle(
-                corner_radius=0.10,
-                width=1.68,
-                height=0.52,
-                fill_color=SURFACE_ELEVATED,
-                fill_opacity=0.95,
-                stroke_color=EMERALD_GOOD,
-                stroke_width=1.2,
-            )
-            s_t.move_to(bg)
-            allowed_pills.add(VGroup(bg, s_t))
-        allowed_pills.arrange_in_grid(rows=5, cols=3, buff=0.18)
-
-        allowed_hdr = ui_text("ALLOWED", font_size=21, color=EMERALD_GOOD, weight="BOLD")
-        allowed_box_inner = VGroup(allowed_hdr, allowed_pills).arrange(DOWN, buff=0.24)
-        allowed_card = RoundedRectangle(
-            corner_radius=0.18,
-            width=allowed_box_inner.width + 0.60,
-            height=allowed_box_inner.height + 0.55,
-            fill_color=SURFACE_BG,
-            fill_opacity=0.95,
-            stroke_color=BORDER_SUBTLE,
-            stroke_width=1.6,
+        forb_col = VGroup(*forb_items).arrange(DOWN, buff=0.42).move_to([3.3, 0.0, 0])
+        slashes = VGroup(
+            *[
+                Line(
+                    item.get_left() + LEFT * 0.15,
+                    item.get_right() + RIGHT * 0.15,
+                    color=RED,
+                    stroke_width=2.0,
+                ).set_opacity(0.7)
+                for item in forb_col
+            ]
         )
-        allowed_box_inner.move_to(allowed_card)
-        allowed_panel = VGroup(allowed_card, allowed_box_inner)
 
-        forbidden_ops = ["floor(x)", "mod(x, 1)", "arctan(x)", "arcsin(x)", "sgn(x)", "if / piecewise"]
-        forb_pills = VGroup()
-        for name in forbidden_ops:
-            txt = mono_text(name, font_size=20, color=CORAL_BAD)
-            bg = RoundedRectangle(
-                corner_radius=0.10,
-                width=2.95,
-                height=0.50,
-                fill_color="#231419",
-                fill_opacity=0.95,
-                stroke_color=CORAL_BAD,
-                stroke_width=1.3,
-            )
-            txt.move_to(bg)
-            slash = Line(
-                bg.get_left() + RIGHT * 0.25,
-                bg.get_right() + LEFT * 0.25,
-                color=CORAL_BAD,
-                stroke_width=2.2,
-            ).set_opacity(0.65)
-            forb_pills.add(VGroup(bg, txt, slash))
-        forb_pills.arrange(DOWN, buff=0.16)
+        with self.cue("s01_13"):
+            self.play(FadeIn(right_hdr), Create(right_ul), run_time=0.6)
+            self.play(LaggedStart(*[FadeIn(f) for f in forb_col], lag_ratio=0.18), run_time=1.4)
+            self.play(LaggedStart(*[Create(s) for s in slashes], lag_ratio=0.12), run_time=0.9)
 
-        forb_hdr = ui_text("NOT AVAILABLE", font_size=21, color=CORAL_BAD, weight="BOLD")
-        forb_inner = VGroup(forb_hdr, forb_pills).arrange(DOWN, buff=0.24)
-        forb_card = RoundedRectangle(
-            corner_radius=0.18,
-            width=forb_inner.width + 0.60,
-            height=max(allowed_card.height, forb_inner.height + 0.55),
-            fill_color=SURFACE_BG,
-            fill_opacity=0.95,
-            stroke_color=CORAL_BAD,
-            stroke_width=1.4,
-        )
-        forb_inner.move_to(forb_card)
-        forb_panel = VGroup(forb_card, forb_inner)
-
-        panels = VGroup(allowed_panel, forb_panel).arrange(RIGHT, buff=0.65)
-        panels.move_to([0, -0.1, 0])
-
-        self.play(FadeIn(sec_title, shift=DOWN * 0.15), run_time=0.5)
-        self.play(FadeIn(allowed_card), FadeIn(allowed_hdr), run_time=0.4)
-        self.play(LaggedStart(*[FadeIn(p, scale=0.88) for p in allowed_pills], lag_ratio=0.05), run_time=1.0)
-        self.play(FadeIn(forb_card), FadeIn(forb_hdr), run_time=0.4)
-        self.play(LaggedStart(*[FadeIn(p, shift=LEFT * 0.15) for p in forb_pills], lag_ratio=0.09), run_time=0.9)
-        self.end_beat(default_wait=1.8)
-
-        self.clear_stage(badge)
+        self.clear_stage(run_time=0.7)
 
         # ------------------------------------------------------------------
-        # Beat 4: Exact floor(x), integer breakpoints, and the 2 Subquestions
+        # Breakpoints of exact floor(x) & The Two Subquestions
         # ------------------------------------------------------------------
-        self.start_beat("s01_b04")
-        ax = make_axes((-3.2, 3.2, 1), (-3.2, 3.2, 1), x_length=5.6, y_length=4.55, font_size=18)
-        ax.move_to([-3.2, 0.35, 0])
-        grid = make_grid_lines(ax)
-        exact_floor = make_exact_floor_segments(
-            ax, -3.0, 3.0, color=GOLD_EXACT, dashed=False, stroke_width=3.2, show_endpoints=True
+        f_ax = make_axes((-3.2, 3.2, 1), (-3.2, 3.2, 1), x_length=6.4, y_length=5.2, font_size=20)
+        f_ax.move_to([0, 0.25, 0])
+        f_grid = make_blue_grid(f_ax)
+        f_exact = make_exact_floor_segments(
+            f_ax, -3.0, 3.0, color=GOLD, dashed=False, stroke_width=3.2, show_endpoints=True
         )
-        ax_lbl = mtex(r"y = \lfloor x \rfloor", font_size=30, color=GOLD_EXACT)
-        ax_lbl.next_to(ax, UP, buff=0.14)
+        f_lbl = mtex(r"y = \lfloor x \rfloor", font_size=38, color=GOLD).next_to(f_ax, UP, buff=0.16)
 
-        jump_rings = VGroup()
-        for k in range(-2, 3):
-            ring = Circle(radius=0.18, color=CORAL_BAD, stroke_width=2.4).move_to(ax.c2p(k, k - 0.5))
-            jump_rings.add(ring)
-        jump_note = ui_text("Jump discontinuities at x ∈ ℤ", font_size=19, color=CORAL_BAD)
-        jump_note.next_to(ax, DOWN, buff=0.18)
+        with self.cue("s01_14"):
+            self.play(FadeIn(f_grid), Create(f_ax), Write(f_lbl), run_time=1.0)
+            self.play(Create(f_exact), run_time=1.4)
 
-        self.play(FadeIn(grid), Create(ax), Write(ax_lbl), run_time=0.8)
-        self.play(Create(exact_floor), run_time=1.0)
-        self.play(LaggedStart(*[GrowFromCenter(r) for r in jump_rings], lag_ratio=0.1), FadeIn(jump_note), run_time=0.8)
+        jump_lines = VGroup(
+            *[
+                DashedVMobject(
+                    Line(f_ax.c2p(k, k - 1), f_ax.c2p(k, k), color=RED, stroke_width=2.6),
+                    num_dashes=6,
+                )
+                for k in range(-2, 3)
+            ]
+        )
+        jump_rings = VGroup(
+            *[Circle(radius=0.16, color=RED, stroke_width=2.2).move_to(f_ax.c2p(k, k - 0.5)) for k in range(-2, 3)]
+        )
 
-        # Two subquestion cards on the right
-        q_header = ui_text("Two Subquestions", font_size=28, color=TEXT_PRIMARY, weight="BOLD")
-
-        def _make_q_card(num: str, title: str, desc: str, accent: str) -> VGroup:
-            n_txt = ui_text(num, font_size=20, color=BG_COLOR, weight="BOLD")
-            n_bg = RoundedRectangle(
-                corner_radius=0.09, width=0.52, height=0.38,
-                fill_color=accent, fill_opacity=1.0, stroke_width=0,
+        with self.cue("s01_15"):
+            self.play(
+                LaggedStart(*[Create(jl) for jl in jump_lines], lag_ratio=0.12),
+                LaggedStart(*[GrowFromCenter(jr) for jr in jump_rings], lag_ratio=0.12),
+                run_time=1.3,
             )
-            n_txt.move_to(n_bg)
-            t_txt = ui_text(title, font_size=22, color=accent, weight="BOLD")
-            top = VGroup(VGroup(n_bg, n_txt), t_txt).arrange(RIGHT, buff=0.16)
-            d_txt = ui_text(desc, font_size=18, color=TEXT_SECONDARY, line_spacing=1.2)
-            body = VGroup(top, d_txt).arrange(DOWN, aligned_edge=LEFT, buff=0.18)
-            box = RoundedRectangle(
-                corner_radius=0.16,
-                width=5.5,
-                height=body.height + 0.48,
-                fill_color=SURFACE_BG,
-                fill_opacity=0.96,
-                stroke_color=accent,
-                stroke_width=1.6,
+
+        # Shift plot cleanly to the left; write plain 3B1B prose questions on the right (NO boxes!)
+        plot_grp = VGroup(f_grid, f_ax, f_exact, f_lbl, jump_lines, jump_rings)
+        q_title = serif("Two Subquestions", font_size=36, color=WHITE).move_to([3.3, 2.35, 0])
+        q_ul = Line(LEFT * 2.3, RIGHT * 2.3, color=GRAY_DIM, stroke_width=1.3).next_to(q_title, DOWN, buff=0.14)
+
+        with self.cue("s01_16"):
+            self.play(
+                plot_grp.animate.scale(0.84).move_to([-3.3, 0.25, 0]),
+                FadeIn(q_title),
+                Create(q_ul),
+                run_time=1.1,
             )
-            body.move_to(box.get_left() + RIGHT * (body.width / 2 + 0.28))
-            return VGroup(box, body)
 
-        q1 = _make_q_card(
-            "Q1",
-            "Pure-Operator Approximation",
-            "Construct an accurate floor(x)\napproximation using ONLY Graphwar's\n13 allowed operators.",
-            CYAN_MAIN,
-        )
-        q2 = _make_q_card(
-            "Q2",
-            "Surviving the Game Engine",
-            "Eliminate breakpoints & tame vertical\nslopes so Graphwar won't kill the\nbullet mid-flight at integers.",
-            AMBER_ACCENT,
-        )
-        q_col = VGroup(q_header, q1, q2).arrange(DOWN, aligned_edge=LEFT, buff=0.32)
-        q_col.move_to([3.3, 0.25, 0])
+        q1_txt = serif(
+            r"\textbf{1.} Approximate $\lfloor x \rfloor$ using only\\Graphwar's 13 allowed operators.",
+            font_size=30,
+            color=BLUE,
+            tex_environment="flushleft",
+        ).move_to([3.3, 0.85, 0])
 
-        self.play(FadeIn(q_header, shift=LEFT * 0.2), run_time=0.4)
-        self.play(FadeIn(q1, shift=UP * 0.2), run_time=0.7)
-        self.play(FadeIn(q2, shift=UP * 0.2), run_time=0.7)
-        self.end_beat(default_wait=2.2)
+        with self.cue("s01_17"):
+            self.play(Write(q1_txt), run_time=1.3)
 
-        self.clear_stage()
+        q2_txt = serif(
+            r"\textbf{2.} Further process it so the curve\\actually survives Graphwar's engine.",
+            font_size=30,
+            color=YELLOW,
+            tex_environment="flushleft",
+        ).move_to([3.3, -0.85, 0])
+
+        with self.cue("s01_18"):
+            self.play(Write(q2_txt), run_time=1.3)
+
+        self.clear_stage(run_time=0.8)

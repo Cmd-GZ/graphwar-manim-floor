@@ -1,296 +1,349 @@
-"""Chapter 2: Trivial solutions (Fourier + Sigmoid sum) & Finnley's Discord answers."""
+"""Chapter 2: Trivial solutions (Fourier + Sigmoid sum) & Finnley's Discord answers.
+
+Authentic 3Blue1Brown style:
+- Pure #000000 black, zero rounded cards, zero corner pills, zero bullet sidebars.
+- Single-VMobject continuous curve morphing (`plot_continuous_curve`) so Fourier N=1->60
+  deforms smoothly strictly in-place with zero collapsing toward the bottom-left!
+- Driven 1-to-1 by standalone subtitle cues in `subtitles/en.json`.
+"""
 
 from __future__ import annotations
 
 import numpy as np
 from manim import (
+    Arrow,
+    Brace,
     Create,
     DashedVMobject,
     DOWN,
     FadeIn,
     FadeOut,
-    Group,
-    LaggedStart,
+    FadeTransform,
     LEFT,
     Line,
     Rectangle,
     RIGHT,
-    RoundedRectangle,
     Transform,
     UP,
     VGroup,
     Write,
+    linear,
 )
 
-from src.beats import BeatScene
+from src.beats import CueScene
 from src.components import (
     make_axes,
-    make_chapter_title_card,
+    make_blue_grid,
     make_exact_floor_segments,
-    make_formula_box,
-    make_grid_lines,
-    make_media_card,
-    make_top_badge,
-    plot_function_clean,
+    make_screenshot,
+    plot_continuous_curve,
 )
 from src.math_utils import finnley_1, finnley_2, floor_fourier, floor_sigmoid_sum
 from src.style import (
-    AMBER_ACCENT,
-    BORDER_SUBTLE,
-    CORAL_BAD,
-    CYAN_MAIN,
-    EMERALD_GOOD,
-    GOLD_EXACT,
-    SURFACE_BG,
-    SURFACE_ELEVATED,
-    TEXT_MUTED,
-    TEXT_PRIMARY,
-    TEXT_SECONDARY,
-    VIOLET_ALT,
-    mono_text,
+    BLUE,
+    GOLD,
+    GRAY_AXIS,
+    GRAY_DIM,
+    GRAY_LIGHT,
+    GREEN,
+    PURPLE,
+    RED,
+    TEAL,
+    WHITE,
+    YELLOW,
+    code_text,
     mtex,
-    ui_text,
+    serif,
 )
 
 
-class S02TrivialAndFinnley(BeatScene):
+class S02TrivialAndFinnley(CueScene):
     scene_id = "s02_trivial_finnley"
 
     def construct(self) -> None:
         # ------------------------------------------------------------------
-        # Beat 1: Chapter opener
+        # Attempt 1: Fourier Series + True In-Place Morphing + Gibbs Zoom
         # ------------------------------------------------------------------
-        self.start_beat("s02_b01")
-        opener = make_chapter_title_card(
-            "Chapter 2",
-            "Trivial Solutions & Community Rescue",
-            "Fourier series, sigmoid sums, and Finnley's Discord breakthroughs",
-            accent=CYAN_MAIN,
-        )
-        self.play(FadeIn(opener, shift=UP * 0.2), run_time=0.8)
-        self.end_beat(default_wait=1.5)
-        self.play(FadeOut(opener), run_time=0.5)
+        with self.cue("s02_01"):
+            heading = serif("Trivial Solutions", font_size=48, color=WHITE).move_to([0, 0.5, 0])
+            ul = Line(LEFT * 2.5, RIGHT * 2.5, color=GRAY_AXIS, stroke_width=1.4).next_to(heading, DOWN, buff=0.2)
+            self.play(Write(heading), Create(ul), run_time=1.1)
 
-        badge = make_top_badge("Chapter 2", "Trivial Solutions")
-        self.play(FadeIn(badge), run_time=0.35)
+        self.play(FadeOut(VGroup(heading, ul)), run_time=0.5)
 
-        # ------------------------------------------------------------------
-        # Beat 2: Fourier Series Approximation + Gibbs Phenomenon
-        # ------------------------------------------------------------------
-        self.start_beat("s02_b02")
-        fourier_box = make_formula_box(
+        fourier_eq = mtex(
             r"\lfloor x \rfloor \approx x - \frac{1}{2} + \frac{1}{\pi}\sum_{n=1}^{N}\frac{\sin(2n\pi x)}{n}",
-            font_size=30,
-            border_color=CYAN_MAIN,
-            label="Attempt 1: Fourier Series",
-            label_color=CYAN_MAIN,
+            font_size=38,
+            color=WHITE,
+        ).move_to([0, 3.05, 0])
+
+        ax = make_axes((-2.5, 2.5, 1), (-3.2, 2.8, 1), x_length=8.6, y_length=4.7, font_size=20)
+        ax.move_to([0, -0.25, 0])
+        grid = make_blue_grid(ax)
+        exact = make_exact_floor_segments(ax, -2.5, 2.5, color=GOLD, dashed=True, stroke_width=2.2)
+
+        with self.cue("s02_02"):
+            self.play(Write(fourier_eq), run_time=1.4)
+            self.play(FadeIn(grid), Create(ax), Create(exact), run_time=1.0)
+
+        # Single-VMobject curve on fixed 1600-point grid -> smooth vertical in-place morph!
+        curve = plot_continuous_curve(
+            ax, lambda x: floor_fourier(x, 1), samples=1600, color=BLUE, stroke_width=3.0, y_clamp=(-3.2, 2.8)
         )
-        fourier_box.move_to([0, 2.66, 0])
+        n_lbl = mtex(r"N = 1", font_size=34, color=BLUE).move_to(ax.c2p(-1.85, 2.15))
 
-        ax = make_axes((-2.5, 2.5, 1), (-3.0, 2.8, 1), x_length=6.3, y_length=4.15, font_size=18)
-        ax.move_to([-3.0, -0.42, 0])
-        grid = make_grid_lines(ax)
-        exact = make_exact_floor_segments(ax, -2.5, 2.5, color=GOLD_EXACT, dashed=True, stroke_width=2.0)
+        with self.cue("s02_03"):
+            self.play(Create(curve), FadeIn(n_lbl), run_time=1.2)
 
-        # Zoomed Gibbs inset on the right around x=1
-        z_ax = make_axes((0.6, 1.4, 0.2), (-0.35, 1.35, 0.5), x_length=4.7, y_length=3.05, include_numbers=False)
-        z_bg = RoundedRectangle(
-            corner_radius=0.14,
-            width=5.35,
-            height=3.85,
-            fill_color=SURFACE_BG,
-            fill_opacity=0.95,
-            stroke_color=CORAL_BAD,
-            stroke_width=1.5,
-        ).move_to([3.65, -0.35, 0])
-        z_title = ui_text("Zoom near x = 1  (Gibbs Overshoot)", font_size=18, color=CORAL_BAD, weight="BOLD")
-        z_title.next_to(z_bg.get_top(), DOWN, buff=0.14)
-        z_ax.next_to(z_title, DOWN, buff=0.12)
-        z_exact = make_exact_floor_segments(z_ax, 0.6, 1.4, color=GOLD_EXACT, dashed=True, stroke_width=2.0)
+        with self.cue("s02_04"):
+            for N in (3, 10, 25, 60):
+                nxt_curve = plot_continuous_curve(
+                    ax, lambda x, n=N: floor_fourier(x, n), samples=1600, color=BLUE, stroke_width=2.8, y_clamp=(-3.2, 2.8)
+                )
+                nxt_n = mtex(rf"N = {N}", font_size=34, color=BLUE).move_to(n_lbl)
+                self.play(Transform(curve, nxt_curve), FadeTransform(n_lbl, nxt_n), run_time=1.05)
+                n_lbl = nxt_n
+                self.wait(0.25)
 
-        zoom_box = DashedVMobject(Rectangle(width=1.05, height=1.35, color=CORAL_BAD, stroke_width=1.8), num_dashes=16)
-        zoom_box.move_to(ax.c2p(1.0, 0.5))
+        with self.cue("s02_05"):
+            self.wait(0.4)
 
-        n_badge_bg = RoundedRectangle(
-            corner_radius=0.10, width=1.65, height=0.46,
-            fill_color=SURFACE_ELEVATED, fill_opacity=0.95, stroke_color=CYAN_MAIN, stroke_width=1.4,
-        ).move_to(ax.c2p(-1.6, 2.1))
-        n_txt = mono_text("N = 1", font_size=21, color=CYAN_MAIN, weight="BOLD").move_to(n_badge_bg)
+        # Point cleanly to ripple error with minimal 3B1B arrow + serif note
+        err_arrow = Arrow(
+            ax.c2p(1.45, 0.35),
+            ax.c2p(1.06, 0.96),
+            buff=0.06,
+            color=RED,
+            stroke_width=2.2,
+            max_tip_length_to_length_ratio=0.18,
+        )
+        err_lbl = serif(r"error $\approx 0.02$ away from $\mathbb{Z}$", font_size=26, color=RED)
+        err_lbl.next_to(err_arrow.get_start(), DOWN, buff=0.10)
 
-        curve_main = plot_function_clean(ax, lambda x: floor_fourier(x, 1), samples=900, color=CYAN_MAIN, stroke_width=2.6)
-        curve_zoom = plot_function_clean(z_ax, lambda x: floor_fourier(x, 1), samples=600, color=CYAN_MAIN, stroke_width=2.6)
+        with self.cue("s02_06"):
+            self.play(Create(err_arrow), FadeIn(err_lbl), run_time=1.0)
 
-        self.play(FadeIn(fourier_box, shift=DOWN * 0.15), run_time=0.6)
-        self.play(FadeIn(grid), Create(ax), Create(exact), FadeIn(n_badge_bg), FadeIn(n_txt), run_time=0.7)
-        self.play(Create(curve_main), run_time=0.7)
-        self.play(Create(zoom_box), FadeIn(z_bg), FadeIn(z_title), Create(z_ax), Create(z_exact), Create(curve_zoom), run_time=0.7)
+        # Slide main graph left & open razor-sharp Gibbs zoom window on right
+        main_grp = VGroup(grid, ax, exact, curve, n_lbl)
+        self.play(FadeOut(VGroup(err_arrow, err_lbl)), run_time=0.4)
 
-        for N in (3, 10, 25, 60):
-            new_main = plot_function_clean(ax, lambda x, n=N: floor_fourier(x, n), samples=1200, color=CYAN_MAIN, stroke_width=2.5)
-            new_zoom = plot_function_clean(z_ax, lambda x, n=N: floor_fourier(x, n), samples=800, color=CYAN_MAIN, stroke_width=2.5)
-            new_n_txt = mono_text(f"N = {N}", font_size=21, color=CYAN_MAIN, weight="BOLD").move_to(n_badge_bg)
-            self.play(
-                Transform(curve_main, new_main),
-                Transform(curve_zoom, new_zoom),
-                Transform(n_txt, new_n_txt),
-                run_time=0.75,
+        z_ax = make_axes((0.62, 1.38, 0.2), (-0.32, 1.32, 0.5), x_length=4.7, y_length=3.6, include_numbers=False)
+        z_ax.move_to([3.65, -0.35, 0])
+        z_frame = Rectangle(width=5.15, height=4.15, stroke_color=RED, stroke_width=1.4, fill_opacity=0.0).move_to(z_ax)
+        z_title = serif(r"Near $x = 1$ (Gibbs phenomenon)", font_size=26, color=RED).next_to(z_frame, UP, buff=0.16)
+        z_exact = make_exact_floor_segments(z_ax, 0.62, 1.38, color=GOLD, dashed=True, stroke_width=2.0)
+        z_curve = plot_continuous_curve(
+            z_ax, lambda x: floor_fourier(x, 60), samples=1200, color=BLUE, stroke_width=2.6, y_clamp=(-0.32, 1.32)
+        )
+
+        with self.cue("s02_07"):
+            self.play(main_grp.animate.scale(0.76).move_to([-3.25, -0.35, 0]), run_time=0.9)
+            zoom_rect = DashedVMobject(
+                Rectangle(width=1.05, height=1.25, color=RED, stroke_width=1.6).move_to(ax.c2p(1.0, 0.5)),
+                num_dashes=16,
             )
-            self.wait(0.25)
+            self.play(
+                Create(zoom_rect),
+                Create(z_frame),
+                FadeIn(z_title),
+                Create(z_ax),
+                Create(z_exact),
+                Create(z_curve),
+                run_time=1.1,
+            )
 
-        self.end_beat(default_wait=0.6)
-
-        # Beat 3: Call out Gibbs overshoot & slow convergence
-        self.start_beat("s02_b03")
-        gibbs_note = ui_text(
-            "Even at N = 60: ~0.02 error & permanent ~9% overshoot",
-            font_size=17,
-            color=CORAL_BAD,
+        # Morph zoom curve from N=60 to N=150 so viewer WATCHES overshoot refuse to die!
+        z_curve_150 = plot_continuous_curve(
+            z_ax, lambda x: floor_fourier(x, 150), samples=1600, color=BLUE, stroke_width=2.4, y_clamp=(-0.32, 1.32)
         )
-        gibbs_note.next_to(z_bg, DOWN, buff=0.12)
-        overshoot_line = Line(z_ax.c2p(1.0, 1.0), z_ax.c2p(1.0, 1.09), color=CORAL_BAD, stroke_width=4.0)
-        self.play(Create(overshoot_line), FadeIn(gibbs_note, shift=UP * 0.1), run_time=0.6)
-        self.end_beat(default_wait=1.6)
+        n150_note = mtex(r"N = 150", font_size=26, color=GRAY_LIGHT).next_to(z_frame.get_corner(UP + LEFT), DOWN + RIGHT, buff=0.18)
+        ov_line = Line(z_ax.c2p(1.008, 1.0), z_ax.c2p(1.008, 1.09), color=RED, stroke_width=3.5)
+        ov_arr = Arrow(
+            z_ax.c2p(1.20, 1.18),
+            z_ax.c2p(1.015, 1.08),
+            buff=0.05,
+            color=RED,
+            stroke_width=2.0,
+            max_tip_length_to_length_ratio=0.22,
+        )
+        ov_lbl = serif(r"$\approx 9\%$ overshoot", font_size=22, color=RED).next_to(ov_arr.get_start(), RIGHT, buff=0.06).shift(LEFT * 0.55 + UP * 0.16)
 
-        self.clear_stage(badge)
+        with self.cue("s02_08"):
+            self.play(Transform(z_curve, z_curve_150), FadeIn(n150_note), run_time=1.4)
+            self.play(Create(ov_line), Create(ov_arr), FadeIn(ov_lbl), run_time=0.8)
+
+        self.clear_stage(run_time=0.7)
 
         # ------------------------------------------------------------------
-        # Beat 4: Attempt 2 — Sum of Sigmoid Steps
+        # Attempt 2: Sum of Sigmoids — Start with 1 step, sharpen M, then stack!
         # ------------------------------------------------------------------
-        self.start_beat("s02_b04")
-        sig_box = make_formula_box(
-            r"\lfloor x \rfloor \approx -26 + \sum_{n=-25}^{25} \frac{1}{1 + e^{-M(x-n)}}",
-            font_size=30,
-            border_color=VIOLET_ALT,
-            label="Attempt 2: Sigmoid Staircase Sum",
-            label_color=VIOLET_ALT,
+        s_ax = make_axes((-3.2, 3.2, 1), (-3.2, 3.0, 1), x_length=8.8, y_length=4.7, font_size=20)
+        s_ax.move_to([0, -0.30, 0])
+        s_grid = make_blue_grid(s_ax)
+
+        sig_eq = mtex(r"s(x) = \frac{1}{1 + e^{-Mx}}", font_size=38, color=WHITE).move_to([0, 3.05, 0])
+        sig_c = plot_continuous_curve(
+            s_ax, lambda x: 1.0 / (1.0 + np.exp(-2.0 * x)), samples=1000, color=PURPLE, stroke_width=3.2
         )
-        sig_box.move_to([0, 2.55, 0])
+        m_lbl = mtex(r"M = 2", font_size=32, color=PURPLE).move_to(s_ax.c2p(-2.2, 1.8))
 
-        s_ax = make_axes((-3.2, 3.2, 1), (-3.2, 3.2, 1), x_length=7.0, y_length=4.0, font_size=18)
-        s_ax.move_to([-2.4, 0.0, 0])
-        s_grid = make_grid_lines(s_ax)
-        s_exact = make_exact_floor_segments(s_ax, -3.0, 3.0, color=GOLD_EXACT, dashed=True, stroke_width=2.0)
+        with self.cue("s02_09"):
+            self.play(Write(sig_eq), FadeIn(s_grid), Create(s_ax), run_time=1.1)
+            self.play(Create(sig_c), FadeIn(m_lbl), run_time=1.0)
 
-        # Show individual steps faintly then their crisp sum
-        indiv_steps = VGroup()
-        for k in range(-2, 3):
-            step_k = plot_function_clean(
-                s_ax,
-                lambda x, kk=k: 1.0 / (1.0 + np.exp(-np.clip(35.0 * (x - kk), -400, 400))) + (kk - 1),
-                x_min=k - 0.6,
-                x_max=k + 0.6,
-                samples=150,
-                color=VIOLET_ALT,
-                stroke_width=1.6,
-            ).set_opacity(0.45)
-            indiv_steps.add(step_k)
+        with self.cue("s02_10"):
+            for M in (8, 45):
+                nxt_s = plot_continuous_curve(
+                    s_ax,
+                    lambda x, mm=M: 1.0 / (1.0 + np.exp(-np.clip(mm * x, -400, 400))),
+                    samples=1000, color=PURPLE, stroke_width=3.2,
+                )
+                nxt_m = mtex(rf"M = {M}", font_size=32, color=PURPLE).move_to(m_lbl)
+                self.play(Transform(sig_c, nxt_s), FadeTransform(m_lbl, nxt_m), run_time=0.95)
+                m_lbl = nxt_m
 
-        sig_sum_curve = plot_function_clean(
-            s_ax, lambda x: floor_sigmoid_sum(x, M=45.0, n_min=-4, n_max=4), samples=1200, color=EMERALD_GOOD, stroke_width=3.0
+        sum_eq = mtex(r"\lfloor x \rfloor \approx -26 + \sum_{n=-25}^{25} s(x - n)", font_size=38, color=WHITE).move_to([0, 3.05, 0])
+        s_exact = make_exact_floor_segments(s_ax, -3.0, 3.0, color=GOLD, dashed=True, stroke_width=2.0)
+        sig_sum = plot_continuous_curve(
+            s_ax, lambda x: floor_sigmoid_sum(x, M=45.0, n_min=-5, n_max=5), samples=1400, color=GREEN, stroke_width=3.2, y_clamp=(-3.2, 3.0)
         )
 
-        # Pros/Cons card on the right
-        verdict = VGroup(
-            ui_text("Sigmoid Sum Verdict", font_size=22, color=TEXT_PRIMARY, weight="BOLD"),
-            ui_text("✓ High precision (large M)", font_size=19, color=EMERALD_GOOD),
-            ui_text("✓ Smooth — survives Graphwar", font_size=19, color=EMERALD_GOOD),
-            ui_text("✗ Needs 51 terms for [-25, 25)", font_size=19, color=CORAL_BAD),
-            ui_text("✗ Over 1,000 characters long!", font_size=19, color=CORAL_BAD),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.18)
-        v_card = RoundedRectangle(
-            corner_radius=0.16, width=4.6, height=verdict.height + 0.48,
-            fill_color=SURFACE_BG, fill_opacity=0.95, stroke_color=BORDER_SUBTLE, stroke_width=1.6,
-        )
-        verdict.move_to(v_card)
-        v_grp = VGroup(v_card, verdict).move_to([3.8, 0.25, 0])
+        with self.cue("s02_11"):
+            self.play(FadeTransform(sig_eq, sum_eq), FadeOut(m_lbl), Create(s_exact), run_time=0.9)
+            self.play(Transform(sig_c, sig_sum), run_time=1.3)
 
-        # Visual "absurdly long expression" ribbon
-        long_str = "-26 + 1/(1+e^(-99(x+25))) + 1/(1+e^(-99(x+24))) + 1/(1+e^(-99(x+23))) + ... + 1/(1+e^(-99(x-25)))"
-        ribbon_txt = mono_text(long_str, font_size=15, color=CORAL_BAD)
-        if ribbon_txt.width > 12.2:
-            ribbon_txt.scale_to_fit_width(12.2)
-        ribbon_bg = RoundedRectangle(
-            corner_radius=0.10, width=ribbon_txt.width + 0.4, height=0.52,
-            fill_color="#231419", fill_opacity=0.95, stroke_color=CORAL_BAD, stroke_width=1.3,
-        )
-        ribbon_txt.move_to(ribbon_bg)
-        ribbon = VGroup(ribbon_bg, ribbon_txt).move_to([0, -2.42, 0])
+        with self.cue("s02_12"):
+            self.wait(0.6)
 
-        self.play(FadeIn(sig_box, shift=DOWN * 0.15), run_time=0.5)
-        self.play(FadeIn(s_grid), Create(s_ax), Create(s_exact), run_time=0.6)
-        self.play(LaggedStart(*[Create(st) for st in indiv_steps], lag_ratio=0.12), run_time=0.8)
-        self.play(Create(sig_sum_curve), FadeIn(v_grp, shift=LEFT * 0.2), run_time=0.9)
-        self.play(FadeIn(ribbon, shift=UP * 0.15), run_time=0.6)
-        self.end_beat(default_wait=1.8)
+        # Full 51-term Graphwar expression (~1,070 chars!) scrolling slow -> fast -> slow completely off screen
+        terms = []
+        for n in range(-25, 26):
+            if n < 0:
+                terms.append(f"1/(1+e^(-99(x+{abs(n)})))")
+            elif n == 0:
+                terms.append("1/(1+e^(-99x))")
+            else:
+                terms.append(f"1/(1+e^(-99(x-{n})))")
+        full_expr = "-26+" + "+".join(terms)
+        char_count = len(full_expr)
 
-        self.clear_stage(badge)
+        # Chunk into small Text pieces to avoid Pango max-texture-width limits while staying seamless
+        chunk_size = 6
+        chunks = []
+        for i in range(0, len(terms), chunk_size):
+            prefix = "-26+" if i == 0 else "+"
+            chunks.append(prefix + "+".join(terms[i : i + chunk_size]))
+        scroll_ribbon = VGroup(*[code_text(ch, font_size=22, color=RED) for ch in chunks]).arrange(RIGHT, buff=0.02)
+        scroll_ribbon.move_to([0, 0.0, 0])
+        scroll_ribbon.align_to([7.4, 0, 0], LEFT)
+
+        def _slow_fast_slow(t: float) -> float:
+            k = 10.0
+            s0 = 1.0 / (1.0 + np.exp(0.5 * k))
+            s1 = 1.0 / (1.0 + np.exp(-0.5 * k))
+            st = 1.0 / (1.0 + np.exp(-k * (t - 0.5)))
+            s_norm = (st - s0) / (s1 - s0)
+            return float(0.16 * t + 0.84 * s_norm)
+
+        len_note = serif(rf"51 terms,\quad {char_count:,} characters", font_size=34, color=RED).move_to([0, -1.25, 0])
+
+        with self.cue("s02_13"):
+            self.play(
+                s_grid.animate.set_stroke(opacity=0.12),
+                s_ax.animate.set_opacity(0.18),
+                s_exact.animate.set_stroke(opacity=0.15),
+                sig_c.animate.set_stroke(opacity=0.18),
+                FadeIn(len_note),
+                run_time=0.6,
+            )
+            self.play(
+                scroll_ribbon.animate.shift(LEFT * (scroll_ribbon.width + 15.0)),
+                run_time=6.4,
+                rate_func=_slow_fast_slow,
+            )
+
+        self.clear_stage(run_time=0.7)
 
         # ------------------------------------------------------------------
-        # Beat 5: Asking Graphwar Discord -> Finnley's 2 Answers
+        # Asking Graphwar Discord -> Finnley's Two Answers
         # ------------------------------------------------------------------
-        self.start_beat("s02_b05")
-        badge2 = make_top_badge("Chapter 2", "Finnley's Answers")
-        self.play(Transform(badge, badge2), run_time=0.4)
-
-        discord_card = make_media_card(
+        dc_shot = make_screenshot(
             "discord_finnley_answers.png",
-            "Asking the official Graphwar Discord — Finnley replied within hours",
-            source_tag="Graphwar Discord · Aug 3, 2026",
-            tag_color=AMBER_ACCENT,
-            max_width=10.8,
-            max_height=4.4,
+            caption="Official Graphwar Discord, August 3, 2026",
+            max_width=11.4,
+            max_height=4.5,
+        ).move_to([0, 0.35, 0])
+
+        with self.cue("s02_14"):
+            self.play(FadeIn(dc_shot), run_time=1.0)
+
+        # Subtle yellow highlight rectangle around Finnley's two replies (strictly inside image)
+        dc_img = dc_shot[0]
+        hl = Rectangle(
+            width=dc_img.width - 0.16,
+            height=dc_img.height * 0.72,
+            stroke_color=YELLOW,
+            stroke_width=1.8,
+            fill_opacity=0.0,
         )
-        discord_card.move_to([0, 0.25, 0])
-        self.play(FadeIn(discord_card, scale=0.95), run_time=0.8)
-        self.end_beat(default_wait=2.0)
+        hl.align_to(dc_img, DOWN).shift(UP * 0.05)
 
-        self.play(FadeOut(discord_card), run_time=0.5)
+        with self.cue("s02_15"):
+            self.play(Create(hl), run_time=0.9)
+
+        self.clear_stage(run_time=0.7)
 
         # ------------------------------------------------------------------
-        # Beat 6: Plotting Finnley's 1st & 2nd Answers
+        # Plotting Finnley's 1st & 2nd Solutions (Clean in-place morph!)
         # ------------------------------------------------------------------
-        self.start_beat("s02_b06")
-        f1_box = make_formula_box(
+        f_ax = make_axes((-2.5, 2.5, 1), (-3.0, 2.6, 1), x_length=8.8, y_length=4.3, font_size=20)
+        f_ax.move_to([0, -0.55, 0])
+        f_grid = make_blue_grid(f_ax)
+        f_exact = make_exact_floor_segments(f_ax, -2.5, 2.5, color=GOLD, dashed=True, stroke_width=2.0)
+
+        f1_title = serif("Finnley's First Answer", font_size=30, color=YELLOW).move_to([0, 3.45, 0])
+        f1_eq = mtex(
             r"\lfloor x \rfloor \approx x - \left(\frac{\sin^2(\frac{\pi x}{2})}{1+e^{-500\sin(\pi x)}}"
             r" + \frac{\sin^2(\frac{\pi(x-1)}{2})}{1+e^{500\sin(\pi x)}}"
             r" + 0.1\sin(2\pi x)\!\left(1+0.077\sin\frac{3\pi x}{\sin(\pi x)}\right)\right)",
-            font_size=22,
-            max_width=12.4,
-            border_color=AMBER_ACCENT,
-            label="Finnley #1  (err ~ 0.02, dist > 0.05)",
-            label_color=AMBER_ACCENT,
-        )
-        f1_box.move_to([0, 2.48, 0])
+            font_size=24,
+            color=WHITE,
+        ).move_to([0, 2.55, 0])
+        f1_curve = plot_continuous_curve(f_ax, finnley_1, samples=1600, color=YELLOW, stroke_width=2.8, y_clamp=(-3.0, 2.6))
 
-        f_ax = make_axes((-2.5, 2.5, 1), (-3.0, 2.8, 1), x_length=8.8, y_length=4.1, font_size=18)
-        f_ax.move_to([0, -0.45, 0])
-        f_grid = make_grid_lines(f_ax)
-        f_exact = make_exact_floor_segments(f_ax, -2.5, 2.5, color=GOLD_EXACT, dashed=True, stroke_width=2.0)
-        f1_curve = plot_function_clean(f_ax, finnley_1, samples=1400, color=AMBER_ACCENT, stroke_width=2.8)
+        with self.cue("s02_16"):
+            self.play(FadeIn(f1_title), Write(f1_eq), run_time=1.5)
+            self.play(FadeIn(f_grid), Create(f_ax), Create(f_exact), Create(f1_curve), run_time=1.4)
 
-        self.play(FadeIn(f1_box, shift=DOWN * 0.15), FadeIn(f_grid), Create(f_ax), Create(f_exact), run_time=0.8)
-        self.play(Create(f1_curve), run_time=1.0)
-        self.end_beat(default_wait=1.2)
+        f1_err = serif(r"max error $\approx 0.02$ \;(dist $> 0.05$ from $\mathbb{Z}$)", font_size=26, color=YELLOW)
+        f1_err.move_to(f_ax.c2p(-1.1, 2.05))
+        with self.cue("s02_17"):
+            self.play(FadeIn(f1_err), run_time=0.7)
 
-        # Morph to Finnley #2
-        self.start_beat("s02_b07")
-        f2_box = make_formula_box(
+        f2_title = serif("Finnley's Second Answer", font_size=30, color=TEAL).move_to([0, 3.45, 0])
+        f2_eq = mtex(
             r"\lfloor x \rfloor \approx x - \frac{1}{2}"
             r" + \frac{2 - \frac{4}{1+e^{-1.9\tan(\frac{\pi(x-1/2)}{2})}}}{3 + e^{-500\cos(\pi(x-1/2))}}"
             r" + \frac{2 - \frac{4}{1+e^{-1.9\tan(\frac{\pi(x-3/2)}{2})}}}{3 + e^{500\cos(\pi(x-1/2))}}",
-            font_size=23,
-            max_width=12.4,
-            border_color=EMERALD_GOOD,
-            label="Finnley #2  (err ~ 0.0005, dist > 0.2)",
-            label_color=EMERALD_GOOD,
-        )
-        f2_box.move_to([0, 2.48, 0])
-        f2_curve = plot_function_clean(
-            f_ax, finnley_2, samples=1400, color=EMERALD_GOOD, stroke_width=2.8,
-            discontinuities=[-1.5, -0.5, 0.5, 1.5], disc_pad=0.002,
-        )
+            font_size=25,
+            color=WHITE,
+        ).move_to([0, 2.55, 0])
+        f2_curve = plot_continuous_curve(f_ax, finnley_2, samples=1600, color=TEAL, stroke_width=2.8, y_clamp=(-3.0, 2.6))
+        f2_err = serif(r"max error $\approx 0.0005$ \;(dist $> 0.2$ from $\mathbb{Z}$)", font_size=26, color=TEAL)
+        f2_err.move_to(f_ax.c2p(-1.05, 2.05))
 
-        self.play(Transform(f1_box, f2_box), Transform(f1_curve, f2_curve), run_time=1.0)
-        self.end_beat(default_wait=1.8)
+        with self.cue("s02_18"):
+            self.play(
+                FadeTransform(f1_title, f2_title),
+                FadeTransform(f1_eq, f2_eq),
+                Transform(f1_curve, f2_curve),
+                run_time=1.5,
+            )
 
-        self.clear_stage()
+        with self.cue("s02_19"):
+            self.play(FadeTransform(f1_err, f2_err), run_time=0.7)
+
+        with self.cue("s02_20"):
+            self.wait(0.6)
+
+        self.clear_stage(run_time=0.8)

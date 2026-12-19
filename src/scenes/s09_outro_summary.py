@@ -1,4 +1,8 @@
-"""Chapter 9: Grand Comparison Matrix, Best Picks, and Closing Credits."""
+"""Chapter 9: Minimalist 3B1B Comparison, Two Champions, and Closing Credits.
+
+Pure 3Blue1Brown style: #000000 black, Computer Modern LaTeX typography, zero boxes/pills,
+zero em-dashes, driven 1-to-1 by standalone subtitles.
+"""
 
 from __future__ import annotations
 
@@ -11,159 +15,135 @@ from manim import (
     LEFT,
     Line,
     RIGHT,
-    RoundedRectangle,
     UP,
     VGroup,
     Write,
 )
 
-from src.beats import BeatScene
-from src.components import (
-    make_axes,
-    make_exact_floor_segments,
-    make_formula_box,
-    make_top_badge,
-)
+from src.beats import CueScene
+from src.components import make_axes, make_exact_floor_segments
 from src.style import (
-    AMBER_ACCENT,
-    BG_COLOR,
-    BORDER_SUBTLE,
-    CORAL_BAD,
-    CYAN_MAIN,
-    EMERALD_GOOD,
-    GOLD_EXACT,
-    PINK_ACCENT,
-    SURFACE_BG,
-    SURFACE_ELEVATED,
-    TEXT_MUTED,
-    TEXT_PRIMARY,
-    TEXT_SECONDARY,
-    VIOLET_ALT,
-    mono_text,
+    BLUE,
+    GOLD,
+    GRAY_AXIS,
+    GRAY_DIM,
+    GRAY_LIGHT,
+    GREEN,
+    MAROON,
+    PURPLE,
+    WHITE,
+    YELLOW,
+    code_text,
     mtex,
-    ui_text,
+    serif,
 )
 
 
-class S09OutroSummary(BeatScene):
+class S09OutroSummary(CueScene):
     scene_id = "s09_outro_summary"
 
     def construct(self) -> None:
         # ------------------------------------------------------------------
-        # Beat 1: Grand Comparison Table
+        # Minimalist typographic comparison table (hairline rules, zero boxes)
         # ------------------------------------------------------------------
-        self.start_beat("s09_b01")
-        badge = make_top_badge("Chapter 9", "Grand Comparison")
-        title = ui_text("Every Graphwar floor(x) Construction — Compared", font_size=30, color=TEXT_PRIMARY, weight="BOLD")
-        title.move_to([0, 2.75, 0])
+        title = serif(r"Eight Paths to $\lfloor x \rfloor$", font_size=40, color=WHITE).move_to([0, 3.15, 0])
 
-        col_xs = [-5.85, -2.55, -1.05, 1.55, 4.45]
+        col_xs = [-5.85, -2.50, -0.95, 1.55, 4.15]
         headers = ["Method", "Mode", "Precision", "Compactness", "Graphwar I"]
-
-        header_bg = RoundedRectangle(
-            corner_radius=0.08, width=12.4, height=0.46,
-            fill_color=SURFACE_ELEVATED, fill_opacity=0.98, stroke_color=BORDER_SUBTLE, stroke_width=1.2,
-        ).move_to([0, 2.02, 0])
-        header_mobs = VGroup()
+        hdr_y = 2.35
+        hdr_mobs = VGroup()
         for cx, h in zip(col_xs, headers):
-            t = ui_text(h, font_size=17, color=AMBER_ACCENT, weight="BOLD")
-            t.move_to([cx, 2.02, 0], aligned_edge=LEFT)
-            header_mobs.add(t)
+            t = serif(r"\textbf{" + h + "}", font_size=22, color=GOLD)
+            t.move_to([cx, hdr_y, 0], aligned_edge=LEFT)
+            hdr_mobs.add(t)
+        hdr_rule = Line([-6.0, 2.02, 0], [6.0, 2.02, 0], color=GRAY_AXIS, stroke_width=1.4)
 
         rows_data = [
-            ("Fourier Series", "y", "Low (Gibbs)", "Huge (N=60+)", "Stable", False, TEXT_MUTED),
-            ("Sigmoid Sum", "y", "Arbitrary", "51 terms (~1k ch)", "Stable", False, TEXT_MUTED),
-            ("Finnley #1 & #2", "y", "0.02 / 0.0005", "Medium", "Stable", False, TEXT_SECONDARY),
-            ("Continuous cot(πx)", "y", "~0.0009 (ε=7e-4)", "5 x's", "Needs ε tuning", False, CYAN_MAIN),
-            ("★ Simplified tanh²/tan", "y", "~0.000485", "4 x's (Best y)", "Rock-solid!", True, EMERALD_GOOD),
-            ("Dirac Delta ODE", "y' / y''", "Arbitrary", "18 ch (Lorentz)", "Native RK4!", True, PINK_ACCENT),
-            ("Fixed-Point u−sin u", "y", "Cubic / slow @ ℤ", "O(2^M) length", "Stable", False, TEXT_MUTED),
-            ("Rademacher (2ᵏ)", "y", "Arbitrary", "6 terms [-32,32)", "Clean w/ 2ᵏ", False, VIOLET_ALT),
+            ("Fourier Series", r"$y$", "Low (Gibbs)", r"Huge ($N=60+$)", "Stable", GRAY_LIGHT, False),
+            ("Sigmoid Sum", r"$y$", "Arbitrary", "51 terms (1,000 ch)", "Stable", GRAY_LIGHT, False),
+            (r"Finnley \#1 \& \#2", r"$y$", "0.02 / 0.0005", "Medium", "Stable", GRAY_LIGHT, False),
+            (r"Continuous $\cot(\pi x)$", r"$y$", r"$\approx 0.0009$", r"5 $x$'s", r"Needs $\varepsilon$ tuning", BLUE, False),
+            (r"Simplified $\tanh^2/\tan$", r"$y$", r"$\approx 0.000485$", r"4 $x$'s (best $y$)", "Rock-solid", GREEN, True),
+            ("Dirac Delta ODE", r"$y', y''$", "Arbitrary", "18 ch (Lorentzian)", "Native RK4", MAROON, True),
+            (r"Fixed-Point $u - \sin u$", r"$y$", r"Cubic / slow at $\mathbb{Z}$", r"$O(2^M)$ length", "Stable", GRAY_LIGHT, False),
+            (r"Rademacher ($2^k$)", r"$y$", "Arbitrary", r"6 terms $[-32, 32)$", r"Clean with $2^k$", PURPLE, False),
         ]
 
         row_groups = VGroup()
-        start_y = 1.44
+        start_y = 1.62
         dy = 0.56
-        for idx, (meth, mode, prec, comp, gw1, highlight, accent) in enumerate(rows_data):
+        for idx, (meth, mode, prec, comp, gw1, accent, bold) in enumerate(rows_data):
             ry = start_y - idx * dy
-            bg = RoundedRectangle(
-                corner_radius=0.07,
-                width=12.4,
-                height=0.48,
-                fill_color="#14231F" if (highlight and accent == EMERALD_GOOD) else (
-                    "#231624" if highlight else (SURFACE_BG if idx % 2 == 0 else "#131822")
-                ),
-                fill_opacity=0.96,
-                stroke_color=accent if highlight else BORDER_SUBTLE,
-                stroke_width=1.8 if highlight else 0.7,
-            ).move_to([0, ry, 0])
             vals = [meth, mode, prec, comp, gw1]
-            cells = VGroup(bg)
+            row = VGroup()
             for j, (cx, val) in enumerate(zip(col_xs, vals)):
-                col = accent if (j == 0 or highlight) else TEXT_SECONDARY
-                wt = "BOLD" if (highlight or j == 0) else "NORMAL"
-                txt = ui_text(val, font_size=16, color=col, weight=wt)
+                col = accent if (j == 0 or bold) else GRAY_LIGHT
+                txt = serif(val, font_size=21, color=col)
                 txt.move_to([cx, ry, 0], aligned_edge=LEFT)
-                cells.add(txt)
-            row_groups.add(cells)
+                row.add(txt)
+            if idx < len(rows_data) - 1:
+                sep = Line([-6.0, ry - dy / 2, 0], [6.0, ry - dy / 2, 0], color=GRAY_DIM, stroke_width=0.5)
+                sep.set_stroke(opacity=0.45)
+                row.add(sep)
+            row_groups.add(row)
 
-        self.play(FadeIn(badge), FadeIn(title, shift=DOWN * 0.15), run_time=0.5)
-        self.play(FadeIn(header_bg), FadeIn(header_mobs), run_time=0.4)
-        self.play(LaggedStart(*[FadeIn(r, shift=UP * 0.12) for r in row_groups], lag_ratio=0.10), run_time=1.8)
-        self.end_beat(default_wait=2.4)
+        with self.cue("s09_01"):
+            self.play(Write(title), FadeIn(hdr_mobs), Create(hdr_rule), run_time=1.0)
+            self.play(LaggedStart(*[FadeIn(r, shift=UP * 0.08) for r in row_groups], lag_ratio=0.10), run_time=2.2)
 
-        self.clear_stage(badge)
+        self.clear_stage(run_time=0.6)
 
         # ------------------------------------------------------------------
-        # Beat 2: Two Ultimate Winners (Normal Mode & ODE Mode)
+        # Two Ready-to-Fire Champions on pure black
         # ------------------------------------------------------------------
-        self.start_beat("s09_b02")
-        win_hdr = ui_text("Ready-to-Fire Champions", font_size=34, color=TEXT_PRIMARY, weight="BOLD")
-        win_hdr.move_to([0, 2.55, 0])
+        champ_hdr = serif("Ready-to-Fire Champions", font_size=40, color=WHITE).move_to([0, 3.05, 0])
 
-        w1_box = make_formula_box(
-            r"\lfloor x \rfloor \approx x - 0.5 + \frac{\pi\left(1-\frac{2}{1+e^{M\sin(\pi x)}}\right)^2}"
+        c1_lbl = serif(r"Normal Mode ($y$): 4 occurrences of $x$, zero $\varepsilon$ tuning", font_size=26, color=GREEN)
+        c1_lbl.move_to([0, 2.00, 0])
+        c1_eq = mtex(
+            r"\lfloor x \rfloor \approx x - 0.5 + \frac{\pi\left(1 - \frac{2}{1 + e^{M\sin(\pi x)}}\right)^2}"
             r"{\tan(\pi x)\left(4 + \sqrt{34 + \left(\frac{2\pi}{\tan(\pi x)}\right)^2}\right)}",
-            font_size=24, border_color=EMERALD_GOOD, max_width=11.6,
-            label="Normal Mode (y) Champion — 4 x's, Zero ε Tuning", label_color=EMERALD_GOOD,
-        ).move_to([0, 0.92, 0])
+            font_size=32, color=WHITE,
+        ).move_to([0, 0.72, 0])
 
-        w2_box = make_formula_box(
-            r"y' = \frac{a}{\sin^2(\pi x) + a^2} \qquad \text{(Graphwar: }\texttt{a/(sin(pix)\^{}2+a\^{}2)}\text{)}",
-            font_size=25, border_color=PINK_ACCENT, max_width=11.6,
-            label="ODE Mode (y') Champion — Just 18 Characters!", label_color=PINK_ACCENT,
-        ).move_to([0, -1.35, 0])
+        mid_rule = Line([-5.2, -0.35, 0], [5.2, -0.35, 0], color=GRAY_DIM, stroke_width=1.2)
 
-        self.play(FadeIn(win_hdr, shift=DOWN * 0.15), run_time=0.5)
-        self.play(FadeIn(w1_box, shift=UP * 0.2), run_time=0.8)
-        self.play(FadeIn(w2_box, shift=UP * 0.2), run_time=0.8)
-        self.end_beat(default_wait=2.2)
+        c2_lbl = serif(r"ODE Mode ($y'$): just 18 characters", font_size=26, color=BLUE).move_to([0, -0.95, 0])
+        c2_eq = mtex(r"y' = \frac{a}{\sin^2(\pi x) + a^2}", font_size=38, color=WHITE).move_to([-2.2, -1.95, 0])
+        c2_code = code_text("a/(sin(pix)^2+a^2)", font_size=22, color=YELLOW).move_to([2.4, -1.95, 0])
 
-        self.clear_stage()
+        with self.cue("s09_02"):
+            self.play(Write(champ_hdr), run_time=0.9)
+            self.play(FadeIn(c1_lbl), Write(c1_eq), run_time=1.5)
+            self.play(Create(mid_rule), FadeIn(c2_lbl), Write(c2_eq), FadeIn(c2_code), run_time=1.4)
+
+        self.clear_stage(run_time=0.6)
 
         # ------------------------------------------------------------------
-        # Beat 3: Closing Card & Credits
+        # Clean 3B1B Closing Card & Credits
         # ------------------------------------------------------------------
-        self.start_beat("s09_b03")
-        bg_ax = make_axes((-6, 6, 1), (-4, 4, 1), x_length=13.4, y_length=6.6, include_numbers=False)
-        bg_ax.move_to([0, 0.2, 0]).set_opacity(0.12)
-        bg_floor = make_exact_floor_segments(
-            bg_ax, -5.5, 5.5, color=GOLD_EXACT, dashed=False, stroke_width=2.8
-        ).set_opacity(0.22)
+        bg_ax = make_axes((-6, 6, 1), (-4, 4, 1), x_length=13.2, y_length=6.4, include_numbers=False)
+        bg_ax.move_to([0, 0.25, 0])
+        for sub in bg_ax.family_members_with_points():
+            sub.set_stroke(opacity=0.14)
+        bg_floor = make_exact_floor_segments(bg_ax, -5.5, 5.5, color=GOLD, dashed=False, stroke_width=2.6)
+        for seg in bg_floor:
+            seg.set_stroke(opacity=0.22)
 
-        thanks = ui_text("Thanks for Watching!", font_size=50, color=TEXT_PRIMARY, weight="BOLD")
-        bar = Line(LEFT * 2.6, RIGHT * 2.6, color=GOLD_EXACT, stroke_width=3.2)
+        thanks = serif("Thanks for Watching", font_size=52, color=WHITE)
+        bar = Line(LEFT * 2.6, RIGHT * 2.6, color=GOLD, stroke_width=2.0)
         credits = VGroup(
-            ui_text("Exploration, Derivation & Guide  —  Cmd-GZ", font_size=22, color=CYAN_MAIN),
-            ui_text("Key Floor Breakthroughs  —  Finnley (Graphwar Discord)", font_size=22, color=AMBER_ACCENT),
-            ui_text("Arctangent Approximation  —  Inigo Quilez", font_size=22, color=EMERALD_GOOD),
-            ui_text("Animated with Manim Community", font_size=19, color=TEXT_MUTED),
-        ).arrange(DOWN, buff=0.22)
+            serif(r"Exploration, Derivation \& Guide: Cmd-GZ", font_size=26, color=BLUE),
+            serif(r"Key Floor Breakthroughs: Finnley (Graphwar Discord)", font_size=26, color=GOLD),
+            serif(r"Arctangent Approximation: Inigo Quilez", font_size=26, color=GREEN),
+            serif(r"Animated with Manim Community", font_size=22, color=GRAY_LIGHT),
+        ).arrange(DOWN, buff=0.24)
 
-        closing = VGroup(thanks, bar, credits).arrange(DOWN, buff=0.35).move_to([0, 0.3, 0])
+        closing = VGroup(thanks, bar, credits).arrange(DOWN, buff=0.40).move_to([0, 0.25, 0])
 
-        self.play(FadeIn(bg_ax), Create(bg_floor), run_time=0.8)
-        self.play(Write(thanks), Create(bar), run_time=0.9)
-        self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.12) for c in credits], lag_ratio=0.15), run_time=1.0)
-        self.end_beat(default_wait=2.5)
-        self.play(FadeOut(VGroup(bg_ax, bg_floor, closing)), run_time=0.8)
+        with self.cue("s09_03"):
+            self.play(FadeIn(bg_ax), Create(bg_floor), run_time=1.0)
+            self.play(Write(thanks), Create(bar), run_time=1.1)
+            self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.10) for c in credits], lag_ratio=0.16), run_time=1.2)
+
+        self.clear_stage(run_time=1.0)
