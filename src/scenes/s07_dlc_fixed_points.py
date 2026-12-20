@@ -227,13 +227,14 @@ class S07DlcFixedPoints(CueScene):
             for m, (count, col) in enumerate(zip(lengths, [GRAY_LIGHT, GRAY_LIGHT, GOLD, GOLD, RED, RED]), 1)
         ]).arrange(DOWN, aligned_edge=LEFT, buff=0.16).next_to(len_title, DOWN, buff=0.25)
         with self.cue("s07_07"):
-            self.play(FadeOut(VGroup(m_lbl, lim_eq, pin_note)), FadeIn(dc_fp, scale=0.95), run_time=0.8)
-            self.sync_to_word(["nesting", "nest"], fallback=3.50)
+            self.play(FadeOut(VGroup(m_lbl, lim_eq, pin_note)), run_time=0.30)
+            self.play(FadeIn(dc_fp, scale=0.95), run_time=0.50)
+            self.sync_to_word(["nesting", "nest"], fallback=2.63, lead=0.40)
             self.play(FadeOut(dc_fp), run_time=0.4)
             self.play(FadeIn(len_title), FadeIn(len_rows[0]), run_time=0.55)
-            self.sync_to_word(["doubles", "double"], fallback=6.54)
+            self.sync_to_word(["doubles", "double"], fallback=4.83, lead=0.34)
             self.play(LaggedStart(*[FadeIn(row) for row in len_rows[1:-1]], lag_ratio=0.66), run_time=2.35)
-            self.sync_to_word(["six", "6"], min_t=8, fallback=9.58)
+            self.sync_to_word(["six", "6"], min_t=8.0, fallback=9.92, lead=0.36)
             self.play(FadeIn(len_rows[-1]), run_time=0.75)
 
         self.clear_stage(run_time=0.7)

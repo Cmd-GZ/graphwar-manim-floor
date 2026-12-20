@@ -145,18 +145,19 @@ class S04BreakpointsCot(CueScene):
             label.align_to(step, LEFT)
 
         with self.cue("s04_04"):
+            self.sync_to_word(["to"], fallback=1.45, lead=0.32)
             self.play(FadeIn(s_grid), Create(s_ax), Create(cliff), FadeIn(caption), FadeIn(dot0), run_time=1.0)
-            self.sync_to_word(["step"], fallback=2.08)
+            self.sync_to_word(["step"], fallback=5.40, lead=0.25)
             self.play(Create(hl), Create(arr), FadeIn(step[:3]), run_time=0.85)
-            self.sync_to_word(["checks"], fallback=6.12)
+            self.sync_to_word(["checks"], fallback=9.72, lead=0.22)
             self.play(Transform(hl, highlight(4)), Write(chord), run_time=1.05)
 
         with self.cue("s04_05"):
-            self.sync_to_word(["exceeds"], fallback=1.76)
+            self.sync_to_word(["exceeds"], fallback=1.92, lead=0.24)
             self.play(FadeIn(step[3:]), run_time=0.55)
-            self.sync_to_word(["repeatedly"], fallback=4.68, lead=0.1)
+            self.sync_to_word(["repeatedly"], fallback=5.10, lead=0.21)
             self.play(Transform(hl, highlight(10, 11, BLUE)), run_time=0.55)
-            self.sync_to_word(["halves"], fallback=5.48, lead=0.23)
+            self.sync_to_word(["halves"], fallback=5.86, lead=0.27)
             self.play(Transform(arr, step_arrow(1)), local_match(step, half), run_time=0.76)
             self.play(Transform(arr, step_arrow(2)), local_match(half, quarter), run_time=0.76)
 
@@ -176,17 +177,17 @@ class S04BreakpointsCot(CueScene):
         ceiling = mtex(r"h=0.01/2^{10},\quad |m|\le\sqrt{\frac{0.001}{h^2}-1}\approx 3238",
                        font_size=24, color=YELLOW).move_to(h_min)
         with self.cue("s04_07"):
-            self.sync_to_word(["ten", "10"], fallback=1.65)
+            self.sync_to_word(["ten", "10"], fallback=2.11, lead=0.16)
             self.play(Write(h_min), run_time=1.1)
-            self.sync_to_word(["steepest"], fallback=6.4)
+            self.sync_to_word(["steepest"], fallback=7.02, lead=0.37)
             self.play(FadeOut(h_min), run_time=0.3)
             self.play(Write(ceiling), run_time=1.1)
 
         jump = mtex(r"|\Delta y|\approx 1\gg\sqrt{0.001}", font_size=29, color=RED).move_to(ceiling)
         with self.cue("s04_08"):
-            self.sync_to_word(["jumps"], fallback=1.3)
-            self.play(FadeOut(ceiling), FadeIn(jump, shift=UP * 0.08),
-                      arr.animate.set_color(YELLOW), run_time=0.8)
+            self.sync_to_word(["jumps"], fallback=1.51, lead=0.30)
+            self.play(FadeOut(ceiling), run_time=0.25)
+            self.play(FadeIn(jump, shift=UP * 0.08), arr.animate.set_color(YELLOW), run_time=0.55)
         self.clear_stage(run_time=0.6)
 
         # Isolate only the relation and the new denominator term. Anchor the
@@ -246,9 +247,9 @@ class S04BreakpointsCot(CueScene):
         peak_arr = Arrow(c_ax.c2p(0.50, 4.3), p_peak, buff=0.055, color=YELLOW, stroke_width=2.2)
         peak_txt = mtex(r"y=\tfrac43", font_size=22, color=YELLOW).next_to(peak_arr.get_start(), RIGHT, buff=0.08)
         with self.cue("s04_12"):
-            self.sync_to_word(["crosses"], fallback=5.22)
+            self.sync_to_word(["crosses"], fallback=6.28, lead=0.19)
             self.play(FadeIn(zero), Flash(zero, color=WHITE, line_length=0.14), run_time=0.60)
-            self.sync_to_word(["smooth"], fallback=10.38, lead=0.25)
+            self.sync_to_word(["smooth"], fallback=11.62, lead=0.12)
             self.play(Create(peak_arr), FadeIn(peak), FadeIn(peak_txt), run_time=0.85)
         self.play(FadeOut(VGroup(zero, peak, peak_arr, peak_txt)), run_time=0.35)
 
@@ -283,17 +284,17 @@ class S04BreakpointsCot(CueScene):
             self.sync_to_word(["0", "02", "zero", "sharpen"], min_t=6.0, fallback=7.84)
             self.play(sweep(0.25, 0.02, YELLOW, BLUE), local_match(st, st_02), run_time=1.15)
         with self.cue("s04_14"):
-            self.sync_to_word(["zero", "0", "one"], min_t=0.9, fallback=1.35)
+            self.sync_to_word(["zero", "0", "one"], min_t=0.9, fallback=1.80, lead=0.11)
             self.play(sweep(0.02, 0.0001, BLUE, RED), local_match(st_02, st_tiny), run_time=1.35)
-            self.sync_to_word(["stopping", "stops"], fallback=8.46)
+            self.sync_to_word(["stopping", "stops"], fallback=10.08, lead=0.25)
             self.play(FadeIn(failed), run_time=0.50)
         with self.cue("s04_15"):
-            self.sync_to_word(["zero", "0"], min_t=1.2, fallback=1.9)
+            self.sync_to_word(["zero", "0"], min_t=1.0, fallback=1.46, lead=0.11)
             self.play(FadeOut(failed), sweep(0.0001, 0.0007, RED, GREEN),
                       local_match(st_tiny, st_ok), run_time=1.25)
-            self.sync_to_word(["slipping", "under", "low"], fallback=8.88)
+            self.sync_to_word(["slipping", "under", "low"], fallback=7.44, lead=0.25)
             self.play(FadeIn(worked), run_time=0.5)
-            self.sync_to_word(["while", "meanwhile"], fallback=11.67)
+            self.sync_to_word(["while", "meanwhile"], fallback=10.64, lead=0.25)
             self.play(FadeOut(worked), run_time=0.28)
             self.play(FadeIn(gw2_note), run_time=0.6)
 
@@ -329,14 +330,15 @@ class S04BreakpointsCot(CueScene):
         retune = mtex(r"\varepsilon:\quad 0.0007\ \longrightarrow\ 0.01",
                       font_size=26, color=YELLOW).next_to(gw1_shot, DOWN, buff=0.26)
         with self.cue("s04_17"):
+            self.sync_to_word(["still"], fallback=3.44, lead=0.24)
             self.play(FadeIn(dc_retune, shift=UP * 0.15), run_time=0.7)
-            self.sync_to_word(["retuning", "retune"], fallback=6.44)
+            self.sync_to_word(["retuning", "retune"], fallback=7.48, lead=0.22)
             self.play(Write(retune), run_time=0.8)
             self.play(FadeOut(dc_retune), run_time=0.3)
             self.play(FadeIn(full_cot_eq), run_time=0.55)
-            self.sync_to_word(["replacing", "replace"], fallback=9.44)
+            self.sync_to_word(["replacing", "replace"], fallback=9.38, lead=0.18)
             self.play(LaggedStart(*[g.animate.set_color(YELLOW) for g in cot_xs],
                                   lag_ratio=0.34), run_time=0.80)
-            self.sync_to_word(["five"], fallback=10.44)
+            self.sync_to_word(["five"], fallback=10.44, lead=0.25)
             self.play(FadeIn(x_note), run_time=0.5)
         self.clear_stage(run_time=0.7)

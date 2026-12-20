@@ -88,7 +88,7 @@ class S06DlcOde(CueScene):
 
         with self.cue("s06_01"):
             self.play(Write(h1), Create(ul1), run_time=1.4)
-            self.sync_to_word(["three"], fallback=2.91, lead=0.35)
+            self.sync_to_word(["three"], fallback=5.04, lead=0.35)
             self.play(FadeIn(sub1), run_time=0.7)
 
         h2 = serif("DLC 1: Differential Equations", font_size=46, color=WHITE).move_to([0, 0.85, 0])
@@ -102,11 +102,11 @@ class S06DlcOde(CueScene):
         with self.cue("s06_02"):
             self.play(FadeOut(h1), Transform(ul1, ul2), FadeOut(sub1), run_time=0.50)
             self.play(FadeIn(h2), run_time=0.65)
-            self.sync_to_word(["both"], fallback=2.86)
+            self.sync_to_word(["both"], fallback=4.76, lead=0.32)
             self.play(FadeIn(both), run_time=0.65)
-            self.sync_to_word(["only"], fallback=6.28)
+            self.sync_to_word(["only"], fallback=7.06, lead=0.32)
             self.play(FadeIn(first), run_time=0.65)
-            self.sync_to_word(["fourth", "4th"], fallback=11.64)
+            self.sync_to_word(["fourth", "4th"], fallback=11.80, lead=0.27)
             self.play(FadeIn(rk4), run_time=0.55)
 
         self.clear_stage(run_time=0.5)
@@ -151,16 +151,19 @@ class S06DlcOde(CueScene):
         # Dirac delta composition proof on pure black
         # ------------------------------------------------------------------
         d_rule = mtex(
-            r"\delta(\psi(x)) = \sum_{\psi(r) = 0} \frac{\delta(x - r)}{|\psi'(r)|}",
+            r"\delta(\psi(x))", r"= \sum_{\psi(r) = 0} \frac{\delta(x - r)}{|\psi'(r)|}",
             font_size=42, color=WHITE,
         ).move_to([0, 2.05, 0])
 
         simple = mtex(r"\text{Simple roots}\qquad \psi(r)=0\ \Longrightarrow\ \psi'(r)\ne0",
                       font_size=25, color=GRAY_LIGHT).move_to([0, 3.12, 0])
         with self.cue("s06_04"):
+            self.sync_to_word(["dirac"], fallback=1.44, lead=0.48)
+            self.play(Write(d_rule[0]), run_time=1.35)
+            self.sync_to_word(["roots"], fallback=5.26, lead=0.36)
             self.play(Write(simple), run_time=1.0)
-            self.sync_to_word(["places", "then"], fallback=3.40)
-            self.play(Write(d_rule), run_time=1.4)
+            self.sync_to_word(["places"], fallback=7.10)
+            self.play(Write(d_rule[1]), run_time=2.60)
 
         d_sub = mtex(
             r"\psi(x) = \sin(\pi x)", r"\quad\Longrightarrow\quad r = k \in \mathbb{Z},", r"\quad |\psi'(k)| = \pi",
@@ -252,13 +255,13 @@ class S06DlcOde(CueScene):
         unit_mass.move_to([-3.45, 0.55, 0])
         with self.cue("s06_07"):
             ivp_grp = VGroup(ivp, ivp_sol)
-            self.sync_to_word(["kernel"], fallback=3.28)
+            self.sync_to_word(["kernel"], fallback=3.41, lead=0.22)
             self.play(FadeOut(ivp_grp), run_time=0.55)
-            self.sync_to_word(["unit"], fallback=4.52, lead=0.52)
+            self.sync_to_word(["unit"], fallback=4.38, lead=0.48)
             self.play(Write(unit_mass), run_time=0.86)
-            self.sync_to_word(["gaussian"], fallback=7.91, lead=1.05)
-            self.play(FadeOut(unit_mass), run_time=0.5)
-            self.play(FadeIn(k1_info), run_time=1.0)
+            self.sync_to_word(["gaussian"], fallback=6.93, lead=0.85)
+            self.play(FadeOut(unit_mass), run_time=0.40)
+            self.play(FadeIn(k1_info), run_time=0.90)
 
         k2_info = _make_kernel_info(
             "Lorentzian",
@@ -284,16 +287,17 @@ class S06DlcOde(CueScene):
         input_ode = code_text(ODE_INPUT, font_size=18, color=GREEN)
         input_ode.next_to(dc_short, DOWN, buff=0.16)
         with self.cue("s06_08"):
-            self.play(FadeOut(k1_info), run_time=0.5)
+            self.sync_to_word(["swap"], fallback=0.78, lead=0.10)
+            self.play(FadeOut(k1_info), run_time=0.42)
             self.play(FadeIn(k2_info), Transform(dy_cur, dy_lor), Transform(y_cur, y_lor), run_time=1.0)
-            self.sync_to_word(["just"], fallback=10.28)
+            self.sync_to_word(["just"], fallback=10.41, lead=0.16)
             self.play(FadeIn(short_label), run_time=0.5)
-            self.sync_to_word(["where", "were", "here"], min_t=11.0, fallback=12.50, lead=0.52)
+            self.sync_to_word(["where", "were"], min_t=11.0, fallback=12.49, lead=0.39)
             self.play(FadeOut(VGroup(k2_info[0], k2_info[1], k2_info[3], short_label)),
                       k2_info[2].animate.move_to([-3.45, 3.01, 0]),
                       k2_info[4].animate.move_to([-3.45, 2.19, 0]), run_time=0.50)
             self.play(FadeIn(dc_short), run_time=0.6)
-            self.sync_to_word(["zero", "0", "01", "setting", "set"], min_t=13.0, fallback=13.52)
+            self.sync_to_word(["zero", "0", "01"], min_t=13.0, fallback=13.57, lead=0.27)
             self.play(FadeIn(input_ode), run_time=0.55)
 
         k3_info = _make_kernel_info(
@@ -366,9 +370,11 @@ class S06DlcOde(CueScene):
 
         with self.cue("s06_10"):
             self.play(FadeIn(code_block), Create(mid_div), run_time=0.9)
-            self.sync_to_word(["only"], fallback=2.12)
-            self.play(Create(hl_ode), FadeIn(ode_note), run_time=0.90)
-            self.sync_to_word(["both"], fallback=8.14, lead=0.35)
+            self.sync_to_word(["only"], fallback=3.86, lead=0.25)
+            self.play(Create(hl_ode), run_time=0.72)
+            self.sync_to_word(["ode"], fallback=6.24, lead=0.32)
+            self.play(FadeIn(ode_note), run_time=0.64)
+            self.sync_to_word(["both"], fallback=8.23, lead=0.50)
             self.play(FadeIn(g_shot), FadeIn(l_shot), run_time=1.0)
 
         self.clear_stage(run_time=0.6)

@@ -146,11 +146,11 @@ class S05PlotTwist(CueScene):
         phi_curve = make_sampled_curve(ax, xs, phi_y, PURPLE, 3.0)
         with self.cue("s05_05"):
             self.play(FadeIn(grid), Create(ax), run_time=1.0)
-            self.sync_to_word(["swap"], fallback=1.74)
+            self.sync_to_word(["swap"], fallback=2.75, lead=0.10)
             self.play(Write(raw_eq), run_time=1.2)
-            self.sync_to_word(["phi"], min_t=3, fallback=3.96)
+            self.sync_to_word(["phi"], min_t=3, fallback=5.55, lead=0.18)
             self.play(Create(phi_curve), run_time=1.5)
-            self.sync_to_word(["divide"], fallback=11.30)
+            self.sync_to_word(["divide"], fallback=11.84, lead=0.24)
             self.play(local_match(raw_eq, top_eq),
                       Transform(phi_curve, make_sampled_curve(ax, xs, phi_y / np.pi, PURPLE, 3.0)),
                       run_time=1.2)
@@ -229,9 +229,9 @@ class S05PlotTwist(CueScene):
         with self.cue("s05_10"):
             self.play(FadeOut(zero_dots), local_match(prod_eq, floor_eq),
                       UpdateFromAlphaFunc(phi_curve, add_diagonal), run_time=1.9)
-            self.sync_to_word(["staircase", "snaps", "there's", "theres"], fallback=2.55, lead=0.08)
+            self.sync_to_word(["staircase", "snaps"], fallback=2.80, lead=0.02)
             self.play(Create(exact_ref), run_time=0.85)
-            self.sync_to_word(["floor"], min_t=4.0, fallback=4.96)
+            self.sync_to_word(["floor"], min_t=4.0, fallback=7.24, lead=0.65)
             self.play(FadeOut(exact_ref), FadeOut(floor_eq), FadeOut(m_label), FadeOut(phi_curve), run_time=0.52)
             self.play(FadeIn(example), Transform(ax, comp_ax), Transform(grid, comp_grid), run_time=0.55)
             self.play(Create(composed), run_time=1.2)
@@ -314,16 +314,16 @@ class S05PlotTwist(CueScene):
             self.play(Write(id_2b), run_time=1.6)
 
         with self.cue("s05_15"):
-            self.sync_to_word(["same"], fallback=4.40)
+            self.sync_to_word(["same"], fallback=4.50, lead=0.16)
             self.play(FadeOut(id_2a), local_match(id_2b, id_2c, key_map={"=": r"\approx"}), run_time=1.15)
-            self.sync_to_word(["squares"], fallback=7.86, lead=0.45)
+            self.sync_to_word(["squares"], fallback=7.72, lead=0.30)
             tan_key = r"\tan\big(\pi {x}\big)"
             squared.get_part_by_tex(tan_key).set_color(TEAL)
             four.get_part_by_tex(tan_key).set_color(TEAL)
             self.play(local_match(five, squared), local_match(n5, pending), run_time=1.30)
-            self.sync_to_word(["pulls", "moves"], min_t=8.5, fallback=9.26, lead=0.10)
+            self.sync_to_word(["pulls", "moves"], min_t=8.5, fallback=9.37, lead=0.13)
             self.play(local_match(squared, four), run_time=1.90)
-            self.sync_to_word(["denominator"], fallback=14.44)
+            self.sync_to_word(["denominator"], fallback=11.93, lead=0.05)
             self.play(four.get_part_by_tex(tan_key).animate.set_color(WHITE), run_time=0.45)
             four.set_color_by_tex("{x}", YELLOW)
 
@@ -345,15 +345,15 @@ class S05PlotTwist(CueScene):
         caveat = serif(r"At $0$, the plot uses the limiting value.", font_size=20,
                        color=GRAY_LIGHT).move_to([2.75, -1.88, 0])
         with self.cue("s05_16"):
-            self.sync_to_word(["four", "4"], fallback=0.58, lead=0.20)
+            self.sync_to_word(["four", "4"], fallback=0.72, lead=0.24)
             self.play(local_match(pending, n4), FadeOut(id_2c), run_time=0.50)
-            self.sync_to_word(["set"], fallback=3.34)
+            self.sync_to_word(["set"], fallback=5.48, lead=0.28)
             self.play(FadeIn(domain[0]), FadeIn(zoom_grid), Create(zoom), Create(true_steps),
                       Create(approx), run_time=1.05)
-            self.sync_to_word(["stay"], fallback=5.22)
+            self.sync_to_word(["stay"], fallback=7.47, lead=0.24)
             self.play(FadeIn(domain[1]), FadeIn(zone), run_time=0.65)
             self.play(FadeIn(midpoint), FadeIn(midpoint_label), FadeIn(caveat), run_time=0.65)
-            self.sync_to_word(["error", "largest"], fallback=9.98)
+            self.sync_to_word(["error", "largest"], fallback=11.19, lead=0.32)
             self.play(FadeIn(err), run_time=0.65)
 
         self.clear_stage(run_time=0.6)
@@ -380,7 +380,9 @@ class S05PlotTwist(CueScene):
             code_mob.scale_to_fit_width(12.6)
 
         with self.cue("s05_17"):
+            self.sync_to_word(["here"], fallback=1.02, lead=0.55)
             self.play(FadeIn(gw1_win), FadeIn(gw2_win), run_time=1.1)
-            self.play(FadeIn(code_mob), run_time=0.9)
+            self.sync_to_word(["both"], fallback=2.86, lead=0.42)
+            self.play(FadeIn(code_mob), run_time=0.84)
 
         self.clear_stage(run_time=0.7)

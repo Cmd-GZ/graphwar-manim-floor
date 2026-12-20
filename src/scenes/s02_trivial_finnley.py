@@ -232,12 +232,12 @@ class S02TrivialAndFinnley(CueScene):
             self.play(Transform(sig_c, sig_sum), run_time=1.3)
 
         with self.cue("s02_12"):
-            self.sync_to_word(["turning"], fallback=3.5, lead=0.50)
+            self.sync_to_word(["turning"], fallback=1.43, lead=0.06)
             sharper = plot_continuous_curve(
                 s_ax, lambda x: floor_sigmoid_sum(x, M=100, n_min=-25, n_max=25),
                 samples=1400, color=GREEN, stroke_width=3.2,
             )
-            self.play(Transform(sig_c, sharper), run_time=0.85)
+            self.play(Transform(sig_c, sharper), run_time=1.22)
 
         # Full 51-term Graphwar expression (1,051 chars) scrolling slow -> fast -> slow completely off screen
         terms = []
@@ -350,8 +350,9 @@ class S02TrivialAndFinnley(CueScene):
         f1_err = serif(r"Sampled max error\\$\approx 0.00623$", font_size=23, color=YELLOW)
         f1_err.next_to(range_note, DOWN, buff=0.25)
         with self.cue("s02_17"):
-            self.play(FadeIn(mask), FadeIn(range_note), run_time=0.75)
-            self.sync_to_word(["peaks"], fallback=4.65, lead=0.20)
+            self.sync_to_word(["distance"], fallback=1.19, lead=0.28)
+            self.play(FadeIn(mask), FadeIn(range_note), run_time=0.65)
+            self.sync_to_word(["peaks"], fallback=6.38, lead=0.30)
             self.play(FadeIn(f1_err), run_time=0.6)
 
         f2_title = serif("Finnley's Second Answer", font_size=28, color=TEAL).move_to([0, 3.48, 0])
@@ -370,7 +371,8 @@ class S02TrivialAndFinnley(CueScene):
             self.play(FadeIn(f2_title), FadeIn(f2_eq), Transform(f1_curve, f2_curve), run_time=1.1)
 
         with self.cue("s02_19"):
-            self.play(FadeIn(f2_err), run_time=0.7)
+            self.sync_to_word(["half"], fallback=1.62, lead=0.30)
+            self.play(FadeIn(f2_err), run_time=0.6)
 
         with self.cue("s02_20"):
             self.wait(0.6)

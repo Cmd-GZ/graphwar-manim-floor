@@ -125,15 +125,15 @@ class S08DlcRademacher(CueScene):
         # 'lbl_012' is built with its final width so earlier sums don't recenter.
         lbl_012.remove(conclusion)
         with self.cue("s08_03"):
-            self.sync_to_word(["one", "1", "1bit", "onebit"], fallback=0.54)
+            self.sync_to_word(["one", "1", "1bit", "onebit"], fallback=0.70, lead=0.22)
             self.play(Create(track_curves[0]), Create(c_sum), FadeIn(sum_lbl), run_time=1.0)
-            self.sync_to_word(["two", "2", "2bit", "twobit"], min_t=1.8, fallback=3.6)
+            self.sync_to_word(["two", "2", "2bit", "twobit"], min_t=1.8, fallback=3.72, lead=0.25)
             self.play(Create(track_curves[1]), Transform(c_sum, c_sum_01),
                       local_match(sum_lbl, lbl_01), run_time=1.0)
-            self.sync_to_word(["four", "4", "4bit", "fourbit"], min_t=5.0, fallback=6.88)
+            self.sync_to_word(["four", "4", "4bit", "fourbit"], min_t=5.0, fallback=6.50, lead=0.25)
             self.play(Create(track_curves[2]), Transform(c_sum, c_sum_012),
                       local_match(lbl_01, lbl_012), run_time=1.1)
-            self.sync_to_word(["inside"], fallback=9.28)
+            self.sync_to_word(["snaps", "sum"], min_t=12.0, fallback=12.81, lead=0.27)
             self.play(FadeIn(conclusion), run_time=0.54)
 
         self.clear_stage(run_time=0.6)
@@ -237,14 +237,14 @@ class S08DlcRademacher(CueScene):
         with self.cue("s08_08"):
             self.play(FadeOut(VGroup(at_zero, up_bit, low_bits, slow_note)), Create(divider), run_time=0.6)
             self.play(FadeIn(source_eq), FadeIn(cl_grid), Create(cl_ax), Create(cl_exact), run_time=0.75)
-            self.sync_to_word(["two", "2"], fallback=2.18, lead=0.30)
+            self.sync_to_word(["two", "2"], fallback=2.68, lead=0.37)
             self.play(FadeIn(cl_hdr), local_match(source_eq, cl_eq), run_time=0.94)
             self.play(Create(cl_curve), run_time=1.3)
-            self.sync_to_word(["height"], fallback=5.18)
+            self.sync_to_word(["height"], fallback=4.86, lead=0.24)
             self.play(Write(ratio_eq[0]), run_time=0.8)
-            self.sync_to_word(["magnitude"], fallback=6.56)
+            self.sync_to_word(["magnitude"], fallback=6.37, lead=0.22)
             self.play(Write(ratio_eq[1]), run_time=0.9)
-            self.sync_to_word(["giving", "so"], min_t=8.0, fallback=11.66)
+            self.sync_to_word(["giving", "so"], min_t=8.0, fallback=9.21, lead=0.20)
             self.play(Write(ratio_eq[2]), run_time=1.15)
 
         self.clear_stage(run_time=0.6)
@@ -304,14 +304,19 @@ class S08DlcRademacher(CueScene):
 
         with self.cue("s08_09"):
             self.play(Write(carry), run_time=1.6)
-            for i, (words, lo, t) in enumerate([(["one", "1"], 3.0, 4.18), (["two", "2"], 4.4, 4.84), (["rises", "gain"], 5.8, 6.40)]):
-                self.sync_to_word(words, min_t=lo, fallback=t, lead=0.33)
-                self.play(FadeIn(tracks[i][:2]), Create(tracks[i][2]), FadeIn(changes[i]), run_time=0.80)
-            self.sync_to_word(["first"], min_t=7.5, fallback=10.06)
+            # Center each lower bit on its number. The words are just 0.65 s apart.
+            for i, (words, lo, t) in enumerate([(["one", "1"], 3.0, 4.31), (["two", "2"], 4.4, 4.96)]):
+                self.sync_to_word(words, min_t=lo, fallback=t, lead=0.28)
+                self.play(FadeIn(tracks[i][:2]), Create(tracks[i][2]), FadeIn(changes[i]), run_time=0.56)
+            self.sync_to_word(["rises", "gain"], min_t=5.8, fallback=6.59, lead=0.25)
+            self.play(FadeIn(tracks[2][:2]), Create(tracks[2][2]), run_time=0.62)
+            self.sync_to_word(["four", "4"], min_t=6.0, fallback=7.26, lead=0.23)
+            self.play(FadeIn(changes[2]), run_time=0.46)
+            self.sync_to_word(["first"], min_t=7.5, fallback=9.06, lead=0.26)
             self.play(Create(sum_axis), Create(sum_curve), FadeIn(center_label), FadeIn(levels), run_time=1.04)
-            self.sync_to_word(["single"], min_t=8.5, fallback=11.48)
+            self.sync_to_word(["single"], min_t=8.5, fallback=10.25, lead=0.24)
             self.play(FadeIn(changes[3]), FadeIn(sum_mid), run_time=0.48)
-            self.sync_to_word(["firing", "here"], min_t=10.0, fallback=14.36, lead=0.95)
+            self.sync_to_word(["firing", "here"], min_t=10.0, fallback=12.13, lead=0.55)
             self.clear_stage(run_time=0.46)
             self.play(FadeIn(s_spike), FadeIn(s_gw1), FadeIn(s_gw2), run_time=0.85)
             self.wait(3.9)
