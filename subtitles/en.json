@@ -1642,34 +1642,24 @@
       "text": "Add x - 1/2, and our staircase snaps into place, effortlessly composing even floor(2 sin x) in Graphwar I with no epsilon tuning.",
       "tex": "Add $x - \\tfrac{1}{2}$, and our staircase snaps into place, effortlessly composing even $\\lfloor 2\\sin x \\rfloor$ in Graphwar I with no $\\varepsilon$ tuning.",
       "pause": 0.9,
-      "spoken": "Add x minus one half, and our staircase snaps into place, effortlessly composing even the floor of two sine x in Graphwar One with no epsilon tuning.",
+      "spoken": "Add x minus one half, and our staircase snaps into place, effortlessly composing even the floor of two sine x in Graph War One with no epsilon tuning.",
       "zh": "再加上 $x - \\tfrac{1}{2}$，阶梯瞬间成形，即便复合 $\\lfloor 2\\sin x \\rfloor$，也能在 Graphwar I 里免调 $\\varepsilon$ 顺畅跑通。",
       "segments": [
         {
           "zh": "再加上 $x - \\tfrac{1}{2}$，阶梯瞬间成形，",
           "tex": "Add $x - \\tfrac{1}{2}$, and our staircase snaps into place,",
           "start_ratio": 0.0,
-          "end_ratio": 0.411969,
+          "end_ratio": 0.4152,
           "text": "Add x - 1/2, and our staircase snaps into place,"
         },
         {
           "zh": "即便复合 $\\lfloor 2\\sin x \\rfloor$，也能在 Graphwar I 里免调 $\\varepsilon$ 顺畅跑通。",
           "tex": "effortlessly composing even $\\lfloor 2\\sin x \\rfloor$ in Graphwar I with no $\\varepsilon$ tuning.",
-          "start_ratio": 0.411969,
+          "start_ratio": 0.4152,
           "end_ratio": 1.0,
           "text": "effortlessly composing even floor(2 sin x) in Graphwar I with no epsilon tuning."
         }
-      ],
-      "timing": {
-        "sha256": "00b3ddb22b839363a8d615c7778959fbffcba0dd5bc35b3df623c87270d0ee38",
-        "words": {
-          "staircase": 2.8,
-          "floor": 7.24
-        },
-        "breaks": [
-          5.37
-        ]
-      }
+      ]
     },
     {
       "id": "s05_11",
@@ -1833,16 +1823,8 @@
       "text": "And here it is firing cleanly in both Graphwar I and Graphwar II: our undisputed normal-mode champion.",
       "tex": "And here it is firing cleanly in both Graphwar I and Graphwar II: our undisputed normal-mode champion.",
       "pause": 1.3,
-      "spoken": "And here it is firing cleanly in both Graphwar One and Graphwar Two: our undisputed normal-mode champion.",
-      "zh": "它在 Graphwar 一代和二代中均完美运行：当之无愧的普通模式冠军。",
-      "timing": {
-        "sha256": "3d76db15ebc23f5da6168dd075770dbd4bcb2f8ffc989f73eabb836c156b6635",
-        "caption_in": 0.78,
-        "words": {
-          "here": 1.02,
-          "both": 2.86
-        }
-      }
+      "spoken": "And here it is firing cleanly in both Graph War One and Graph War Two: our undisputed normal-mode champion.",
+      "zh": "它在 Graphwar 一代和二代中均完美运行：当之无愧的普通模式冠军。"
     }
   ],
   "s06_dlc_ode": [
@@ -2109,34 +2091,23 @@
       "text": "Look back at Function.java: that steepness cutoff only fires in normal mode, leaving ODE mode free to integrate both kernels into razor-sharp staircases in Graphwar I.",
       "tex": "Look back at \\texttt{Function.java}: that steepness cutoff only fires in normal mode, leaving ODE mode free to integrate both kernels into razor-sharp staircases in Graphwar I.",
       "pause": 1.2,
-      "spoken": "Look back at Function dot Java: that steepness cutoff only fires in normal mode, leaving ODE mode free to integrate both kernels into razor-sharp staircases in Graphwar One.",
+      "spoken": "Look back at Function dot Java: that steepness cutoff only fires in normal mode, leaving ODE mode free to integrate both kernels into razor-sharp staircases in Graph War One.",
       "zh": "回到 \\texttt{Function.java}：那道陡坡截断只在普通模式触发，让 ODE 模式得以在 Graphwar I 中把两种核都积分出锋利阶梯。",
       "segments": [
         {
           "zh": "回到 \\texttt{Function.java}：那道陡坡截断只在普通模式触发，",
           "tex": "Look back at \\texttt{Function.java}: that steepness cutoff only fires in normal mode,",
           "start_ratio": 0.0,
-          "end_ratio": 0.465676,
+          "end_ratio": 0.5005,
           "text": "Look back at Function.java: that steepness cutoff only fires in normal mode,"
         },
         {
           "zh": "让 ODE 模式得以在 Graphwar I 中把两种核都积分出锋利阶梯。",
           "tex": "leaving ODE mode free to integrate both kernels into razor-sharp staircases in Graphwar I.",
-          "start_ratio": 0.465676,
+          "start_ratio": 0.5005,
           "end_ratio": 1.0
         }
-      ],
-      "timing": {
-        "sha256": "7977b02804baf1f596248e007ce90e28488d725bd671231187b53ac18cefb1a2",
-        "words": {
-          "only": 3.86,
-          "ode": 6.24,
-          "both": 8.23
-        },
-        "breaks": [
-          5.9
-        ]
-      }
+      ]
     },
     {
       "id": "s06_11",
