@@ -16,6 +16,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import time
 import urllib.error
@@ -85,8 +86,14 @@ def api_request(url: str, api_key: str, payload: dict | None = None, timeout: in
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")
+        body = exc.read().decode("utf-8", errors="replace").replace(api_key, "[redacted]")
+        if exc.code == 429 and re.search(r"per[\s_-]*day|daily|\bRPD\b", body, flags=re.I):
+            raise DailyQuotaExceeded("Gemini TTS daily quota exhausted. Completed cues are cached.") from exc
         raise RuntimeError(f"HTTP {exc.code} from Gemini API: {body[:600]}") from exc
+
+
+class DailyQuotaExceeded(RuntimeError):
+    """Retrying this request immediately would spend time without producing audio."""
 
 
 def list_tts_models(api_key: str) -> list[str]:
@@ -277,6 +284,8 @@ def call_gemini_tts_raw(
             raw_bytes = base64.b64decode(audio_part["data"])
             mime = audio_part.get("mimeType", "audio/L16;codec=pcm;rate=24000")
             return pcm_to_wav_bytes(raw_bytes, mime)
+        except DailyQuotaExceeded:
+            raise
         except Exception as exc:
             last_err = exc
             if use_structured_style and "speechMetadata" in str(exc):
@@ -388,19 +397,33 @@ def find_pair_split_time(
     a_end = words[best_i - 1]["end"]
     b_start = words[best_i]["start"]
 
-    # Refine split to exact lowest-energy window between a_end and b_start!
+    # Whisper can group a final /ks/ with the following word or place both
+    # endpoints *before* the pause. Prefer the middle of sustained quiet.
     samples, sr = read_wav_f32(pair_wav)
-    lo = max(0, int((a_end - 0.04) * sr))
-    hi = min(len(samples), int((b_start + 0.04) * sr))
-    if hi > lo + int(0.02 * sr):
-        win = max(1, int(0.015 * sr))
-        env = np.convolve(np.abs(samples[lo:hi]), np.ones(win, dtype=np.float32) / win, mode="same")
-        best_pos = lo + int(np.argmin(env))
-        split_sec = best_pos / float(sr)
-    else:
-        split_sec = 0.5 * (a_end + b_start)
+    split_sec = quiet_boundary(samples, sr, a_end, b_start)
 
     return split_sec, a_end, b_start
+
+
+def quiet_boundary(samples: np.ndarray, sr: int, a_end: float, b_start: float) -> float:
+    """Find a real pause near an ASR boundary. Never silently cut through a word."""
+    center = 0.5 * (a_end + b_start)
+    lo = max(0, int((a_end - 0.55) * sr))
+    hi = min(len(samples), int((b_start + 0.65) * sr))
+    size = max(1, round(0.01 * sr))
+    count = (hi - lo) // size
+    chunks = samples[lo : lo + count * size].reshape(count, size)
+    quiet = np.max(np.abs(chunks), axis=1) < 0.003
+    spans = np.flatnonzero(np.diff(np.r_[False, quiet, False])).reshape(-1, 2)
+    candidates = []
+    for start, end in spans:
+        length = (end - start) * size / sr
+        if length >= 0.08:
+            midpoint = (lo + 0.5 * (start + end) * size) / sr
+            candidates.append((length - 0.5 * abs(midpoint - center), midpoint))
+    if not candidates:
+        raise RuntimeError(f"No safe pause around {center:.2f}s. Generate these cues separately.")
+    return max(candidates)[1]
 
 
 def load_all_cues(sub_json: Path) -> list[dict]:
@@ -412,11 +435,20 @@ def load_all_cues(sub_json: Path) -> list[dict]:
     return ordered
 
 
+def cache_key(model: str, voice: str, style: str, spoken: str, normalize: bool) -> str:
+    """Also hash the complete prompt for a pair, so edits invalidate its raw recording."""
+    return hashlib.sha256(
+        f"v2_noclip|{model}|{voice}|{style}|{spoken}|{normalize}".encode("utf-8")
+    ).hexdigest()[:16]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Gemini API TTS generator (zero-clipping v2)")
     ap.add_argument("--list-models", action="store_true", help="List TTS models available on API key")
     ap.add_argument("--audition", action="store_true", help="Generate 4 candidate voice audition WAVs")
     ap.add_argument("--all", action="store_true", help="Generate all cues from subtitles/en.json")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="Check local takes and estimate synthesis requests without accessing the API")
     ap.add_argument("--batch-pairs", action="store_true", help="Synthesize 2 cues per API call (halves RPD!) and split at exact silence boundary")
     ap.add_argument("--cues", nargs="*", help="Generate specific cue IDs (e.g. s01_01 s01_02)")
     ap.add_argument("--model", default="", help="Override Gemini TTS model name")
@@ -428,19 +460,20 @@ def main() -> None:
     ap.add_argument("--no-normalize", action="store_true", help="Skip trim & loudness normalization")
     args = ap.parse_args()
 
-    api_key = load_api_key()
+    if args.dry_run and (args.list_models or args.audition):
+        ap.error("--dry-run is for --all or --cues")
 
     if args.list_models:
-        models = list_tts_models(api_key)
+        models = list_tts_models(load_api_key())
         print("Available TTS models:")
         for m in models:
             print(f"  - {m}")
         return
 
-    model = args.model or pick_default_model(api_key)
-    print(f"Using Gemini TTS model: {model}", flush=True)
-
     if args.audition:
+        api_key = load_api_key()
+        model = args.model or pick_default_model(api_key)
+        print(f"Using Gemini TTS model: {model}", flush=True)
         out_dir = Path(args.out_dir) if args.out_dir else (ROOT / "outputs" / "tts_audition")
         out_dir.mkdir(parents=True, exist_ok=True)
         for idx, (vname, desc) in enumerate(AUDITION_VOICES, start=1):
@@ -461,37 +494,62 @@ def main() -> None:
     cues = load_all_cues(Path(args.subtitles))
     if args.cues:
         wanted = set(args.cues)
+        unknown = wanted.difference(c["id"] for c in cues)
+        if unknown:
+            ap.error(f"Unknown cue IDs: {sorted(unknown)}")
         cues = [c for c in cues if c["id"] in wanted]
     elif not args.all:
         ap.error("Specify one of --list-models, --audition, --all, or --cues ...")
 
     out_dir = Path(args.out_dir) if args.out_dir else (ROOT / "build" / "tts_audio" / args.voice.lower())
     raw_dir = out_dir.parent / f"{out_dir.name}_raw"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    raw_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / "_manifest.json"
     manifest: dict[str, dict] = (
         json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     )
 
-    # Cache key v2 forces clean unclipped re-synthesis over legacy v1 clipped files!
-    def _ckey(spoken: str) -> str:
-        return hashlib.sha256(
-            f"v2_noclip|{model}|{args.voice}|{args.style}|{spoken}|{not args.no_normalize}".encode("utf-8")
-        ).hexdigest()[:16]
-
+    # Charon recordings in one project can come from several models. Reuse
+    # accepted takes offline, but respect --model when explicitly supplied.
+    # The previous manifest format had no model field. Its hash still has to
+    # match the exact model used for this project's original narration.
+    normalize = not args.no_normalize
     pending: list[dict] = []
     for c in cues:
         cid = c["id"]
         sp = c.get("spoken") or c["text"]
         out_wav = out_dir / f"{cid}.wav"
-        if out_wav.exists() and manifest.get(cid, {}).get("key") == _ckey(sp):
+        entry = manifest.get(cid, {})
+        recorded = args.model or entry.get("model", "gemini-3.8-flash-tts")
+        expected = cache_key(recorded, args.voice, args.style, sp, normalize)
+        if out_wav.is_file() and entry.get("key") == expected:
             continue
         pending.append(c)
 
     print(f"Total cues: {len(cues)}, already v2-cached: {len(cues) - len(pending)}, pending: {len(pending)}", flush=True)
 
-    if args.batch_pairs and pending:
+    if args.dry_run:
+        requests = (len(pending) + 1) // 2 if args.batch_pairs else len(pending)
+        print(f"Planned synthesis requests: {requests} (before raw pair cache hits or retries)")
+        if pending:
+            print("Pending cue IDs:", " ".join(c["id"] for c in pending))
+        return
+
+    if not pending:
+        return
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    api_key = load_api_key()
+    model = args.model or pick_default_model(api_key)
+    print(f"Using Gemini TTS model: {model}", flush=True)
+
+    def save_take(cue_id: str, spoken: str, duration: float) -> None:
+        manifest[cue_id] = {
+            "key": cache_key(model, args.voice, args.style, spoken, normalize),
+            "model": model, "duration": round(duration, 4), "spoken": spoken,
+        }
+
+    if args.batch_pairs:
         from faster_whisper import WhisperModel
 
         print("Loading faster-whisper base.en on CPU for exact pair boundary alignment...", flush=True)
@@ -508,7 +566,8 @@ def main() -> None:
                 sp2 = c2.get("spoken") or c2["text"]
                 # Use Gemini 3.8 inline <long pause> tag to ensure a clean silent valley between cues
                 combined = f"{sp1} <long pause> {sp2}"
-                pair_raw = raw_dir / f"pair_{c1['id']}_{c2['id']}.wav"
+                key = cache_key(model, args.voice, args.style, combined, normalize)
+                pair_raw = raw_dir / f"pair_{c1['id']}_{c2['id']}_{key}.wav"
                 if not pair_raw.is_file() or pair_raw.stat().st_size < 4000:
                     wav_bytes = call_gemini_tts_raw(api_key, model, args.voice, combined, args.style)
                     pair_raw.write_bytes(wav_bytes)
@@ -525,12 +584,15 @@ def main() -> None:
 
                 w1 = out_dir / f"{c1['id']}.wav"
                 w2 = out_dir / f"{c2['id']}.wav"
-                trim_and_normalize_wav(raw1, w1)
-                trim_and_normalize_wav(raw2, w2)
+                for raw, out in ((raw1, w1), (raw2, w2)):
+                    if normalize:
+                        trim_and_normalize_wav(raw, out)
+                    else:
+                        shutil.copyfile(raw, out)
                 d1, d2 = probe_wav_duration(w1), probe_wav_duration(w2)
 
-                manifest[c1["id"]] = {"key": _ckey(sp1), "duration": round(d1, 4), "spoken": sp1}
-                manifest[c2["id"]] = {"key": _ckey(sp2), "duration": round(d2, 4), "spoken": sp2}
+                save_take(c1["id"], sp1, d1)
+                save_take(c2["id"], sp2, d2)
                 manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
                 print(
                     f"  [pair {call_num:2d}/{total_calls}] {c1['id']} ({d1:5.2f}s) | gap={gap_ms:5.0f}ms | {c2['id']} ({d2:5.2f}s)",
@@ -544,7 +606,7 @@ def main() -> None:
                 w1 = out_dir / f"{c1['id']}.wav"
                 r1 = raw_dir / f"{c1['id']}.wav"
                 d1 = synthesize_one(api_key, model, args.voice, sp1, args.style, w1, raw_wav=r1, normalize=not args.no_normalize)
-                manifest[c1["id"]] = {"key": _ckey(sp1), "duration": round(d1, 4), "spoken": sp1}
+                save_take(c1["id"], sp1, d1)
                 manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
                 print(f"  [solo {call_num:2d}/{total_calls}] {c1['id']} ({d1:5.2f}s)", flush=True)
                 i += 1
@@ -566,7 +628,7 @@ def main() -> None:
                 raw_wav=raw_wav,
                 normalize=not args.no_normalize,
             )
-            manifest[cid] = {"key": _ckey(spoken), "duration": round(dur, 4), "spoken": spoken}
+            save_take(cid, spoken, dur)
             manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
             print(f"  [{idx:3d}/{len(pending)}] {cid} -> {dur:5.2f}s (generated)", flush=True)
             if idx < len(pending):

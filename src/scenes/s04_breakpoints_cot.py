@@ -20,7 +20,10 @@ from manim import (
     LEFT,
     Line,
     RIGHT,
-    ReplacementTransform,
+    LaggedStart,
+    ManimColor,
+    UpdateFromAlphaFunc,
+    interpolate_color,
     SurroundingRectangle,
     Transform,
     UP,
@@ -30,6 +33,7 @@ from manim import (
 )
 
 from src.beats import CueScene
+from src.formulae import halving, local_match, regularized_cot, slope_readout
 from src.components import (
     make_axes,
     make_blue_grid,
@@ -41,11 +45,12 @@ from src.components import (
     mtex_with_marked_x,
     plot_continuous_curve,
 )
-from src.math_utils import cot_continuous, floor_cot_continuous, simulate_gw1_normal
+from src.math_utils import arctan_iq, cot_continuous, floor_from_arctan, floor_cot_continuous, simulate_gw1_normal
 from src.style import (
     BLUE,
     GOLD,
     GRAY_DIM,
+    GRAY_LIGHT,
     GREEN,
     PURPLE,
     RED,
@@ -64,31 +69,31 @@ class S04BreakpointsCot(CueScene):
         # Firing IQ cot(pi x) in Graphwar I -> dies at the first integer!
         # ------------------------------------------------------------------
         gw = make_graphwar_plane(
-            x_length=8.4,
+            x_length=7.35,
             x_range=(-7.5, 7.5, 1),
             y_range=(-4.5, 4.5, 1),
             obstacles=[],
             shooter=(-5.5, -3.5),
             targets=[(3.5, 2.5)],
-            center=(0.0, 0.35, 0.0),
+            center=(0.0, 0.22, 0.0),
         )
         ax = gw["axes"]
         eq_fire = mtex(
             r"y = x - \frac{1}{2} + \frac{\pi\cot(\pi x)}{4 + \sqrt{34 + (2\pi\cot(\pi x))^2}}",
-            font_size=28, color=BLUE,
+            font_size=27, color=BLUE,
         ).move_to([0, 3.42, 0])
 
         with self.cue("s04_01"):
             self.play(Write(eq_fire), FadeIn(gw["plane"]), run_time=1.3)
 
         xs_die, ys_die, _ = simulate_gw1_normal(
-            lambda x: floor_cot_continuous(x, eps=1e-7),
+            lambda x: floor_from_arctan(x, arctan_iq),
             x0=-5.5, y0=-3.5, x_max=6.5, y_bounds=(-4.5, 4.5),
         )
         traj_die = make_sampled_curve(ax, xs_die, ys_die, color=RED, stroke_width=3.2)
         stop_pt = ax.c2p(float(xs_die[-1]), float(ys_die[-1]))
         stop_x = Cross(scale_factor=0.22, stroke_color=RED, stroke_width=3.8).move_to(stop_pt)
-        die_lbl = serif(r"Terminated at $x = -5$", font_size=25, color=RED).next_to(stop_x, RIGHT, buff=0.22)
+        die_lbl = serif(r"Stopped just before $x=-5$", font_size=25, color=RED).next_to(stop_x, RIGHT, buff=0.22)
 
         with self.cue("s04_02"):
             self.play(Create(traj_die), run_time=1.0, rate_func=linear)
@@ -100,80 +105,101 @@ class S04BreakpointsCot(CueScene):
         # Inside real Function.java (optimize/Function) + Visual Step-Halving
         # ------------------------------------------------------------------
         code_block, code_lines = make_java_function_snippet(font_size=12.6)
-        code_block.move_to([-3.30, 0.90, 0])
+        code_block.move_to([-3.30, 1.16, 0])
         divider = Line([0.35, 3.15, 0], [0.35, -2.15, 0], color=GRAY_DIM, stroke_width=1.2)
 
         with self.cue("s04_03"):
             self.play(Create(divider), FadeIn(code_block), run_time=1.3)
 
-        # Right side: magnified steep cliff (stretched horizontally to show step halving clearly)
-        s_ax = make_axes((-0.24, 0.24, 0.1), (-0.6, 0.6, 0.3), x_length=5.3, y_length=4.0, equal_aspect=False, include_numbers=False)
-        s_ax.move_to([3.65, 0.65, 0])
+        # The last two plateaus, magnified horizontally. A trial step from
+        # x = -5e-6 crosses the jump even after ten halvings.
+        s_ax = make_axes((-0.006, 0.012, 0.003), (-0.71, 0.71, 0.25), x_length=5.3, y_length=3.2,
+                         equal_aspect=False, include_numbers=False).move_to([3.65, 0.45, 0])
         s_grid = make_blue_grid(s_ax)
-        cliff = plot_continuous_curve(s_ax, lambda u: 0.5 * np.tanh(35.0 * u), samples=600, color=BLUE, stroke_width=3.0)
-
-        u0 = -0.02
-        p0 = s_ax.c2p(u0, float(0.5 * np.tanh(35.0 * u0)))
+        cliff = VGroup(
+            Line(s_ax.c2p(-0.006, -0.5), s_ax.c2p(0, -0.5), color=BLUE, stroke_width=3.0),
+            Line(s_ax.c2p(0, 0.5), s_ax.c2p(0.012, 0.5), color=BLUE, stroke_width=3.0),
+        )
+        p0 = s_ax.c2p(-0.000005, -0.5)
         dot0 = Dot(p0, radius=0.06, color=YELLOW)
+        caption = serif("One jump, horizontal zoom (schematic)", font_size=21,
+                        color=GRAY_LIGHT).next_to(s_ax, UP, buff=0.15)
+        chord = mtex(r"\ell^2=(\Delta x)^2+(\Delta y)^2", font_size=26,
+                     color=WHITE).next_to(caption, UP, buff=0.18)
 
-        u1 = u0 + 0.14
-        arr1 = Arrow(p0, s_ax.c2p(u1, float(0.5 * np.tanh(35.0 * u1))), buff=0.0, color=RED, stroke_width=3.2, max_tip_length_to_length_ratio=0.14)
-        hl0 = SurroundingRectangle(code_lines[4], color=YELLOW, buff=0.05, stroke_width=1.6)
-        step_lbl = mtex(r"\Delta x = 0.01 \implies \Delta x^2 + \Delta y^2 > 0.001", font_size=21, color=RED).next_to(s_ax, DOWN, buff=0.22)
+        def step_arrow(i):
+            x = -0.000005 + 0.01 / 2**i
+            return Arrow(p0, s_ax.c2p(x, 0.5), buff=0, color=RED, stroke_width=3.0,
+                         max_tip_length_to_length_ratio=0.09)
+
+        def highlight(i, j=None, color=YELLOW):
+            return SurroundingRectangle(VGroup(*code_lines[i:(j or i) + 1]),
+                                        color=color, buff=0.055, stroke_width=1.8)
+
+        arr = step_arrow(0)
+        hl = highlight(1)
+        step, half, quarter, skipped, stopped = halving()
+        for label in (step, half, quarter, skipped, stopped):
+            label.next_to(s_ax, DOWN, buff=0.26)
+        for label in (half, quarter, skipped):
+            label.align_to(step, LEFT)
 
         with self.cue("s04_04"):
-            self.play(FadeIn(s_grid), Create(s_ax), Create(cliff), FadeIn(dot0), run_time=1.0)
-            self.play(Create(hl0), Create(arr1), FadeIn(step_lbl), run_time=1.0)
-
-        # Halving steps
-        u2 = u0 + 0.07
-        arr2 = Arrow(p0, s_ax.c2p(u2, float(0.5 * np.tanh(35.0 * u2))), buff=0.0, color=RED, stroke_width=3.2, max_tip_length_to_length_ratio=0.16)
-        u3 = u0 + 0.035
-        arr3 = Arrow(p0, s_ax.c2p(u3, float(0.5 * np.tanh(35.0 * u3))), buff=0.0, color=RED, stroke_width=3.2, max_tip_length_to_length_ratio=0.18)
-        hl2 = SurroundingRectangle(code_lines[10], color=BLUE, buff=0.05, stroke_width=1.6)
-        lbl_half = mtex(r"\Delta x \leftarrow \Delta x / 2 \quad \text{(still too long)}", font_size=21, color=YELLOW).next_to(s_ax, DOWN, buff=0.22)
+            self.play(FadeIn(s_grid), Create(s_ax), Create(cliff), FadeIn(caption), FadeIn(dot0), run_time=1.0)
+            self.sync_to_word(["step"], fallback=2.08)
+            self.play(Create(hl), Create(arr), FadeIn(step[:3]), run_time=0.85)
+            self.sync_to_word(["checks"], fallback=6.12)
+            self.play(Transform(hl, highlight(4)), Write(chord), run_time=1.05)
 
         with self.cue("s04_05"):
-            self.play(Transform(hl0, hl2), Transform(arr1, arr2), ReplacementTransform(step_lbl, lbl_half), run_time=1.0)
-            self.play(Transform(arr1, arr3), run_time=0.8)
-            step_lbl = lbl_half
+            self.sync_to_word(["exceeds"], fallback=1.76)
+            self.play(FadeIn(step[3:]), run_time=0.55)
+            self.sync_to_word(["repeatedly"], fallback=4.68, lead=0.1)
+            self.play(Transform(hl, highlight(10, 11, BLUE)), run_time=0.55)
+            self.sync_to_word(["halves"], fallback=5.48, lead=0.23)
+            self.play(Transform(arr, step_arrow(1)), local_match(step, half), run_time=0.76)
+            self.play(Transform(arr, step_arrow(2)), local_match(half, quarter), run_time=0.76)
 
-        hl_kill = SurroundingRectangle(VGroup(code_lines[6], code_lines[7]), color=RED, buff=0.06, stroke_width=1.8)
-        lbl_kill = mtex(r"\Delta x \le 10^{-5} \implies \texttt{endFunc = true}", font_size=21, color=RED).next_to(s_ax, DOWN, buff=0.22)
-
+        limit = mtex(r"\Delta x", r"\le 10^{-5}", r"\quad", r"\ell^2 > 0.001",
+                     font_size=21, color=YELLOW).move_to(step, aligned_edge=LEFT)
         with self.cue("s04_06"):
-            self.play(Transform(hl0, hl_kill), ReplacementTransform(step_lbl, lbl_kill), Flash(p0, color=RED, line_length=0.2), run_time=1.0)
-            step_lbl = lbl_kill
+            self.sync_to_word(["shrinks"], fallback=1.08)
+            self.play(Transform(arr, step_arrow(10)), local_match(quarter, skipped), run_time=1.1)
+            self.sync_to_word(["ten", "10"], fallback=2.7)
+            self.play(Transform(hl, highlight(5)), local_match(skipped, limit), run_time=0.8)
+            self.sync_to_word(["sets"], min_t=6.0, fallback=7.99, lead=0.25)
+            self.play(Transform(hl, highlight(6, 7, RED)), local_match(limit, stopped),
+                      Flash(p0, color=RED, line_length=0.20), run_time=0.85)
 
-        ceiling_eq = mtex(
-            r"|f'(x)|_{\max} \approx \frac{\sqrt{0.001}}{10^{-5}} \approx 3162",
-            font_size=28, color=YELLOW,
-        ).move_to([-3.30, -1.92, 0])
-
+        h_min = mtex(r"h=\frac{0.01}{2^{10}}\approx 9.766\times 10^{-6}",
+                     font_size=25, color=YELLOW).move_to([-3.30, -1.80, 0])
+        ceiling = mtex(r"h=0.01/2^{10},\quad |m|\le\sqrt{\frac{0.001}{h^2}-1}\approx 3238",
+                       font_size=24, color=YELLOW).move_to(h_min)
         with self.cue("s04_07"):
-            self.play(Write(ceiling_eq), run_time=1.2)
+            self.sync_to_word(["ten", "10"], fallback=1.65)
+            self.play(Write(h_min), run_time=1.1)
+            self.sync_to_word(["steepest"], fallback=6.4)
+            self.play(FadeOut(h_min), run_time=0.3)
+            self.play(Write(ceiling), run_time=1.1)
 
+        jump = mtex(r"|\Delta y|\approx 1\gg\sqrt{0.001}", font_size=29, color=RED).move_to(ceiling)
         with self.cue("s04_08"):
-            self.wait(0.6)
-
+            self.sync_to_word(["jumps"], fallback=1.3)
+            self.play(FadeOut(ceiling), FadeIn(jump, shift=UP * 0.08),
+                      arr.animate.set_color(YELLOW), run_time=0.8)
         self.clear_stage(run_time=0.6)
 
-        # ------------------------------------------------------------------
-        # Continuous Cotangent Derivation & Live Epsilon Sweep
-        # ------------------------------------------------------------------
-        cot_id = mtex(r"\cot(x) = \frac{\sin(2x)}{1 - \cos(2x)}", font_size=44, color=WHITE).move_to([0, 1.2, 0])
+        # Isolate only the relation and the new denominator term. Anchor the
+        # left edge before either formula is added to the scene.
+        cot_id, cot_reg = regularized_cot()
+        VGroup(cot_id, cot_reg).move_to([0, 1.2, 0])
         with self.cue("s04_09"):
-            self.play(Write(cot_id), run_time=1.3)
-
-        cot_reg = mtex(
-            r"\cot(x) \approx \frac{\sin(2x)}{1 - \cos(2x) + ",
-            r"\varepsilon",
-            r"}",
-            font_size=44, color=WHITE,
-        ).move_to([0, 1.2, 0])
-        cot_reg[1].set_color(YELLOW)
+            self.play(Write(cot_id[0]), run_time=0.85)
+            self.sync_to_word(["half"], fallback=6.66)
+            self.play(Write(cot_id[1:]), run_time=1.2)
         with self.cue("s04_10"):
-            self.play(ReplacementTransform(cot_id, cot_reg), run_time=1.0)
+            self.sync_to_word(["epsilon"], fallback=2.73, lead=0.45)
+            self.play(local_match(cot_id, cot_reg, key_map={"=": r"\approx"}), run_time=0.95)
 
         # Dual plots: left cot(pi x) stretched for poles, right floor(x) strict 1:1 equal aspect!
         c_ax = make_axes((-1.6, 1.6, 1), (-6, 6, 3), x_length=5.4, y_length=3.35, equal_aspect=False, font_size=17)
@@ -184,58 +210,92 @@ class S04BreakpointsCot(CueScene):
         fl_ax = make_axes((-1.8, 1.8, 1), (-2.1, 1.6, 1), x_length=5.4, y_length=3.35, equal_aspect=True, font_size=17)
         fl_ax.move_to([3.25, 0.15, 0])
         fl_grid = make_blue_grid(fl_ax)
-        fl_lbl = serif(r"Resulting $\lfloor x \rfloor$ approximation", font_size=23, color=BLUE).next_to(fl_ax, UP, buff=0.12)
+        fl_lbl = serif(r"$F_\varepsilon(x)\approx\lfloor x\rfloor$", font_size=23, color=BLUE).next_to(fl_ax, UP, buff=0.12)
         fl_exact = make_exact_floor_segments(fl_ax, -1.8, 1.8, color=GOLD, dashed=True, stroke_width=2.0)
 
-        cot_cur = plot_continuous_curve(
-            c_ax, lambda x: cot_continuous(np.pi * x, 0.25), samples=1200, color=PURPLE, stroke_width=2.8, y_clamp=(-6, 6)
-        )
-        fl_cur = plot_continuous_curve(
-            fl_ax, lambda x: floor_cot_continuous(x, 0.25), samples=1200, color=YELLOW, stroke_width=2.8, y_clamp=(-2.1, 1.6)
-        )
+        # Include both flanks of every steep crossing. A uniform grid skips
+        # the centre entirely when epsilon is small.
+        near = np.geomspace(1e-7, 0.06, 100)
+        def sample_points(bound):
+            return np.unique(np.r_[np.linspace(-bound, bound, 1601),
+                                   np.concatenate([k + np.r_[-near, 0, near] for k in (-1, 0, 1)])])
 
+        xs_c, xs_f = sample_points(1.6), sample_points(1.8)
+
+        def curves(eps, col):
+            return VGroup(
+                make_sampled_curve(c_ax, xs_c, cot_continuous(np.pi * xs_c, eps), PURPLE, 2.8),
+                make_sampled_curve(fl_ax, xs_f, floor_cot_continuous(xs_f, eps), col, 2.8),
+            )
+
+        plots = curves(0.25, YELLOW)
         with self.cue("s04_11"):
             self.play(cot_reg.animate.scale(0.74).move_to([0, 3.15, 0]), run_time=0.8)
             self.play(
-                FadeIn(c_grid), Create(c_ax), FadeIn(c_lbl), Create(cot_cur),
-                FadeIn(fl_grid), Create(fl_ax), FadeIn(fl_lbl), Create(fl_exact), Create(fl_cur),
+                FadeIn(c_grid), Create(c_ax), FadeIn(c_lbl), Create(plots[0]),
+                FadeIn(fl_grid), Create(fl_ax), FadeIn(fl_lbl), Create(fl_exact), Create(plots[1]),
                 run_time=1.1,
             )
 
-        peak_arr = Arrow(c_ax.c2p(0.55, 4.2), c_ax.c2p(0.08, 3.4), buff=0.05, color=YELLOW, stroke_width=2.2)
-        peak_txt = serif("finite smooth peak", font_size=21, color=YELLOW).next_to(peak_arr.get_start(), RIGHT, buff=0.06)
+        eps = 0.25
+        x_peak = np.arccos(1 / (1 + eps)) / (2 * np.pi)
+        y_peak = 1 / np.sqrt(eps * (2 + eps))
+        p_peak = c_ax.c2p(x_peak, y_peak)
+        zero = Dot(c_ax.c2p(0, 0), radius=0.042, color=WHITE)
+        peak = Dot(p_peak, radius=0.045, color=YELLOW)
+        peak_arr = Arrow(c_ax.c2p(0.50, 4.3), p_peak, buff=0.055, color=YELLOW, stroke_width=2.2)
+        peak_txt = mtex(r"y=\tfrac43", font_size=22, color=YELLOW).next_to(peak_arr.get_start(), RIGHT, buff=0.08)
         with self.cue("s04_12"):
-            self.play(Create(peak_arr), FadeIn(peak_txt), run_time=0.9)
+            self.sync_to_word(["crosses"], fallback=5.22)
+            self.play(FadeIn(zero), Flash(zero, color=WHITE, line_length=0.14), run_time=0.60)
+            self.sync_to_word(["smooth"], fallback=10.38, lead=0.25)
+            self.play(Create(peak_arr), FadeIn(peak), FadeIn(peak_txt), run_time=0.85)
+        self.play(FadeOut(VGroup(zero, peak, peak_arr, peak_txt)), run_time=0.35)
 
-        self.play(FadeOut(VGroup(peak_arr, peak_txt)), run_time=0.35)
+        def sweep(e0, e1, color0, color1):
+            # Replot the actual intermediate functions. Interpolating the paths
+            # directly connects out-of-frame parts when a pole leaves the plot.
+            def update(group, alpha):
+                eps = e0 * (e1 / e0)**alpha
+                col = interpolate_color(ManimColor(color0), ManimColor(color1), alpha)
+                for old, new in zip(group, curves(eps, col)):
+                    old.set_points(new.points).set_color(new.get_color())
+            return UpdateFromAlphaFunc(plots, update)
 
-        def _make_status(eps_s: str, msg: str, col: str):
-            return serif(rf"$\varepsilon = {eps_s}$\qquad {msg}", font_size=24, color=col).move_to([0, -2.08, 0])
+        def status(eps_s, color):
+            eps = float(eps_s)
+            slope = 1 + 2 * np.pi**2 / (eps * (4 + np.sqrt(34)))
+            digits = f"{slope:.2f}" if slope < 1000 else f"{slope:.0f}"
+            return slope_readout(eps_s, digits, color).move_to([-2.3, -2.04, 0])
 
-        st = _make_status("0.25", r"max slope $\approx 8$ (rounded corners)", YELLOW)
+        st, st_02, st_tiny, st_ok = (
+            status("0.25", YELLOW), status("0.02", BLUE), status("0.0001", RED), status("0.0007", GREEN)
+        )
+        for label in (st, st_02, st_ok):
+            label.align_to(st_tiny, LEFT)
+        failed = serif(r"Graphwar I $\cdot$ stopped", font_size=23, color=RED).move_to([3.25, -2.04, 0])
+        worked = serif(r"Graphwar I $\cdot$ passed", font_size=23, color=GREEN).move_to(failed)
+        gw2_note = serif(r"Graphwar II sampler $\cdot$ passes down to $10^{-11}$",
+                         font_size=21, color=GREEN).move_to(failed)
         with self.cue("s04_13"):
-            self.sync_to_word(["25", "two", "rounded"], min_t=1.8, fallback=2.5)
+            self.sync_to_word(["25", "two", "rounded"], min_t=1.8, fallback=4.10)
             self.play(FadeIn(st), run_time=0.5)
-            self.sync_to_word(["0", "02", "zero", "sharpen"], min_t=6.0, fallback=7.8)
-            cot_02 = plot_continuous_curve(c_ax, lambda x: cot_continuous(np.pi * x, 0.02), samples=1200, color=PURPLE, stroke_width=2.8, y_clamp=(-6, 6))
-            fl_02 = plot_continuous_curve(fl_ax, lambda x: floor_cot_continuous(x, 0.02), samples=1200, color=BLUE, stroke_width=2.8, y_clamp=(-2.1, 1.6))
-            st_02 = _make_status("0.02", r"max slope $\approx 100$ (sharper steps)", BLUE)
-            self.play(Transform(cot_cur, cot_02), Transform(fl_cur, fl_02), ReplacementTransform(st, st_02), run_time=1.15)
-            st = st_02
-
-        cot_tiny = plot_continuous_curve(c_ax, lambda x: cot_continuous(np.pi * x, 0.0001), samples=1400, color=PURPLE, stroke_width=2.6, y_clamp=(-6, 6))
-        fl_tiny = plot_continuous_curve(fl_ax, lambda x: floor_cot_continuous(x, 0.0001), samples=1400, color=RED, stroke_width=2.8, y_clamp=(-2.1, 1.6))
-        st_tiny = _make_status("0.0001", r"max slope $\approx 20{,}080 > 3162$ (stopped in GW I)", RED)
+            self.sync_to_word(["0", "02", "zero", "sharpen"], min_t=6.0, fallback=7.84)
+            self.play(sweep(0.25, 0.02, YELLOW, BLUE), local_match(st, st_02), run_time=1.15)
         with self.cue("s04_14"):
-            self.play(Transform(cot_cur, cot_tiny), Transform(fl_cur, fl_tiny), ReplacementTransform(st, st_tiny), run_time=1.2)
-            st = st_tiny
-
-        cot_ok = plot_continuous_curve(c_ax, lambda x: cot_continuous(np.pi * x, 0.0007), samples=1400, color=PURPLE, stroke_width=2.6, y_clamp=(-6, 6))
-        fl_ok = plot_continuous_curve(fl_ax, lambda x: floor_cot_continuous(x, 0.0007), samples=1400, color=GREEN, stroke_width=2.8, y_clamp=(-2.1, 1.6))
-        st_ok = _make_status("0.0007", r"max slope $\approx 2868 < 3162$ (GW I sweet spot; GW II: $10^{-11}$)", GREEN)
+            self.sync_to_word(["zero", "0", "one"], min_t=0.9, fallback=1.35)
+            self.play(sweep(0.02, 0.0001, BLUE, RED), local_match(st_02, st_tiny), run_time=1.35)
+            self.sync_to_word(["stopping", "stops"], fallback=8.46)
+            self.play(FadeIn(failed), run_time=0.50)
         with self.cue("s04_15"):
-            self.play(Transform(cot_cur, cot_ok), Transform(fl_cur, fl_ok), ReplacementTransform(st, st_ok), run_time=1.2)
-            st = st_ok
+            self.sync_to_word(["zero", "0"], min_t=1.2, fallback=1.9)
+            self.play(FadeOut(failed), sweep(0.0001, 0.0007, RED, GREEN),
+                      local_match(st_tiny, st_ok), run_time=1.25)
+            self.sync_to_word(["slipping", "under", "low"], fallback=8.88)
+            self.play(FadeIn(worked), run_time=0.5)
+            self.sync_to_word(["while", "meanwhile"], fallback=11.67)
+            self.play(FadeOut(worked), run_time=0.28)
+            self.play(FadeIn(gw2_note), run_time=0.6)
 
         self.clear_stage(run_time=0.6)
 
@@ -264,16 +324,19 @@ class S04BreakpointsCot(CueScene):
             font_size=25, color=WHITE,
         )
         full_cot_eq.move_to([3.30, 1.05, 0])
-        x_note = serif(r"$x$ appears \textbf{5 times}, and $\varepsilon$ needs retuning", font_size=23, color=YELLOW).next_to(full_cot_eq, DOWN, buff=0.45)
-
+        x_note = serif(r"$x$ appears \textbf{5 times}", font_size=25, color=YELLOW)
+        x_note.next_to(full_cot_eq, DOWN, buff=0.35)
+        retune = mtex(r"\varepsilon:\quad 0.0007\ \longrightarrow\ 0.01",
+                      font_size=26, color=YELLOW).next_to(gw1_shot, DOWN, buff=0.26)
         with self.cue("s04_17"):
             self.play(FadeIn(dc_retune, shift=UP * 0.15), run_time=0.7)
-            self.wait(1.8)
-            self.play(FadeOut(dc_retune, scale=0.90), FadeIn(full_cot_eq, scale=0.95), run_time=0.9)
-            self.play(
-                *[g.animate.set_color(YELLOW) for g in cot_xs],
-                FadeIn(x_note),
-                run_time=0.9,
-            )
-
+            self.sync_to_word(["retuning", "retune"], fallback=6.44)
+            self.play(Write(retune), run_time=0.8)
+            self.play(FadeOut(dc_retune), run_time=0.3)
+            self.play(FadeIn(full_cot_eq), run_time=0.55)
+            self.sync_to_word(["replacing", "replace"], fallback=9.44)
+            self.play(LaggedStart(*[g.animate.set_color(YELLOW) for g in cot_xs],
+                                  lag_ratio=0.34), run_time=0.80)
+            self.sync_to_word(["five"], fallback=10.44)
+            self.play(FadeIn(x_note), run_time=0.5)
         self.clear_stage(run_time=0.7)

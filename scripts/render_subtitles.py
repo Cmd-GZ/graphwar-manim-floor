@@ -15,6 +15,7 @@ shrinking font size or touching `SAFE_BOTTOM = -2.42`.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -24,7 +25,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from scripts.build_srt import QUALITY_DIRS, SCENE_META, probe_duration
+from scripts.build_srt import QUALITY_DIRS, SCENE_META, caption_pages, probe_duration
 
 RES_MAP = {
     "l": (854, 480, 15),
@@ -142,42 +143,16 @@ def expand_items_and_timeline(
 
     for cid, t0, t1, speech_dur in raw_timeline:
         entry = cues_by_id[cid]
-        segs = entry.get("segments")
-        dur = max(0.1, t1 - t0)
-        # Anchor intra-cue split ratios against real speech_duration when available
-        # so bilingual subtitle flips land right on the speaker's natural breath pause!
-        split_span = min(dur, float(speech_dur)) if (speech_dur is not None and speech_dur > 0.2) else dur
-        if segs:
-            weights = [float(s.get("weight", max(1, len(s.get("tex", s.get("text", "")))))) for s in segs]
-            w_sum = sum(weights) or 1.0
-            cur = t0
-            for j, (seg, w) in enumerate(zip(segs, weights), start=1):
-                sid = f"{cid}_p{j}"
-                if "start_ratio" in seg and "end_ratio" in seg:
-                    st = t0 if j == 1 else (t0 + split_span * float(seg["start_ratio"]))
-                    et = t1 if j == len(segs) else (t0 + split_span * float(seg["end_ratio"]))
-                else:
-                    seg_d = split_span * (w / w_sum)
-                    st = cur
-                    et = t1 if j == len(segs) else (cur + seg_d)
-                    cur = et
-                en_tex = seg.get("tex") or seg.get("text") or ""
-                zh_tex = seg.get("zh") or ""
-                items.append({
-                    "id": sid,
-                    "primary": zh_tex if mode == "bilingual" else en_tex,
-                    "secondary": en_tex if mode == "bilingual" else "",
-                })
-                expanded_tl.append((sid, st, et))
-        else:
-            en_tex = entry.get("tex") or entry["text"]
-            zh_tex = entry.get("zh") or ""
+        for sid, page, start, end in caption_pages(entry, t0, t1, speech_dur):
+            en = page.get("tex") or page["text"]
+            zh = page.get("zh", "")
+            use_both = mode == "bilingual" and bool(zh)
             items.append({
-                "id": cid,
-                "primary": zh_tex if (mode == "bilingual" and zh_tex) else en_tex,
-                "secondary": en_tex if (mode == "bilingual" and zh_tex) else "",
+                "id": sid,
+                "primary": zh if use_both else en,
+                "secondary": en if use_both else "",
             })
-            expanded_tl.append((cid, t0, t1))
+            expanded_tl.append((sid, start, end))
 
     return items, expanded_tl
 
@@ -225,6 +200,22 @@ def render_items_pngs(
     return rendered
 
 
+def _video_key(path: Path) -> str:
+    """Fingerprint encoded frames and their timestamps, excluding the audio.
+
+    A new voice edit or music mix can reuse the same subtitled picture.
+    """
+    frames = subprocess.check_output([
+        "ffmpeg", "-v", "error", "-xerror", "-i", str(path), "-map", "0:v:0",
+        "-c:v", "copy", "-f", "framehash", "-hash", "sha256", "-",
+    ])
+    return hashlib.sha256(frames).hexdigest()
+
+
+def _concat_path(path: Path) -> str:
+    return path.resolve().as_posix().replace("'", "'\\''")
+
+
 def composite_subtitles(
     base_mp4: Path,
     timeline: list[tuple[str, float, float]],
@@ -232,76 +223,135 @@ def composite_subtitles(
     png_map: dict[str, Path],
     out_mp4: Path,
     fps: int,
+    chunk_seconds: int = 0,
 ) -> None:
-    """Composite transparent Manim subtitle PNGs onto base_mp4 via ffmpeg concat overlay."""
+    """Burn the captions, optionally resuming from complete video-only pieces."""
+    if chunk_seconds < 0:
+        raise ValueError("chunk_seconds cannot be negative")
+    if base_mp4.resolve() == out_mp4.resolve():
+        raise ValueError("Choose a separate output path to keep the clean master")
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
-    concat_file = out_mp4.with_suffix(".sub_concat.txt")
-    blank = png_map["_blank"].resolve()
-
-    lines: list[str] = []
-    cursor = 0.0
+    blank = png_map["_blank"]
+    final_frame = round(total_duration * fps)
+    # Snap absolute boundaries only once, before cutting the timeline. The PNG
+    # demuxer defaults to 25 fps unless each image has an explicit framerate.
+    pages = []
+    cursor = 0
     for sid, t0, t1 in timeline:
-        t0 = max(cursor, t0)
-        t1 = max(t0 + 0.05, t1)
-        if t0 > cursor + 0.005:
-            lines.append(f"file '{blank}'")
-            lines.append(f"duration {t0 - cursor:.4f}")
-        p = png_map[sid].resolve()
-        lines.append(f"file '{p}'")
-        lines.append(f"duration {t1 - t0:.4f}")
-        cursor = t1
+        start = max(cursor, round(t0 * fps))
+        end = min(final_frame, round(t1 * fps))
+        if end <= start:
+            raise ValueError(f"Subtitle {sid} has no visible frames")
+        pages.append((png_map[sid], start, end))
+        cursor = end
 
-    if total_duration > cursor + 0.005:
-        lines.append(f"file '{blank}'")
-        lines.append(f"duration {total_duration - cursor:.4f}")
-    lines.append(f"file '{blank}'")
-
-    concat_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-    cmd = [
-        "ffmpeg", "-y", "-v", "warning",
-        "-i", str(base_mp4),
-        "-f", "concat", "-safe", "0", "-i", str(concat_file),
-        "-filter_complex", f"[1:v]fps={fps},format=rgba[sub];[0:v][sub]overlay=0:0:shortest=1[out]",
-        "-map", "[out]",
-        "-map", "0:a?",
-        "-c:v", "libx264", "-crf", "18", "-preset", "veryfast", "-pix_fmt", "yuv420p",
-        "-c:a", "copy",
-        str(out_mp4),
+    work = ROOT / "build" / "subtitle_parts" / out_mp4.stem if chunk_seconds else out_mp4.parent
+    work.mkdir(parents=True, exist_ok=True)
+    master_key = _video_key(base_mp4) if chunk_seconds else ""
+    ffmpeg = ["ffmpeg", "-y", "-v", "warning", "-xerror"]
+    video_opts = [
+        "-c:v", "libx264", "-crf", "15", "-preset", "fast",
+        "-pix_fmt", "yuv420p", "-fps_mode", "passthrough",
+        "-video_track_timescale", str(fps),
     ]
-    subprocess.run(cmd, check=True)
-    concat_file.unlink(missing_ok=True)
+
+    def render_range(left: int, right: int) -> Path:
+        # Include the bounds, encoding settings and visible PNGs. A
+        # subtitle edit only invalidates the pieces containing that page.
+        signature = hashlib.sha256(json.dumps([master_key, left, right, video_opts]).encode())
+        lines = ["ffconcat version 1.0"]
+
+        def hold(png: Path, frames: int) -> None:
+            if frames <= 0:
+                return
+            lines.extend([f"file '{_concat_path(png)}'", f"option framerate {fps}",
+                          f"duration {frames / fps:.9f}"])
+            if chunk_seconds:
+                signature.update(png.read_bytes())
+
+        pos = left
+        for png, start, end in pages:
+            if end <= left or start >= right:
+                continue
+            hold(blank, start - pos)
+            hold(png, min(end, right) - max(start, left))
+            pos = min(end, right)
+        hold(blank, right - pos)
+        hold(blank, 1)  # The concat demuxer needs a final packet.
+        text = "\n".join(lines) + "\n"
+        signature.update(text.encode())
+        output = out_mp4
+        if chunk_seconds:
+            output = work / f"{left:05d}_{signature.hexdigest()[:16]}.mp4"
+            if output.exists() and round(probe_duration(output) * fps) == right - left:
+                return output
+            print(f"Encoding frames {left}..{right - 1} of {final_frame}", flush=True)
+        listing = output.with_suffix(".sub_concat.txt")
+        listing.write_text(text, encoding="utf-8")
+        temporary = output.with_suffix(".part.mp4")
+        if chunk_seconds:
+            output_opts = ["-frames:v", str(right - left), "-an"]
+        else:
+            output_opts = ["-map", "0:a?", "-c:a", "copy", "-movflags", "+faststart"]
+        subprocess.run([
+            *ffmpeg, "-ss", f"{left / fps:.9f}", "-i", str(base_mp4),
+            "-f", "concat", "-safe", "0", "-i", str(listing),
+            "-filter_complex",
+            "[1:v]format=yuva420p[sub];[0:v][sub]overlay=x=0:y=0:eval=init:eof_action=pass[out]",
+            "-map", "[out]", *output_opts, *video_opts, str(temporary),
+        ], check=True)
+        if round(probe_duration(temporary) * fps) != right - left:
+            raise RuntimeError(f"Incomplete video range in {temporary}")
+        temporary.replace(output)
+        listing.unlink(missing_ok=True)
+        return output
+
+    if chunk_seconds:
+        # A caption spanning two pieces is in both. Copy the full AAC stream
+        # only once at the end, avoiding per-piece encoder padding or gaps.
+        step = fps * chunk_seconds
+        parts = [render_range(i, min(i + step, final_frame)) for i in range(0, final_frame, step)]
+        listing = work / "parts.ffconcat"
+        listing.write_text("ffconcat version 1.0\n" + "".join(
+            f"file '{_concat_path(path)}'\n" for path in parts
+        ), encoding="utf-8")
+        temporary = out_mp4.with_suffix(".part.mp4")
+        subprocess.run([
+            *ffmpeg, "-f", "concat", "-safe", "0", "-i", str(listing), "-i", str(base_mp4),
+            "-map", "0:v", "-map", "1:a?", "-c", "copy", "-video_track_timescale", str(fps),
+            "-movflags", "+faststart", str(temporary),
+        ], check=True)
+        if round(probe_duration(temporary) * fps) != final_frame:
+            raise RuntimeError(f"Incomplete subtitle export in {temporary}")
+        temporary.replace(out_mp4)
+    else:
+        render_range(0, final_frame)
     print(f"Composited Manim LaTeX subtitles onto: {out_mp4}")
 
 
-def run_bilingual_preview(out_dir: Path) -> None:
-    """Render two 1920x1080 bilingual subtitle mockups composited onto real scene frames."""
+def run_bilingual_preview(out_dir: Path, quality: str = "l", subtitles: Path = ROOT / "subtitles/en.json") -> None:
+    """Show the actual last caption during the error estimate and the ODE integral."""
     out_dir.mkdir(parents=True, exist_ok=True)
     tpl = _make_bilingual_template()
+    book = json.loads(subtitles.read_text(encoding="utf-8"))
+    scenes = {sid: (stem, cls) for sid, stem, cls in SCENE_META}
 
-    samples = [
-        (
-            "preview_s03_12_1080p.png",
-            ROOT / "media" / "videos" / "s03_arctan_evolution" / "480p15" / "S03ArctanEvolution.mp4",
-            96.0,
-            r"最大 $\arctan$ 误差为 $0.0133$，换算到取整函数约为 $0.004$。",
-            r"The maximum $\arctan$ error is $0.0133$, about $0.004$ for $\lfloor x \rfloor$ away from integers.",
-        ),
-        (
-            "preview_s06_10_1080p.png",
-            ROOT / "media" / "videos" / "s06_dlc_ode" / "480p15" / "S06DlcOde.mp4",
-            91.5,
-            r"回到 \texttt{Function.java}：\texttt{endFunc = true} 仅在普通模式下触发。",
-            r"Back in \texttt{Function.java}: \texttt{endFunc = true} only runs in normal mode.",
-        ),
-    ]
-
-    for fname, src_mp4, ts, zh_tex, en_tex in samples:
+    # Cue-local positions survive a change of narration or chapter length.
+    for cid in ("s03_12", "s06_06"):
+        stem, cls = scenes[cid[:3]]
+        src_mp4 = ROOT / "media/videos" / stem / QUALITY_DIRS[quality] / f"{cls}.mp4"
+        log = json.loads((ROOT / "build/cues" / f"{stem}.json").read_text(encoding="utf-8"))
+        cue = next(c for c in log if c["id"] == cid)
+        entry = next(c for c in book[stem] if c["id"] == cid)
+        _, page, start, end = caption_pages(entry, cue["start"], cue["end"], cue.get("speech_duration"))[-1]
+        ts = start + 0.80 * (end - start)
+        zh_tex, en_tex = page["zh"], page.get("tex") or page["text"]
+        fname = f"preview_{cid}_1080p.png"
         bg_png = out_dir / f"_bg_{fname}"
         sub_png = out_dir / f"_sub_{fname}"
         final_png = out_dir / fname
 
-        # Extract clean scene frame upscaled to 1920x1080 for exact layout proportion check
+        # Use the same 1080p caption layout for every input resolution.
         subprocess.run(
             [
                 "ffmpeg", "-y", "-loglevel", "error",
@@ -328,11 +378,13 @@ def main() -> None:
     parser.add_argument("--subtitles-json", type=Path, default=ROOT / "subtitles" / "en.json")
     parser.add_argument("--base-mp4", type=Path, default=None, help="Clean subtitle-free base MP4")
     parser.add_argument("-o", "--out", type=Path, default=None, help="Output composited MP4 with Manim LaTeX subtitles")
+    parser.add_argument("--chunk-seconds", type=int, default=0,
+                        help="Cache video-only pieces for resumable encoding (0 = single pass)")
     parser.add_argument("--preview-bilingual", action="store_true", help="Render 2 full 1080p bilingual preview stills")
     args = parser.parse_args()
 
     if args.preview_bilingual:
-        run_bilingual_preview(ROOT / "outputs" / "bilingual_preview")
+        run_bilingual_preview(ROOT / "outputs" / "bilingual_preview", args.quality, args.subtitles_json)
         return
 
     if not args.base_mp4 or not args.out:
@@ -350,6 +402,7 @@ def main() -> None:
                 cues_by_id[item["id"]] = item
 
     raw_timeline: list[tuple[str, float, float, float | None]] = []
+    caption_starts = {}
     offset = 0.0
     for sid, stem, cls_name in selected:
         mp4 = ROOT / "media" / "videos" / stem / qdir / f"{cls_name}.mp4"
@@ -357,6 +410,9 @@ def main() -> None:
         if not mp4.exists() or not cue_file.exists():
             raise FileNotFoundError(f"Missing {mp4} or {cue_file}")
         for c in json.loads(cue_file.read_text(encoding="utf-8")):
+            if "subtitle_start" in c:
+                first = c["id"] + ("_p1" if cues_by_id[c["id"]].get("segments") else "")
+                caption_starts[first] = offset + float(c["subtitle_start"])
             raw_timeline.append((
                 c["id"],
                 offset + float(c["start"]),
@@ -366,9 +422,10 @@ def main() -> None:
         offset += probe_duration(mp4)
 
     items, expanded_tl = expand_items_and_timeline(cues_by_id, raw_timeline, args.mode)
+    expanded_tl = [(sid, caption_starts.get(sid, start), end) for sid, start, end in expanded_tl]
     png_dir = ROOT / "build" / f"subtitle_pngs_{args.mode}_{width}x{height}"
     png_map = render_items_pngs(items, png_dir, width, height, mode=args.mode)
-    composite_subtitles(args.base_mp4, expanded_tl, offset, png_map, args.out, fps)
+    composite_subtitles(args.base_mp4, expanded_tl, offset, png_map, args.out, fps, args.chunk_seconds)
 
 
 if __name__ == "__main__":

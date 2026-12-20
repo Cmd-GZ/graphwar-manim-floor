@@ -19,9 +19,11 @@ import wave
 from pathlib import Path
 from typing import Dict, Iterator, List
 
+import av
 from manim import FadeOut, Group, Scene
 
 from .style import BEATS_BUILD_DIR, BG_COLOR, SUBTITLES_EN_PATH
+from .word_marks import verified_timing
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -45,6 +47,7 @@ class CueScene(Scene):
         self._timings_override: Dict[str, float] = {}
         self._tts_durations: Dict[str, float] = {}
         self._word_timings: Dict[str, List[dict]] = {}
+        self._manual_marks: Dict[str, dict] = {}
         self._active_cue_id: str | None = None
         self._active_cue_start: float = 0.0
         self._cue_log: List[dict] = []
@@ -78,10 +81,31 @@ class CueScene(Scene):
                         if isinstance(info, dict) and "words" in info:
                             self._word_timings[cid] = info["words"]
                 for cid in self._cues_by_id:
+                    wp = tts_dir / f"{cid}.wav"
+                    self._manual_marks[cid] = verified_timing(self._cues_by_id[cid], wp)
                     if cid not in self._tts_durations:
-                        wp = tts_dir / f"{cid}.wav"
                         if wp.is_file():
                             self._tts_durations[cid] = _probe_wav_duration_stdlib(wp)
+
+    def play(self, *args, **kwargs) -> None:
+        """Keep Cairo's clock on the encoded frame grid, even on a cache hit.
+
+        CE counts actual frames for a new animation, but adds the requested
+        fractional duration when it reuses a partial movie. In particular
+        frozen waits round down. The difference can accumulate across a scene.
+        """
+        before = self.renderer.time
+        super().play(*args, **kwargs)
+        fps = self.camera.frame_rate
+        if self.renderer.skip_animations:
+            partials = getattr(self.renderer.file_writer, "partial_movie_files", ())
+            if not partials or not partials[-1]:
+                return  # An intentionally skipped animation has no movie.
+            with av.open(partials[-1]) as clip:
+                frames = clip.streams.video[0].frames
+            if frames:
+                self.renderer.time = before + frames / fps
+        self.renderer.time = round(self.renderer.time * fps) / fps
 
     def word_offset(
         self,
@@ -93,6 +117,10 @@ class CueScene(Scene):
         """Return exact spoken offset (seconds from cue start) of first matching keyword >= min_t."""
         words = self._word_timings.get(cue_id, [])
         targets = {k.lower().strip() for k in keywords}
+        overrides = self._manual_marks.get(cue_id, {}).get("words", {})
+        checked = [t for k, t in overrides.items() if k in targets and t >= min_t]
+        if checked:
+            return min(checked)
         for w in words:
             t = float(w.get("start", 0.0))
             if t < min_t:
@@ -169,6 +197,11 @@ class CueScene(Scene):
         }
         if speech_dur is not None:
             entry["speech_duration"] = round(speech_dur, 4)
+            # A take can open with a breath. This moves only the first
+            # caption, preserving the audio origin and all later word marks.
+            caption_in = self._manual_marks.get(cue_id, {}).get("caption_in")
+            if caption_in is not None and 0 < caption_in < speech_dur:
+                entry["subtitle_start"] = round(start_t + caption_in, 3)
         self._cue_log.append(entry)
 
     def clear_stage(self, *exclude, run_time: float = 0.6) -> None:

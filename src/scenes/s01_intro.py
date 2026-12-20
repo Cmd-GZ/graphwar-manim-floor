@@ -13,7 +13,6 @@ from manim import (
     Create,
     DashedVMobject,
     DOWN,
-    Dot,
     FadeIn,
     FadeOut,
     Flash,
@@ -21,7 +20,6 @@ from manim import (
     LaggedStart,
     LEFT,
     Line,
-    ORIGIN,
     ReplacementTransform,
     RIGHT,
     Transform,
@@ -32,13 +30,13 @@ from manim import (
 )
 
 from src.beats import CueScene
+from src.formulae import local_match, shots
 from src.components import (
     make_axes,
     make_blue_grid,
     make_exact_floor_segments,
     make_graphwar_plane,
     make_sampled_curve,
-    make_section_heading,
     plot_continuous_curve,
 )
 from src.math_utils import simulate_gw1_normal
@@ -51,10 +49,8 @@ from src.style import (
     GRAY_LIGHT,
     GREEN,
     RED,
-    TEAL,
     WHITE,
     YELLOW,
-    code_text,
     mtex,
     serif,
 )
@@ -136,18 +132,18 @@ class S01Intro(CueScene):
         e_lbl = serif("Enemy", font_size=24, color=RED).next_to(gw["targets"][0], DOWN, buff=0.14)
 
         with self.cue("s01_05"):
-            self.play(
-                GrowFromCenter(gw["shooter"]),
-                FadeIn(s_lbl),
-                GrowFromCenter(gw["targets"][0]),
-                FadeIn(e_lbl),
-                LaggedStart(*[GrowFromCenter(o) for o in gw["obstacles"]], lag_ratio=0.18),
-                run_time=1.8,
-            )
+            self.play(GrowFromCenter(gw["shooter"]), FadeIn(s_lbl), run_time=0.65)
+            self.sync_to_word(["enemy"], fallback=2.52)
+            self.play(GrowFromCenter(gw["targets"][0]), FadeIn(e_lbl), run_time=0.65)
+            self.sync_to_word(["scattered"], fallback=5.02)
+            self.play(LaggedStart(*[GrowFromCenter(o) for o in gw["obstacles"]], lag_ratio=0.38),
+                      run_time=2.2)
 
         # Show raw unshifted function y = 0.25 x first, then visually shift through (x0, y0)!
         f1 = lambda x: 0.25 * x
-        eq_top = mtex(r"f(x) = 0.25\,x", font_size=34, color=BLUE).move_to([0, 3.45, 0])
+        eq_top, shift_eq, eq_shot2 = shots()
+        for eq in (eq_top, shift_eq, eq_shot2):
+            eq.move_to([0, 3.45, 0])
         raw_line = DashedVMobject(
             plot_continuous_curve(ax, f1, x_min=-24.5, x_max=24.5, samples=300, color=GRAY_AXIS, stroke_width=2.0),
             num_dashes=42,
@@ -164,7 +160,6 @@ class S01Intro(CueScene):
             ),
             num_dashes=42,
         )
-        shift_eq = mtex(r"f_{\text{real}}(x) = f(x) + y_0 - f(x_0)", font_size=32, color=YELLOW).move_to([0, 3.45, 0])
         shift_arrow = Arrow(
             ax.c2p(shooter[0], f1(shooter[0])),
             ax.c2p(shooter[0], shooter[1]),
@@ -175,8 +170,9 @@ class S01Intro(CueScene):
         )
 
         with self.cue("s01_07"):
+            self.sync_to_word(["shifts"], fallback=1.24)
             self.play(
-                ReplacementTransform(eq_top, shift_eq),
+                local_match(eq_top, shift_eq),
                 Transform(raw_line, shifted_full),
                 Create(shift_arrow),
                 run_time=1.4,
@@ -199,7 +195,9 @@ class S01Intro(CueScene):
         crater = Circle(radius=0.22, fill_color=BG_COLOR, fill_opacity=1.0, stroke_color=RED, stroke_width=1.4).move_to(impact_pt)
 
         with self.cue("s01_09"):
-            self.play(FadeOut(right_ray_preview), Create(shot1), run_time=1.4, rate_func=linear)
+            self.sync_to_word(["hits"], fallback=0.6)
+            self.play(FadeOut(right_ray_preview), Create(shot1), run_time=1.95, rate_func=linear)
+            self.sync_to_word(["explodes"], fallback=2.58, lead=0.10)
             self.play(
                 Flash(impact_pt, color=RED, line_length=0.28, num_lines=10),
                 GrowFromCenter(crater),
@@ -208,7 +206,6 @@ class S01Intro(CueScene):
 
         # Shot 2: Dodge every obstacle, pierce THROUGH the enemy, and continue to the battlefield edge!
         f2 = lambda x: 0.20 * x - 6.2 * np.sin(0.115 * (x + 19.0))
-        eq_shot2 = mtex(r"f(x) = 0.20\,x - 6.2\sin(0.115(x + 19))", font_size=32, color=BLUE).move_to([0, 3.45, 0])
         xs2, ys2, _ = simulate_gw1_normal(f2, shooter[0], shooter[1], x_max=24.8, obstacles=obstacles)
         hit_idx = int(np.searchsorted(xs2, target[0]))
         hit_idx = max(2, min(len(xs2) - 2, hit_idx))
@@ -219,10 +216,14 @@ class S01Intro(CueScene):
             self.play(
                 FadeOut(shot1),
                 crater.animate.set_stroke(opacity=0),
-                ReplacementTransform(shift_eq, eq_shot2),
+                local_match(shift_eq, eq_shot2),
                 run_time=0.8,
             )
-            self.play(Create(shot2_pre), run_time=1.8, rate_func=linear)
+            # The projectile reaches the enemy on "strike" and keeps going.
+            self.sync_to_word(["weave"], fallback=2.34)
+            t_hit = self.word_offset("s01_10", ["strike"], fallback=5.64)
+            elapsed = float(self.renderer.time) - self._active_cue_start
+            self.play(Create(shot2_pre), run_time=max(0.5, t_hit - 0.10 - elapsed), rate_func=linear)
             self.play(
                 Create(shot2_post, rate_func=linear),
                 Flash(gw["targets"][0].get_center(), color=YELLOW, line_length=0.32, num_lines=12),
@@ -246,24 +247,36 @@ class S01Intro(CueScene):
         left_ul = Line(LEFT * 2.2, RIGHT * 2.2, color=GRAY_DIM, stroke_width=1.3).next_to(left_hdr, DOWN, buff=0.14)
         divider = Line([0, 3.05, 0], [0, -2.10, 0], color=GRAY_DIM, stroke_width=1.2)
 
-        allowed_rows = VGroup(
-            mtex(r"+ \quad - \quad \times \quad \div", font_size=40, color=WHITE),
-            mtex(r"x^y \qquad \sqrt{x} \qquad |x|", font_size=38, color=WHITE),
-            mtex(r"\ln x \qquad \log x \qquad e^x", font_size=38, color=WHITE),
-            mtex(r"\sin x \qquad \cos x \qquad \tan x", font_size=38, color=WHITE),
-            serif(r"(plus constants $\pi$ and $e$)", font_size=26, color=GRAY_AXIS),
-        ).arrange(DOWN, buff=0.40).move_to([-3.3, 0.15, 0])
+        # Typeset complete rows first. The separate arguments reveal each
+        # spoken group in reading order, without shifting earlier symbols.
+        arithmetic = mtex(r"+ \qquad - \qquad \times \qquad \div", font_size=38)
+        powers = mtex(r"x^y \qquad", r"\sqrt{x}", font_size=38)
+        logs = mtex(r"\ln x \qquad \log x \qquad", r"|x|", font_size=38)
+        functions = mtex(r"\sin x \quad", r"\cos x \quad", r"\tan x \quad", r"e^x", font_size=37)
+        constants = serif(r"(plus constants $\pi$ and $e$)", font_size=26, color=GRAY_AXIS)
+        VGroup(arithmetic, powers, logs, functions, constants).arrange(
+            DOWN, buff=0.40,
+        ).move_to([-3.3, 0.15, 0])
 
         with self.cue("s01_12"):
             self.play(FadeIn(left_hdr), Create(left_ul), Create(divider), run_time=0.7)
-            self.sync_to_word(["arithmetic"], min_t=1.5, fallback=2.6)
-            self.play(FadeIn(allowed_rows[0], shift=UP * 0.12), run_time=0.55)
-            self.sync_to_word(["powers", "square"], min_t=2.8, fallback=3.9)
-            self.play(FadeIn(allowed_rows[1], shift=UP * 0.12), run_time=0.55)
-            self.sync_to_word(["logarithms", "log"], min_t=4.5, fallback=5.8)
-            self.play(FadeIn(allowed_rows[2], shift=UP * 0.12), run_time=0.55)
-            self.sync_to_word(["sine", "sin"], min_t=6.5, fallback=8.0)
-            self.play(FadeIn(allowed_rows[3], shift=UP * 0.12), FadeIn(allowed_rows[4], shift=UP * 0.10), run_time=0.65)
+            for term, word, onset in [
+                (arithmetic, "arithmetic", 4.10),
+                (powers[0], "powers", 5.28),
+                (powers[1], "square", 6.29),
+                (logs[0], "logarithms", 7.61),
+                (logs[1], "absolute", 9.00),
+                (functions[0], "sine", 10.19),
+                (functions[1], "cosine", 10.84),
+                (functions[2], "tangent", 11.70),
+                (functions[3], "exponential", 12.58),
+            ]:
+                # Put the midpoint of the fade on the word, when the
+                # strokes become legible against the black background.
+                fade = 0.42
+                self.sync_to_word([word], fallback=onset, lead=fade/2)
+                self.play(FadeIn(term, shift=UP * 0.09), run_time=fade)
+            self.play(FadeIn(constants), run_time=0.46)
 
         right_hdr = serif("Not Allowed", font_size=36, color=RED).move_to([3.3, 2.85, 0])
         right_ul = Line(LEFT * 2.2, RIGHT * 2.2, color=GRAY_DIM, stroke_width=1.3).next_to(right_hdr, DOWN, buff=0.14)
@@ -289,9 +302,14 @@ class S01Intro(CueScene):
         )
 
         with self.cue("s01_13"):
-            self.play(FadeIn(right_hdr), Create(right_ul), run_time=0.6)
-            self.play(LaggedStart(*[FadeIn(f) for f in forb_col], lag_ratio=0.18), run_time=1.4)
-            self.play(LaggedStart(*[Create(s) for s in slashes], lag_ratio=0.12), run_time=0.9)
+            forb_col.set_color(GRAY_AXIS)
+            self.play(FadeIn(right_hdr), Create(right_ul), FadeIn(forb_col), run_time=0.65)
+            for item, slash, (words, onset) in zip(forb_col, slashes, [
+                (["floor"], 1.14), (["modulo"], 2.48), (["inverse"], 4.1),
+                (["sign", "sine"], 9.12), (["piecewise"], 11.29),
+            ]):
+                self.sync_to_word(words, min_t=onset - 0.8, fallback=onset)
+                self.play(item.animate.set_color(RED), Create(slash), run_time=0.48)
 
         self.clear_stage(run_time=0.7)
 

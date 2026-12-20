@@ -98,7 +98,7 @@ def build_voice_track(
     tts_dir: Path,
     total_dur: float,
 ) -> np.ndarray:
-    total_samples = int(np.ceil(total_dur * SR)) + SR
+    total_samples = round(total_dur * SR) + SR
     voice = np.zeros((total_samples, 2), dtype=np.float32)
     placed = 0
 
@@ -106,12 +106,12 @@ def build_voice_track(
         t_off, _ = scene_offsets[sid]
         cue_file = ROOT / "build" / "cues" / f"{stem}.json"
         if not cue_file.is_file():
-            continue
+            raise FileNotFoundError(cue_file)
         for c in json.loads(cue_file.read_text(encoding="utf-8")):
             cid = c["id"]
             wav_p = tts_dir / f"{cid}.wav"
             if not wav_p.is_file():
-                continue
+                raise FileNotFoundError(wav_p)
             clip = decode_to_f32_stereo(wav_p, sr=SR)
             start_idx = max(0, int(round((t_off + float(c["start"])) * SR)))
             end_idx = min(total_samples, start_idx + len(clip))
@@ -121,7 +121,7 @@ def build_voice_track(
                 placed += 1
 
     print(f"Assembled voice track: {placed} TTS clips across {total_dur:.1f}s", flush=True)
-    return voice[: int(np.ceil(total_dur * SR))]
+    return voice[: round(total_dur * SR)]
 
 
 def build_bgm_track(
@@ -129,7 +129,7 @@ def build_bgm_track(
     tracks_json: Path,
     total_dur: float,
 ) -> np.ndarray:
-    total_samples = int(np.ceil(total_dur * SR))
+    total_samples = round(total_dur * SR)
     bgm = np.zeros((total_samples, 2), dtype=np.float32)
     records = json.loads(tracks_json.read_text(encoding="utf-8"))
 
@@ -182,6 +182,17 @@ def build_bgm_track(
     return bgm
 
 
+def _master_filter(samples: int) -> str:
+    """Keep the mix on the video clock even when loudnorm rounds its last block."""
+    return (
+        f"loudnorm=I=-14:TP=-1.5:LRA=11,aresample={SR},"
+        f"apad=whole_len={samples},atrim=end_sample={samples},"
+        # loudnorm can also leave a timestamp gap before its final flush.
+        # Count samples at the output rate to make the AAC packets contiguous.
+        "asetpts=N/SR/TB"
+    )
+
+
 def mix_with_sidechain_ducking(
     voice_wav: Path,
     bgm_wav: Path,
@@ -190,6 +201,8 @@ def mix_with_sidechain_ducking(
 ) -> None:
     """Mix voice + BGM matching Finnley's warm steady balance (~-16 dB under speech) and -14 LUFS norm."""
     out_m4a.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(voice_wav), "rb") as recording:
+        samples = recording.getnframes()
     # 1. Split voice into [v_main] + [v_sc]
     # 2. Steady warm BGM bed (-14.5 dB) with ultra-gentle ~2 dB sidechain dip under speech
     # 3. Sum voice + ducked BGM and apply EBU R128 loudnorm (-14 LUFS for YouTube/Bilibili)
@@ -198,7 +211,7 @@ def mix_with_sidechain_ducking(
         f"[1:a]volume={bgm_db}dB[bgm_bed];"
         f"[bgm_bed][v_sc]sidechaincompress=threshold=0.04:ratio=1.5:attack=180:release=750:makeup=1[bgm_duck];"
         f"[v_main][bgm_duck]amix=inputs=2:duration=longest:dropout_transition=2:normalize=0,"
-        f"loudnorm=I=-14:TP=-1.5:LRA=11[out]"
+        f"{_master_filter(samples)}[out]"
     )
     subprocess.run(
         [
@@ -220,6 +233,7 @@ def mix_with_sidechain_ducking(
             "192k",
             "-ar",
             str(SR),
+            "-movie_timescale", str(SR),
             str(out_m4a),
         ],
         check=True,
@@ -247,7 +261,9 @@ def mux_audio_onto_video(video_in: Path, audio_in: Path, video_out: Path) -> Non
             "copy",
             "-c:a",
             "copy",
-            "-shortest",
+            "-movflags",
+            "+faststart",
+            "-movie_timescale", str(SR),
             str(video_out),
         ],
         check=True,
@@ -295,8 +311,9 @@ def main() -> None:
             [
                 "ffmpeg", "-y", "-v", "warning",
                 "-i", str(voice_wav),
-                "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
+                "-af", _master_filter(len(voice)),
                 "-c:a", "aac", "-b:a", "192k", "-ar", str(SR),
+                "-movie_timescale", str(SR),
                 str(out_m4a),
             ],
             check=True,

@@ -62,9 +62,9 @@ def finnley_1(x: np.ndarray | float) -> np.ndarray | float:
     w2 = _safe_sigmoid(-500.0 * s_pi)
     t1 = (np.sin(0.5 * np.pi * x_arr) ** 2) * w1
     t2 = (np.sin(0.5 * np.pi * (x_arr - 1.0)) ** 2) * w2
-    # Handle 0/0 cleanly at integer points for visualization
-    safe_s = np.where(np.abs(s_pi) < 1e-12, 1e-12, s_pi)
-    corr = 0.1 * np.sin(2.0 * np.pi * x_arr) * (1.0 + 0.077 * np.sin(3.0 * np.pi * x_arr / safe_s))
+    # Finnley's original sin(3t)/sin(t) = 1 + 2 cos(2t), extended at t = k pi.
+    harmonic = 1 + 2 * np.cos(2.0 * np.pi * x_arr)
+    corr = 0.1 * np.sin(2.0 * np.pi * x_arr) * (1.0 + 0.077 * harmonic)
     res = x_arr - (t1 + t2 + corr)
     return float(res) if np.ndim(x) == 0 else res
 
@@ -119,7 +119,8 @@ def arctan_numerical_best(u: np.ndarray | float) -> np.ndarray | float:
 
 def cot_exact(theta: np.ndarray | float) -> np.ndarray | float:
     t = np.tan(theta)
-    return np.where(np.abs(t) < 1e-12, np.nan, 1.0 / t)
+    with np.errstate(divide="ignore"):
+        return np.where(np.abs(t) < 1e-12, np.nan, 1.0 / t)
 
 
 def floor_from_arctan(
@@ -129,7 +130,8 @@ def floor_from_arctan(
     s = np.sin(np.pi * x_arr)
     c = np.cos(np.pi * x_arr)
     # Use atan_fn(c/s) safely away from integers
-    cot_v = np.where(np.abs(s) < 1e-10, np.nan, c / s)
+    with np.errstate(divide="ignore"):
+        cot_v = np.where(np.abs(s) < 1e-10, np.nan, c / s)
     res = x_arr - 0.5 + atan_fn(cot_v) / np.pi
     return float(res) if np.ndim(x) == 0 else res
 
@@ -169,6 +171,14 @@ def tanh_sgn(z: np.ndarray | float, M: float = 500.0) -> np.ndarray | float:
     return np.tanh(0.5 * M * np.asarray(z, dtype=float))
 
 
+def floor_single_sign(x: np.ndarray | float, M: float = 60.0) -> np.ndarray | float:
+    """Six-x stage, before replacing the second sign with another tanh."""
+    xs = np.asarray(x, dtype=float)
+    triangle = phi_arcsin_cos(np.pi * xs) / np.pi
+    values = xs - 0.5 + triangle * tanh_sgn(np.sin(np.pi * xs), M=M)
+    return float(values) if np.ndim(x) == 0 else values
+
+
 def floor_final_4x(x: np.ndarray | float, M: float = 500.0) -> np.ndarray | float:
     x_arr = np.asarray(x, dtype=float)
     s = np.sin(np.pi * x_arr)
@@ -177,15 +187,8 @@ def floor_final_4x(x: np.ndarray | float, M: float = 500.0) -> np.ndarray | floa
     # Algebraically identical to: pi * th^2 / (tan(pi x) * (4 + sqrt(34 + (2pi/tan(pi x))^2)))
     # Written via sin/cos to avoid 0/0 NaN right at integer x in plotting!
     denom = 4.0 * np.abs(s) + np.sqrt(34.0 * s**2 + (2.0 * np.pi * c) ** 2)
-    sgn_tan = np.where(s * c >= 0, 1.0, -1.0)
-    # Wait: exact algebra:
-    # tan(pi x) * (4 + sqrt(34 + (2pi/tan)^2)) = sign(tan) * (4|tan| + sqrt(34 tan^2 + 4pi^2))
-    # Multiply num & den by |cos(pi x)|:
-    # = sign(sin*cos) / |cos| * (4|sin| + sqrt(34 sin^2 + 4pi^2 cos^2))
-    # So pi * th^2 / (...) = pi * th^2 * |cos| * sign(sin*cos) / (4|sin| + sqrt(34 sin^2 + 4pi^2 cos^2))
-    # Wait: |cos| * sign(sin*cos) = cos * sign(sin)!
-    # Let's double-check: if s>0, c<0 -> tan<0 -> |c|*(-1) = c = c*sgn(s). If s<0, c<0 -> tan>0 -> |c|*(+1) = -c = c*sgn(s).
-    # Exact everywhere and completely NaN-free at s=0 and c=0!
+    # |cos| sign(tan) = cos sign(sin). This plots the continuous extension
+    # x - 1/2 at the integers. The literal GW1 string yields NaN at x = 0.
     sgn_s = np.where(s >= 0, 1.0, -1.0)
     res = x_arr - 0.5 + (np.pi * (th**2) * c * sgn_s) / np.maximum(denom, 1e-15)
     return float(res) if np.ndim(x) == 0 else res

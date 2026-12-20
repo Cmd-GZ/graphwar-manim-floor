@@ -11,7 +11,15 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-MANIM_BIN = Path("/home/user/manim/.venv/bin/manim")
+# Prefer the active Python environment. Retain the original local checkout
+# for calls from the system Python, then fall back to the user's PATH.
+MANIM_BIN = next(
+    (path for path in (
+        Path(sys.executable).with_name("manim"),
+        Path.home() / "manim" / ".venv" / "bin" / "manim",
+    ) if path.is_file()),
+    "manim",
+)
 
 SCENES = [
     ("s01", "src/scenes/s01_intro.py", "S01Intro"),
@@ -41,9 +49,9 @@ def video_path(file_rel: str, cls_name: str, quality: str) -> Path:
 
 def render_scene(file_rel: str, cls_name: str, quality: str, dump_beats: Path | None) -> Path:
     env = os.environ.copy()
-    env["PYTHONPATH"] = str(ROOT) + (":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    env["PYTHONPATH"] = str(ROOT) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     if dump_beats is not None:
-        env["DUMP_BEATS_DIR"] = str(dump_beats)
+        env["DUMP_CUES_DIR"] = str(dump_beats.resolve())
     cmd = [str(MANIM_BIN), f"-q{quality}", str(ROOT / file_rel), cls_name]
     print("Running:", " ".join(cmd))
     subprocess.run(cmd, cwd=ROOT, env=env, check=True)

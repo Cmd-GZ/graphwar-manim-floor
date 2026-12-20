@@ -16,7 +16,7 @@ from manim import (
     FadeOut,
     LEFT,
     Line,
-    ReplacementTransform,
+    LaggedStart,
     RIGHT,
     Transform,
     UP,
@@ -25,6 +25,7 @@ from manim import (
 )
 
 from src.beats import CueScene
+from src.formulae import local_match, value_label
 from src.components import (
     make_axes,
     make_blue_grid,
@@ -110,11 +111,13 @@ class S07DlcFixedPoints(CueScene):
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.16).move_to([3.25, 0.50, 0])
 
         with self.cue("s07_03"):
-            self.play(
-                FadeIn(att_0), FadeIn(att_2pi), Create(tan_0), Create(tan_2pi),
-                FadeIn(att_info),
-                run_time=1.3,
-            )
+            self.play(FadeIn(att_0), FadeIn(att_2pi), run_time=0.75)
+            self.sync_to_word(["slope"], fallback=3.24)
+            self.play(Create(tan_0), Create(tan_2pi), run_time=0.66)
+            self.sync_to_word(["super", "attracting"], fallback=5.32)
+            self.play(FadeIn(att_info[0]), run_time=0.66)
+            self.sync_to_word(["cubic"], fallback=7.66)
+            self.play(Write(att_info[1]), run_time=1.1)
 
         rep_pi = Circle(
             radius=0.10, color=RED, fill_color=BG_COLOR, fill_opacity=1.0, stroke_width=2.8
@@ -139,9 +142,16 @@ class S07DlcFixedPoints(CueScene):
             mtex(r"f'((2k-1)\pi) = 2 \implies \text{flee to nearest } 2k\pi", font_size=25, color=GRAY_LIGHT),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.16).move_to([3.25, -1.15, 0])
 
+        tangent = Line(c_ax.c2p(np.pi - 0.53, np.pi - 1.06), c_ax.c2p(np.pi + 0.53, np.pi + 1.06),
+                       color=RED, stroke_width=2.55)
         with self.cue("s07_04"):
-            self.play(FadeIn(rep_pi), FadeIn(rep_info), run_time=1.0)
-            self.play(Create(cob_right), Create(cob_left), run_time=1.6)
+            self.play(FadeIn(rep_pi), run_time=0.65)
+            self.sync_to_word(["slope"], fallback=4.44)
+            self.play(Create(tangent), run_time=0.66)
+            self.sync_to_word(["repelling"], fallback=6.44)
+            self.play(FadeIn(rep_info[0]), run_time=0.6)
+            self.sync_to_word(["push"], fallback=8.39, lead=0.24)
+            self.play(FadeOut(tangent), FadeIn(rep_info[1]), Create(cob_right), Create(cob_left), run_time=2.15)
 
         self.clear_stage(run_time=0.6)
 
@@ -149,7 +159,7 @@ class S07DlcFixedPoints(CueScene):
         # Rescaled iteration g_M(x) (strict 1:1!) for M = 0 -> 6
         # ------------------------------------------------------------------
         gm_top = mtex(
-            r"g_M(x) = \frac{1}{2\pi}\,f^{M}\!\left(2\pi\!\left(x - \frac{1}{2}\right)\right)",
+            r"g_M(x) = \frac{1}{2\pi}\,f^{\circ M}\!\left(2\pi\!\left(x - \frac{1}{2}\right)\right)",
             font_size=34, color=BLUE,
         ).move_to([0, 3.15, 0])
 
@@ -159,7 +169,7 @@ class S07DlcFixedPoints(CueScene):
         g_exact = make_exact_floor_segments(g_ax, -2.5, 2.5, color=GOLD, dashed=True, stroke_width=2.0)
 
         g_cur = plot_continuous_curve(g_ax, lambda x: fixed_point_iter(x, 0), samples=1200, color=BLUE, stroke_width=2.8)
-        m_lbl = mtex(r"M = 0", font_size=40, color=BLUE).move_to([3.45, 1.45, 0])
+        m_lbl = value_label("M", 0, 40, BLUE).move_to([3.45, 1.45, 0])
 
         with self.cue("s07_05"):
             self.play(
@@ -168,14 +178,16 @@ class S07DlcFixedPoints(CueScene):
                 Create(g_cur), FadeIn(m_lbl),
                 run_time=1.2,
             )
+            self.sync_to_word(["watch"], fallback=11.43, lead=0.30)
             for M, col in [(1, BLUE), (2, BLUE), (3, TEAL), (4, GREEN), (5, GREEN), (6, GREEN)]:
                 new_g = plot_continuous_curve(
                     g_ax, lambda x, m=M: fixed_point_iter(x, m), samples=1200, color=col, stroke_width=2.9
                 )
-                new_m = mtex(f"M = {M}", font_size=40, color=col).move_to([3.45, 1.45, 0])
-                self.play(Transform(g_cur, new_g), ReplacementTransform(m_lbl, new_m), run_time=0.65)
+                new_m = value_label("M", M, 40, col).move_to(m_lbl, aligned_edge=LEFT)
+                self.play(Transform(g_cur, new_g), local_match(m_lbl, new_m, key_map={str(M - 1): str(M)}),
+                          run_time=0.65)
                 m_lbl = new_m
-                self.wait(0.18)
+                self.wait(0.17)
 
         half_dots = VGroup(*[
             Circle(radius=0.075, color=RED, fill_color=BG_COLOR, fill_opacity=1.0, stroke_width=2.4).move_to(
@@ -190,7 +202,12 @@ class S07DlcFixedPoints(CueScene):
         pin_note = serif(r"Pinned at repelling half-integers", font_size=22, color=RED).next_to(lim_eq, DOWN, buff=0.26)
 
         with self.cue("s07_06"):
-            self.play(FadeIn(half_dots), Write(lim_eq), FadeIn(pin_note), run_time=1.4)
+            self.sync_to_word(["integer"], fallback=1.10)
+            self.play(FadeIn(half_dots), run_time=0.60)
+            self.sync_to_word(["repelling"], fallback=3.28)
+            self.play(Write(lim_eq), run_time=1.05)
+            self.sync_to_word(["staying"], min_t=5.5, fallback=6.43)
+            self.play(FadeIn(pin_note), run_time=0.55)
 
         dc_fp = make_screenshot(
             "discord_fixed_point.png",
@@ -198,19 +215,25 @@ class S07DlcFixedPoints(CueScene):
             max_height=3.4,
         ).move_to([3.45, 0.25, 0])
 
-        len_title = serif(r"Formula length doubles each step:", font_size=24, color=GOLD).move_to([3.45, 1.50, 0])
-        len_rows = VGroup(
-            code_text("M = 1 :    42 chars", font_size=18, color=GRAY_LIGHT),
-            code_text("M = 2 :    85 chars", font_size=18, color=GRAY_LIGHT),
-            code_text("M = 3 :   171 chars", font_size=18, color=GOLD),
-            code_text("M = 4 :   343 chars", font_size=18, color=GOLD),
-            code_text("M = 5 :   687 chars", font_size=18, color=RED),
-            code_text("M = 6 : 1,375 chars", font_size=18, color=RED),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.17).next_to(len_title, DOWN, buff=0.30)
-
+        # Count exactly the explicit products and parentheses shown in draft.md.
+        expr = "2*pi*(x-0.5)"
+        lengths = []
+        for _ in range(6):
+            expr = f"({expr}-sin({expr}))"
+            lengths.append(len(f"({expr}/(2*pi))"))
+        len_title = serif("Expanded input length", font_size=26, color=GOLD).move_to([3.45, 1.76, 0])
+        len_rows = VGroup(*[
+            code_text(f"M = {m}     {count:5,} chars", font_size=18, color=col)
+            for m, (count, col) in enumerate(zip(lengths, [GRAY_LIGHT, GRAY_LIGHT, GOLD, GOLD, RED, RED]), 1)
+        ]).arrange(DOWN, aligned_edge=LEFT, buff=0.16).next_to(len_title, DOWN, buff=0.25)
         with self.cue("s07_07"):
             self.play(FadeOut(VGroup(m_lbl, lim_eq, pin_note)), FadeIn(dc_fp, scale=0.95), run_time=0.8)
-            self.wait(1.6)
-            self.play(FadeOut(dc_fp, scale=0.90), FadeIn(VGroup(len_title, len_rows), scale=0.95), run_time=1.0)
+            self.sync_to_word(["nesting", "nest"], fallback=3.50)
+            self.play(FadeOut(dc_fp), run_time=0.4)
+            self.play(FadeIn(len_title), FadeIn(len_rows[0]), run_time=0.55)
+            self.sync_to_word(["doubles", "double"], fallback=6.54)
+            self.play(LaggedStart(*[FadeIn(row) for row in len_rows[1:-1]], lag_ratio=0.66), run_time=2.35)
+            self.sync_to_word(["six", "6"], min_t=8, fallback=9.58)
+            self.play(FadeIn(len_rows[-1]), run_time=0.75)
 
         self.clear_stage(run_time=0.7)

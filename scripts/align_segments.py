@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
-"""Exact millisecond word-level aligner & audio QA auditor powered by faster-whisper.
+"""Estimate word timings with faster-whisper and apply take-specific listening corrections.
 
-Does three things in one pass over all 124 synthesized TTS WAVs:
+Does three things in one pass over the synthesized TTS WAVs:
 1. Transcribes every WAV with `faster-whisper` (`base.en`, `word_timestamps=True`)
    and saves word-level timestamps to `<tts-dir>/_words.json` (used by `CueScene`
    for exact word-synced Manim animations like `1-bit`, `2-bit`, `4-bit`!).
-2. Aligns EVERY multi-segment bilingual cue in `subtitles/en.json` to the EXACT
-   millisecond Charon starts speaking Segment 2's first word (with 60 ms visual lead),
-   eliminating early/late subtitle flips globally across all 69 split cues!
-3. Audits EVERY single WAV for acoustic edge clipping AND missing first/last spoken
-   words so zero swallowed syllables ever slip into the render!
+2. Aligns multi-segment bilingual cues in `subtitles/en.json`, with a small visual lead.
+3. Flags suspected acoustic edge clipping and missing first/last words for review.
 """
 
 from __future__ import annotations
@@ -18,12 +15,15 @@ import argparse
 import json
 import re
 import subprocess
+import sys
 import wave
 from pathlib import Path
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from src.word_marks import verified_timing
 
 # Expand common LaTeX / symbol tokens to likely Whisper spoken words for matching
 TEX_TO_WORDS = [
@@ -283,6 +283,7 @@ def main() -> None:
             lens = [max(4, len(tex_to_search_tokens(s.get("tex", "")))) for s in segs_list]
             tot_l = float(sum(lens))
             split_ratios: list[float] = []
+            overrides = verified_timing(c, wav_path).get("breaks", [])
             acc = 0.0
             notes: list[str] = []
             for k in range(len(segs_list) - 1):
@@ -294,10 +295,15 @@ def main() -> None:
                     fallback_ratio=acc,
                     dur=dur,
                 )
+                if len(overrides) == len(segs_list) - 1:
+                    flip_t = overrides[k]
+                    note = f"checked at {flip_t:.2f}s"
                 split_ratios.append(flip_t / dur)
                 notes.append(note)
                 aligned_count += 1
             bounds = [0.0] + split_ratios + [1.0]
+            if any(b <= a for a, b in zip(bounds, bounds[1:])):
+                raise ValueError(f"Review the order of subtitle splits for {cid}: {bounds}")
             for s, r0, r1 in zip(segs_list, bounds[:-1], bounds[1:]):
                 s["start_ratio"] = round(r0, 4)
                 s["end_ratio"] = round(r1, 4)

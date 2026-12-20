@@ -288,7 +288,7 @@ def plot_continuous_curve(
     y_clamp: Optional[Tuple[float, float]] = None,
     trim_edges: bool = True,
 ) -> VMobject:
-    """ALWAYS returns ONE single VMobject for smooth vertical in-place morphing with ZERO flat clamped shelves."""
+    """Sample a curve and clip every segment to the visible y window."""
     if x_min is None:
         x_min = float(ax.x_range[0])
     if x_max is None:
@@ -309,13 +309,7 @@ def plot_continuous_curve(
 
     xs = np.linspace(x_min, x_max, samples)
     ys = np.asarray(func(xs), dtype=float)
-    ys = np.nan_to_num(ys, nan=0.0, posinf=y_clamp[1], neginf=y_clamp[0])
-    ys = np.clip(ys, y_clamp[0], y_clamp[1])
-
-    pts = [ax.c2p(float(x), float(y)) for x, y in zip(xs, ys)]
-    curve = VMobject(color=color, stroke_width=stroke_width)
-    curve.set_points_as_corners(pts)
-    return curve
+    return make_sampled_curve(ax, xs, ys, color, stroke_width, y_clamp)
 
 
 def make_sampled_curve(
@@ -326,15 +320,40 @@ def make_sampled_curve(
     stroke_width: float = 3.0,
     y_bounds: Optional[Tuple[float, float]] = None,
 ) -> VMobject:
-    """Single-VMobject curve from pre-sampled (xs, ys) trajectory (e.g., Graphwar shot)."""
-    if y_bounds is None:
-        y_bounds = (float(ax.y_range[0]), float(ax.y_range[1]))
-    mask = np.isfinite(xs) & np.isfinite(ys) & (ys >= y_bounds[0]) & (ys <= y_bounds[1])
-    pts = [ax.c2p(float(x), float(y)) for x, y in zip(xs[mask], ys[mask])]
-    m = VMobject(color=color, stroke_width=stroke_width)
-    if len(pts) >= 2:
-        m.set_points_as_corners(pts)
-    return m
+    """Clip line segments, preserving gaps at NaNs and excursions beyond the axes.
+
+    Each visible run becomes a separate subpath of one VMobject. Clamping
+    individual y values would create long horizontal lines at the frame edges.
+    """
+    lo, hi = y_bounds if y_bounds is not None else ax.y_range[:2]
+    x, y = np.broadcast_arrays(np.asarray(xs, dtype=float), np.asarray(ys, dtype=float))
+    finite = np.isfinite(x) & np.isfinite(y)
+    visible = (finite[:-1] & finite[1:]
+               & (np.minimum(y[:-1], y[1:]) <= hi)
+               & (np.maximum(y[:-1], y[1:]) >= lo))
+    indices = np.flatnonzero(visible)
+    curve = VMobject(color=color, stroke_width=stroke_width)
+    # Linear coordinates in the (possibly shifted and anisotropic) axes.
+    origin = ax.c2p(0, 0)
+    dx, dy = ax.c2p(1, 0) - origin, ax.c2p(0, 1) - origin
+    for run in np.split(indices, np.flatnonzero(np.diff(indices) > 1) + 1):
+        if not run.size:
+            continue
+        # Even adjacent visible edges can belong to distinct subpaths if
+        # their common vertex is outside the frame (a narrow, tall peak).
+        cuts = np.flatnonzero((y[run[1:]] < lo) | (y[run[1:]] > hi)) + 1
+        for part in np.split(run, cuts):
+            sl = slice(part[0], part[-1] + 2)
+            xp, yp = x[sl].copy(), y[sl].copy()
+            for i, j in ((0, 1), (-1, -2)):
+                if not lo <= yp[i] <= hi:
+                    edge = lo if yp[i] < lo else hi
+                    xp[i] += (xp[j] - xp[i]) * (edge - yp[i]) / (yp[j] - yp[i])
+                    yp[i] = edge
+            pts = origin + xp[:, None] * dx + yp[:, None] * dy
+            curve.start_new_path(pts[0])
+            curve.add_points_as_corners(pts[1:])
+    return curve
 
 
 def plot_discontinuous_curve(
@@ -429,10 +448,10 @@ def make_graphwar_plane(
     ).move_to(ax)
 
     edge_lbls = VGroup(
-        serif(f"{int(x_range[0])}", font_size=19, color=GRAY_AXIS).next_to(ax.c2p(x_range[0], 0), LEFT, buff=0.12),
-        serif(f"{int(x_range[1])}", font_size=19, color=GRAY_AXIS).next_to(ax.c2p(x_range[1], 0), RIGHT, buff=0.12),
-        serif(f"{int(y_range[1])}", font_size=19, color=GRAY_AXIS).next_to(ax.c2p(0, y_range[1]), UP, buff=0.10),
-        serif(f"{int(y_range[0])}", font_size=19, color=GRAY_AXIS).next_to(ax.c2p(0, y_range[0]), DOWN, buff=0.10),
+        mtex(f"{x_range[0]:g}", font_size=19, color=GRAY_AXIS).next_to(ax.c2p(x_range[0], 0), LEFT, buff=0.12),
+        mtex(f"{x_range[1]:g}", font_size=19, color=GRAY_AXIS).next_to(ax.c2p(x_range[1], 0), RIGHT, buff=0.12),
+        mtex(f"{y_range[1]:g}", font_size=19, color=GRAY_AXIS).next_to(ax.c2p(0, y_range[1]), UP, buff=0.10),
+        mtex(f"{y_range[0]:g}", font_size=19, color=GRAY_AXIS).next_to(ax.c2p(0, y_range[0]), DOWN, buff=0.10),
     )
 
     obs_group = VGroup()
@@ -475,13 +494,13 @@ def make_graphwar_plane(
 
 def make_java_function_snippet(
     font_size: float = 13.5,
-    header: str = "Graphwar/Function.java  (optimize/Function)",
+    header: str = "GW I / Function.java (optimize/Function)",
 ) -> Tuple[VGroup, List[VMobject]]:
-    """Render the exact adaptive step-halving loop from the user's optimize/Function branch."""
+    """Render the condensed adaptive step-halving loop from the user's optimize/Function branch."""
     hdr = code_text(header, font_size=font_size + 1.5, color=GRAY_LIGHT)
     ul = Line(LEFT * 2.9, RIGHT * 2.9, color=GRAY_DIM, stroke_width=1.1)
 
-    # Exact lines from optimize/Function:src/Graphwar/Function.java (L269-299)
+    # Condensed from optimize/Function:src/Graphwar/Function.java (L307-331).
     raw_lines = [
         ("for (int i = 1; i < FUNC_MAX_STEPS; i++) {", "#9CDCEB"),
         ("  double tempStepSize = stepSize;", GRAY_LIGHT),

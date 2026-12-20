@@ -1,8 +1,8 @@
-# Narration Script (Pure English, Cue-Indexed for Standalone SRT, Manim LaTeX Subtitles & Future TTS)
+# Narration Script (Pure English, Cue-Indexed for Standalone SRT, Manim LaTeX Subtitles & TTS)
 
-> Synced 1-to-1 with `subtitles/en.json` and `with self.cue("<cue_id>"):` in `src/scenes/`.
-> Each cue in `subtitles/en.json` has both plain `text` (for `.srt` / YouTube CC / TTS) and
-> LaTeX `tex` (for `scripts/render_subtitles.py` transparent sans-serif + LaTeX math overlay).
+> The cue IDs match `subtitles/en.json` and the scene blocks in `src/scenes/`.
+> This transcript uses `text` for the English SRT. `spoken` controls TTS pronunciation.
+> `tex` and `zh` provide the English and Chinese overlays.
 
 ---
 
@@ -42,19 +42,19 @@
 - **`s02_09`**: What about a second trivial idea? Take a steep logistic sigmoid s(x) = 1 / (1 + e^(-Mx)).
 - **`s02_10`**: For large M, it behaves like a smooth unit step at zero.
 - **`s02_11`**: Since Graphwar's horizontal range is [-25, 25), we can just shift and add fifty-one of these steps together.
-- **`s02_12`**: The curve looks razor-sharp, has arbitrary precision, and runs smoothly in Graphwar.
+- **`s02_12`**: Away from the jumps, turning up M makes the steps as sharp and accurate as we like, while still running smoothly in Graphwar.
 - **`s02_13`**: There's just one fatal catch: typing all fifty-one exponentials produces a monster over a thousand characters long.
 - **`s02_14`**: After those initial attempts hit a wall, I asked the official Graphwar Discord server for help.
 - **`s02_15`**: Within hours, a member named Finnley came back with two remarkably clever answers.
 - **`s02_16`**: His first formula uses steep periodic sigmoids driven by sin(pi x) to switch between two shifted sine-squared curves, plus a small harmonic correction.
-- **`s02_17`**: At distance greater than 0.05 from the integers, its maximum error is around 0.02.
+- **`s02_17`**: At distance at least 0.05 from any integer, its maximum error peaks at just about 0.006.
 - **`s02_18`**: Then, just two hours later, he improved it by feeding tan into the sigmoids and blending two shifted branches,
-- **`s02_19`**: dropping the error down to about 0.0005 away from integers, while running smoothly in Graphwar.
+- **`s02_19`**: cutting the peak error in half to about 0.003 over that same range, while still firing cleanly in Graphwar.
 - **`s02_20`**: Both answers are vastly shorter than our trivial tries, yet they still feel a little mysterious. Is there a more direct mathematical path?
 
 ---
 
-## Chapter 3: The Arctangent Path (`s03_arctan_evolution.py`)
+## Chapter 3: The Arctangent Breakthrough (`s03_arctan_evolution.py`)
 
 - **`s03_01`**: Let's try a completely different route: consider the composition arctan(cot(x)).
 - **`s03_02`**: Start with cot(pi x) = 1 / tan(pi x), a periodic curve that drops from +infinity to -infinity on every unit interval.
@@ -79,96 +79,96 @@
 
 ---
 
-## Chapter 4: Eliminating Breakpoints (`s04_breakpoints_cot.py`)
+## Chapter 4: Breakpoints and Continuous Cotangent (`s04_breakpoints_cot.py`)
 
 - **`s04_01`**: We type our brand-new formula into Graphwar I and hit Fire...
 - **`s04_02`**: and the bullet vanishes mid-air the instant it hits the very first integer!
 - **`s04_03`**: To see why, let's look directly inside Graphwar I's Java source code.
-- **`s04_04`**: To trace a curve smoothly, Graphwar starts with a step size dx = 0.01 and checks the squared arc length dx^2 + dy^2.
-- **`s04_05`**: Whenever that distance exceeds 0.001, it repeatedly halves dx and recomputes the next point.
+- **`s04_04`**: To trace a curve smoothly, Graphwar starts with a horizontal step delta x = 0.01 and checks the squared distance between samples, (delta x)^2 + (delta y)^2.
+- **`s04_05`**: Whenever that squared distance exceeds 0.001, it repeatedly halves delta x and recomputes the next point.
 - **`s04_06`**: But if dx shrinks all the way down to 10^-5 and the step is still too large, Graphwar sets endFunc = true in normal mode and stops the shot.
-- **`s04_07`**: That imposes a hard geometric ceiling on slope: roughly sqrt(0.001) / 10^-5, or about 3,162.
-- **`s04_08`**: Our cotangent shoots to infinity at every integer, blowing straight past that ceiling.
+- **`s04_07`**: For a straight line, ten halvings bring delta x just under that limit, imposing a steepest drawable slope of roughly 3,200.
+- **`s04_08`**: Our staircase, however, jumps by nearly a full unit across every integer, so even the tiniest allowed step blows straight past that threshold.
 - **`s04_09`**: How do we tame cot(x) without breaking it away from integers? Start from the half-angle identity cot(x) = sin(2x) / (1 - cos(2x)).
 - **`s04_10`**: Now add a tiny positive constant epsilon to the denominator.
 - **`s04_11`**: Away from integers, 1 - cos(2 pi x) is far larger than epsilon, so the curve barely changes.
-- **`s04_12`**: Right at an integer, however, the denominator stays at epsilon instead of zero, replacing every infinite pole with a smooth finite peak.
+- **`s04_12`**: Right at each integer, the denominator stays at epsilon, so the curve crosses cleanly through zero while each infinite pole softens into a smooth finite peak.
 - **`s04_13`**: Watch the trade-off as we dial epsilon down: at 0.25 the steps are rounded; at 0.02 they sharpen nicely.
-- **`s04_14`**: At epsilon = 0.0001, the slope peaks near 20,000, smashing past 3,162 and dying in Graphwar I.
-- **`s04_15`**: Right around epsilon = 0.0007, the peak slope sits near 2,868, slipping just beneath Graphwar I's cutoff, while Graphwar II handles epsilon down to 10^-11.
+- **`s04_14`**: At epsilon = 0.0001, the integer slope climbs past 20,000, blowing right through that ceiling and stopping the shot in Graphwar I.
+- **`s04_15`**: At epsilon = 0.0007, the slope drops near 2,900, slipping safely under Graphwar I's cutoff, while Graphwar II's sampler handles epsilon down to 10^-11.
 - **`s04_16`**: Here it is running live inside Graphwar I, firing floor(2 sin(x)) cleanly across the arena.
-- **`s04_17`**: With that, both subquestions are solved. Still, composing floor(g(x)) forces you to retune epsilon each time and replace x five separate times.
+- **`s04_17`**: With that, both subquestions are solved. Still, composing floor(g(x)) often means retuning epsilon and replacing x in five separate places.
 
 ---
 
-## Chapter 5: The End? A Plot Twist (`s05_plot_twist.py`)
+## Chapter 5: The End? Plot Twist and Collapse to Four x's (`s05_plot_twist.py`)
 
 - **`s05_01`**: Just when it looked like the problem was finished, a playful detour changed everything.
 - **`s05_02`**: Using the identity arcsin(x) = arctan(x / sqrt(1 - x^2)), our Inigo Quilez formula instantly gives an approximation for arcsin too.
 - **`s05_03`**: Purely for fun, I plugged sin(x) into that arcsin approximation and fired this crisp triangle wave in Graphwar I.
 - **`s05_04`**: Finnley took one look at that screenshot and realized immediately that it yields a brand-new floor construction.
-- **`s05_05`**: Here is the geometric idea. Replace sin with cos to get phi(pi x) ≈ arcsin(cos(pi x)), a triangle wave alternating between slope +1 and slope -1.
+- **`s05_05`**: Here is the geometric idea. Swap sin for cos to get phi(pi x) approx arcsin(cos(pi x)), then divide by pi for a triangle wave alternating cleanly between slope -1 and +1.
 - **`s05_06`**: On every interval where sin(pi x) is positive, phi already slopes downward like our desired sawtooth.
 - **`s05_07`**: Where sin(pi x) is negative, it slopes upward, with the exact opposite sign.
 - **`s05_08`**: So multiply by a smooth sign wave: tanh((M/2) sin(pi x)) = 1 - 2 / (1 + e^(M sin(pi x))).
 - **`s05_09`**: Every upward leg flips upside down into a continuous sawtooth that glides smoothly through zero at every integer, with no epsilon tuning needed.
-- **`s05_10`**: Add x - 0.5, and we get a rock-solid floor function that composes safely in Graphwar I.
+- **`s05_10`**: Add x - 1/2, and our staircase snaps into place, effortlessly composing even floor(2 sin x) in Graphwar I with no epsilon tuning.
 - **`s05_11`**: The only drawback: written out directly, the expression was longer and contained x six separate times.
 - **`s05_12`**: Then Finnley spotted two trig identities that collapsed the entire expression.
 - **`s05_13`**: First, inside the bottom square root, cos^2 / (1 - cos^2) is simply cot^2(pi x) = 1 / tan^2(pi x). That drops us from six x's down to five.
 - **`s05_14`**: Second, since sin(pi x) equals sgn(sin(pi x)) times sqrt(1 - cos^2(pi x)), the remaining radical in the numerator simplifies to sgn(sin(pi x)) / tan(pi x).
-- **`s05_15`**: Replacing sgn(sin(pi x)) with the same smooth tanh factor squares the numerator and brings tan(pi x) cleanly outside the denominator,
-- **`s05_16`**: leaving just four occurrences of x: shorter than continuous cotangent, accurate to 0.000485, and requiring zero epsilon tuning.
+- **`s05_15`**: Replacing sgn(sin(pi x)) with that same smooth tanh factor squares the numerator and pulls tan(pi x) cleanly into the denominator,
+- **`s05_16`**: leaving just four occurrences of x, with no epsilon tuning at all. Set M = 500, stay at least 0.01 away from each integer, and the error stays under 0.0005.
 - **`s05_17`**: And here it is firing cleanly in both Graphwar I and Graphwar II: our undisputed normal-mode champion.
 
 ---
 
-## Chapter 6 (DLC 1): ODE Mode (`s06_dlc_ode.py`)
+## Chapter 6: DLC 1 (Differential Equations, y' and y'') (`s06_dlc_ode.py`)
 
-- **`s06_01`**: That wraps up normal mode, but Graphwar hides two more game modes, and mathematics offers three extra ways to build floor(x).
-- **`s06_02`**: First DLC: differential equation mode, where you specify y' or y'' and Graphwar integrates your shot forward with 4th-order Runge-Kutta.
+- **`s06_01`**: That wraps up normal mode, yet mathematics still offers three completely different ways to build floor(x).
+- **`s06_02`**: First DLC: differential equations. Both games support y', while only Graphwar I adds y'', integrating your shot forward with 4th-order Runge-Kutta.
 - **`s06_03`**: In y' mode, what is the derivative of a staircase? Zero everywhere between integers, and a unit Dirac delta spike at every integer.
-- **`s06_04`**: Recall how the Dirac delta composes with a function psi(x): it places a spike at every root r, scaled by 1 / |psi'(r)|.
+- **`s06_04`**: Recall how the Dirac delta composes with a function psi(x) whose roots are all simple: it places a spike at every root r, weighted by 1 / |psi'(r)|.
 - **`s06_05`**: Set psi(x) = sin(pi x). Its roots are all integers k, where |psi'(k)| = pi, so multiplying by pi gives a unit spike at every integer.
 - **`s06_06`**: Integrate from x0, and every time the bullet crosses an integer, y jumps up by 1, reproducing floor(x) up to the starting vertical shift.
-- **`s06_07`**: Replace delta with any smooth narrow kernel of width a. First, a Gaussian bell curve.
-- **`s06_08`**: Swap in a Lorentzian kernel, and the entire floor equation shrinks to y' = a / (sin(pi x)^2 + a^2): just eighteen characters!
+- **`s06_07`**: Replace each delta with any smooth, narrow kernel of unit area. First up, a Gaussian bell curve.
+- **`s06_08`**: Swap in a Lorentzian kernel, and the entire floor equation shrinks to y' = a / (sin^2(pi x) + a^2): just an 18-character template, where setting a = 0.01 fires straight across the map.
 - **`s06_09`**: Hyperbolic secant squared and a smooth rectangular box work just as cleanly.
-- **`s06_10`**: Look back at Function.java: endFunc = true only fires in normal mode, so ODE mode never kills steep slopes, letting both kernels draw razor-sharp staircases in Graphwar I.
+- **`s06_10`**: Look back at Function.java: that steepness cutoff only fires in normal mode, leaving ODE mode free to integrate both kernels into razor-sharp staircases in Graphwar I.
 - **`s06_11`**: What about second-order y'' mode? Simply differentiate the spike train into positive-negative dipoles: y'' = pi^2 cos(pi x) delta'(sin(pi x)).
 - **`s06_12`**: Integrating once recovers our spike train, plus the initial slope tan(theta) set by your launch angle.
 - **`s06_13`**: Aim upward or downward, and the entire staircase tilts by tan(theta); aim flat at 0 degrees, and a level floor staircase reappears.
 
 ---
 
-## Chapter 7 (DLC 2): Fixed-Point Iteration (`s07_dlc_fixed_points.py`)
+## Chapter 7: DLC 2 (Fixed-Point Iteration) (`s07_dlc_fixed_points.py`)
 
 - **`s07_01`**: Second DLC: what if we ban divisions, tangents, and exponentials altogether, and use only a single sine function?
 - **`s07_02`**: Look at the iterated map f(u) = u - sin(u), whose derivative is 1 - cos(u).
 - **`s07_03`**: At even multiples 2k pi, the slope is zero. That makes them superattracting fixed points with fast cubic convergence d_{k+1} ≈ d_k^3 / 6.
 - **`s07_04`**: At odd multiples (2k - 1) pi, the slope is 2. Those are repelling fixed points that push every nearby point away toward the nearest 2k pi.
-- **`s07_05`**: Rescale to unit steps with g_M(x) = f^M(2 pi (x - 1/2)) / (2 pi) and watch iteration after iteration flatten the curve onto floor(x).
+- **`s07_05`**: Rescale to unit steps with g_M(x) = f^(∘M)(2 pi (x - 1/2)) / (2 pi) and watch iteration after iteration flatten the curve onto floor(x).
 - **`s07_06`**: Right at each integer, the starting value hits a repelling fixed point and never moves, staying pinned at half-integers floor(x) - 1/2.
-- **`s07_07`**: The catch is purely practical: nesting f inside itself doubles the formula's length every step, passing 1,300 characters by M = 6.
+- **`s07_07`**: The catch is purely practical: nesting f inside itself nearly doubles the formula's length every step, reaching almost 1,300 characters by M = 6.
 
 ---
 
-## Chapter 8 (DLC 3): Rademacher Binary Series (`s08_dlc_rademacher.py`)
+## Chapter 8: DLC 3 (Rademacher Binary Waves) (`s08_dlc_rademacher.py`)
 
 - **`s08_01`**: Our final DLC borrows an idea straight from computer science: representing integers in binary.
 - **`s08_02`**: Using smooth Rademacher square waves t_k(x) of height 2^k and period 2^(k+1), each term encodes a single binary bit.
-- **`s08_03`**: Start with the 1-bit wave t0, add the 2-bit wave t1, and add the 4-bit wave t2. Their sum locks straight onto floor(x) from 0 to 7.
+- **`s08_03`**: Start with the 1-bit wave t_0, add the 2-bit wave t_1, and add the 4-bit wave t_2. Inside every step from 0 through 7, their sum snaps right onto floor(x).
 - **`s08_04`**: With just six terms (k = 0 to 5) shifted by 32, we cover [-32, 32), the entire Graphwar battlefield.
 - **`s08_05`**: Wait: look closely at the exponent. Why does t_k have an extra factor of 2^k multiplying M?
 - **`s08_06`**: Try leaving it out. At x = 0, the 32-bit jumps up while the five smaller bits drop down, producing massive spikes across the graph.
 - **`s08_07`**: Why? Without 2^k, higher bits transition 2^k times more slowly, so their wide upward rise fails to cancel the narrow downward drops of smaller bits.
-- **`s08_08`**: Multiply each exponent by 2^k, and both the jump height and transition speed scale by 2^k, keeping the transition width L identical for every bit.
-- **`s08_09`**: Now the opposite jumps match perfectly and cancel out, turning chaotic spikes into crisp staircases in both Graphwar I and Graphwar II.
+- **`s08_08`**: Multiply each exponent by 2^k, and both the jump height and center slope magnitude scale by 2^k, giving every bit the exact same local transition width.
+- **`s08_09`**: Watch the carry from 3 to 4: the lower bits drop by 1 and 2 while the third rises by 4, cancelling to first order into a single unit step and firing crisp staircases in both Graphwar I and Graphwar II.
 
 ---
 
-## Chapter 9: Grand Comparison and Credits (`s09_outro_summary.py`)
+## Chapter 9: Grand Comparison and Outro (`s09_outro_summary.py`)
 
 - **`s09_01`**: One simple staircase, eight wildly different mathematical worlds: from Fourier waves and Inigo Quilez's arctan to Dirac deltas, cubic fixed points, and binary bits.
-- **`s09_02`**: If you actually want to fire floor(x) in a match, two champions stand above the rest: our four-x tanh^2/tan formula in normal mode, and the 18-character Lorentzian in y' mode.
+- **`s09_02`**: If you actually want to fire floor(x) in a match, two champions stand above the rest: in normal mode, our four-x formula, and in first-order mode, the Lorentzian with a = 0.01.
 - **`s09_03`**: Huge thanks to Finnley, Inigo Quilez, and the Graphwar Discord community for making this journey so much fun. Thanks for watching!
