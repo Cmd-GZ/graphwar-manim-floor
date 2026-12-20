@@ -370,11 +370,11 @@ class S06DlcOde(CueScene):
 
         with self.cue("s06_10"):
             self.play(FadeIn(code_block), Create(mid_div), run_time=0.9)
-            self.sync_to_word(["only"], fallback=3.86, lead=0.25)
+            self.sync_to_word(["only"], fallback=4.30, lead=0.25)
             self.play(Create(hl_ode), run_time=0.72)
-            self.sync_to_word(["ode"], fallback=6.24, lead=0.32)
+            self.sync_to_word(["ode"], fallback=7.05, lead=0.32)
             self.play(FadeIn(ode_note), run_time=0.64)
-            self.sync_to_word(["both"], fallback=8.23, lead=0.50)
+            self.sync_to_word(["both"], fallback=9.00, lead=0.50)
             self.play(FadeIn(g_shot), FadeIn(l_shot), run_time=1.0)
 
         self.clear_stage(run_time=0.6)

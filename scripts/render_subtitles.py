@@ -107,7 +107,15 @@ def _render_single_overlay(
         if sub_group.height > 1.24:
             sub_group.scale_to_fit_height(1.24)
     else:
-        en_wrapped = r"\parbox{12.2cm}{\centering " + primary_tex + "}"
+        # Standard \centering uses infinitely stretchable margins, so TeX
+        # sees no cost in leaving one word on the last line. Finite, equal
+        # margins favor balanced lines. Keep word spacing and inline math intact.
+        en_wrapped = (
+            r"\parbox{13.6cm}{\centering"
+            r"\leftskip=0pt plus .2\linewidth\rightskip=\leftskip"
+            r"\spaceskip=\fontdimen2\font\relpenalty=10000\binoppenalty=10000"
+            r"\pretolerance=10000\hbadness=10000 " + primary_tex + "}"
+        )
         en_mob = Tex(en_wrapped, tex_template=tpl, font_size=27.5, color="#F5F5F5")
         if en_mob.width > 12.8:
             en_mob.scale_to_fit_width(12.8)
@@ -178,11 +186,12 @@ def render_items_pngs(
     )
     rendered: dict[str, Path] = {"_blank": blank_path}
 
+    layout_version = "v3" if mode == "en" else "v2"
     for idx, it in enumerate(items, start=1):
         sid = it["id"]
         primary = it["primary"]
         secondary = it["secondary"]
-        cache_key = f"{mode}_v2|{width}x{height}|{primary}|{secondary}"
+        cache_key = f"{mode}_{layout_version}|{width}x{height}|{primary}|{secondary}"
         out_png = out_dir / f"{sid}.png"
 
         if out_png.exists() and manifest.get(sid) == cache_key:

@@ -1649,17 +1649,28 @@
           "zh": "再加上 $x - \\tfrac{1}{2}$，阶梯瞬间成形，",
           "tex": "Add $x - \\tfrac{1}{2}$, and our staircase snaps into place,",
           "start_ratio": 0.0,
-          "end_ratio": 0.4152,
+          "end_ratio": 0.426766,
           "text": "Add x - 1/2, and our staircase snaps into place,"
         },
         {
           "zh": "即便复合 $\\lfloor 2\\sin x \\rfloor$，也能在 Graphwar I 里免调 $\\varepsilon$ 顺畅跑通。",
           "tex": "effortlessly composing even $\\lfloor 2\\sin x \\rfloor$ in Graphwar I with no $\\varepsilon$ tuning.",
-          "start_ratio": 0.4152,
+          "start_ratio": 0.426766,
           "end_ratio": 1.0,
           "text": "effortlessly composing even floor(2 sin x) in Graphwar I with no epsilon tuning."
         }
-      ]
+      ],
+      "timing": {
+        "sha256": "074c50e6d99695b79ed0332bc69aac448526a29f71d2d371e0d1f9a9be78cde2",
+        "words": {
+          "staircase": 2.63,
+          "floor": 6.44
+        },
+        "breaks": [
+          4.8
+        ],
+        "caption_in": 0.0
+      }
     },
     {
       "id": "s05_11",
@@ -1824,7 +1835,15 @@
       "tex": "And here it is firing cleanly in both Graphwar I and Graphwar II: our undisputed normal-mode champion.",
       "pause": 1.3,
       "spoken": "And here it is firing cleanly in both Graph War One and Graph War Two: our undisputed normal-mode champion.",
-      "zh": "它在 Graphwar 一代和二代中均完美运行：当之无愧的普通模式冠军。"
+      "zh": "它在 Graphwar 一代和二代中均完美运行：当之无愧的普通模式冠军。",
+      "timing": {
+        "sha256": "fe34969dfe502ff4852dd348689608dbbe79f0bbd69995204de6d84dd14a3e95",
+        "words": {
+          "here": 0.39,
+          "both": 2.69
+        },
+        "caption_in": 0.0
+      }
     }
   ],
   "s06_dlc_ode": [
@@ -2098,16 +2117,28 @@
           "zh": "回到 \\texttt{Function.java}：那道陡坡截断只在普通模式触发，",
           "tex": "Look back at \\texttt{Function.java}: that steepness cutoff only fires in normal mode,",
           "start_ratio": 0.0,
-          "end_ratio": 0.5005,
+          "end_ratio": 0.5058,
           "text": "Look back at Function.java: that steepness cutoff only fires in normal mode,"
         },
         {
           "zh": "让 ODE 模式得以在 Graphwar I 中把两种核都积分出锋利阶梯。",
           "tex": "leaving ODE mode free to integrate both kernels into razor-sharp staircases in Graphwar I.",
-          "start_ratio": 0.5005,
+          "start_ratio": 0.5058,
           "end_ratio": 1.0
         }
-      ]
+      ],
+      "timing": {
+        "sha256": "8aad88202c10fc6a427e4d3855ee57e0d56c3db2c5bb068a673fe934e28ac416",
+        "words": {
+          "only": 4.3,
+          "ode": 7.05,
+          "both": 9.0
+        },
+        "breaks": [
+          6.62
+        ],
+        "caption_in": 0.0
+      }
     },
     {
       "id": "s06_11",

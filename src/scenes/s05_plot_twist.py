@@ -229,9 +229,9 @@ class S05PlotTwist(CueScene):
         with self.cue("s05_10"):
             self.play(FadeOut(zero_dots), local_match(prod_eq, floor_eq),
                       UpdateFromAlphaFunc(phi_curve, add_diagonal), run_time=1.9)
-            self.sync_to_word(["staircase", "snaps"], fallback=2.80, lead=0.02)
+            self.sync_to_word(["staircase", "snaps"], fallback=2.63, lead=0.02)
             self.play(Create(exact_ref), run_time=0.85)
-            self.sync_to_word(["floor"], min_t=4.0, fallback=7.24, lead=0.65)
+            self.sync_to_word(["floor"], min_t=4.0, fallback=6.44, lead=0.65)
             self.play(FadeOut(exact_ref), FadeOut(floor_eq), FadeOut(m_label), FadeOut(phi_curve), run_time=0.52)
             self.play(FadeIn(example), Transform(ax, comp_ax), Transform(grid, comp_grid), run_time=0.55)
             self.play(Create(composed), run_time=1.2)
@@ -380,9 +380,9 @@ class S05PlotTwist(CueScene):
             code_mob.scale_to_fit_width(12.6)
 
         with self.cue("s05_17"):
-            self.sync_to_word(["here"], fallback=1.02, lead=0.55)
-            self.play(FadeIn(gw1_win), FadeIn(gw2_win), run_time=1.1)
-            self.sync_to_word(["both"], fallback=2.86, lead=0.42)
+            self.sync_to_word(["here"], fallback=0.39, lead=0.39)
+            self.play(FadeIn(gw1_win), FadeIn(gw2_win), run_time=0.78)
+            self.sync_to_word(["both"], fallback=2.69, lead=0.42)
             self.play(FadeIn(code_mob), run_time=0.84)
 
         self.clear_stage(run_time=0.7)
