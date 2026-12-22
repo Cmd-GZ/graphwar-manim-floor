@@ -5,8 +5,6 @@ Design rules:
 - LaTeX Computer Modern serif (`Tex` / `MathTex`) for headings & labels.
 - Authentic 3B1B NumberPlane gridlines aligned STRICTLY to multiples of step (with subtle
   half-step minor subdivisions) and strict 1:1 equal aspect ratio by default.
-- Single-VMobject continuous curve plotting so `Transform` always morphs vertices
-  smoothly in place without ever shrinking or splitting submobjects.
 - Exact 1:1 isotropic aspect ratio for Graphwar arenas so drawn obstacle circles
   match mathematical collision geometry pixel-for-pixel.
 """
@@ -14,6 +12,7 @@ Design rules:
 from __future__ import annotations
 
 import math
+from pathlib import Path
 from typing import Callable, Iterable, List, Optional, Sequence, Tuple
 import numpy as np
 
@@ -35,8 +34,8 @@ from manim import (
     VMobject,
 )
 
+from .project import active_project
 from .style import (
-    ASSETS_CROPS_DIR,
     BG_COLOR,
     BLUE,
     GOLD,
@@ -82,13 +81,18 @@ def make_section_heading(title: str, y: float = 3.35, color: str = WHITE, line_w
 
 
 def make_screenshot(
-    crop_filename: str,
+    crop_filename: str | Path,
     caption: str = "",
     max_width: float = 8.5,
     max_height: float = 4.2,
+    crops_dir: Optional[Path] = None,
 ) -> Group:
     """Minimal 3B1B image frame: razor-sharp thin light border, zero cards or pills."""
-    img = ImageMobject(str(ASSETS_CROPS_DIR / crop_filename))
+    p = Path(crop_filename)
+    if not p.is_absolute():
+        base = crops_dir if crops_dir is not None else active_project().crops_dir
+        p = base / p
+    img = ImageMobject(str(p))
     scale = min(max_width / img.width, max_height / img.height)
     img.scale(scale)
     border = Rectangle(
@@ -132,12 +136,7 @@ def make_axes(
     font_size: float = 20,
     num_decimal_places: int = 0,
 ) -> Axes:
-    """Authentic 3B1B coordinate axes: exact 1:1 isotropic units by default and origin-aligned ticks!
-
-    When `equal_aspect=True` (default), `x_length` and `y_length` act as bounding box maxima,
-    computing `unit = min(x_length / x_span, y_length / y_span)` so 1 unit in x == 1 unit in y!
-    Pass `equal_aspect=False` ONLY for deliberately stretched plots (magnified error, spikes, dipoles).
-    """
+    """Authentic 3B1B coordinate axes: exact 1:1 isotropic units by default and origin-aligned ticks!"""
     xmin, xmax, xstep = float(x_range[0]), float(x_range[1]), float(x_range[2])
     ymin, ymax, ystep = float(y_range[0]), float(y_range[1]), float(y_range[2])
     x_span = max(xmax - xmin, 1e-6)
@@ -183,8 +182,6 @@ def make_axes(
             "decimal_number_config": {"num_decimal_places": num_decimal_places, "color": GRAY_AXIS},
         },
     )
-    # Fix tick marks so they also sit strictly at origin-aligned multiples (not starting at xmin!)
-    # Manim's NumberLine places ticks starting at x_min unless tick_range is aligned; ensure clean look:
     ax.x_axis.ticks.set_opacity(0.65)
     ax.y_axis.ticks.set_opacity(0.65)
     return ax
@@ -199,7 +196,6 @@ def make_blue_grid(
     major_opacity: float = 0.60,
     minor_opacity: float = 0.36,
     show_minor: bool = True,
-    # Backwards-compatible kwargs
     color: Optional[str] = None,
     stroke_width: Optional[float] = None,
 ) -> VGroup:
@@ -217,7 +213,6 @@ def make_blue_grid(
 
     if show_minor:
         for x in _step_multiples(xmin, xmax, xstep * 0.5, skip_zero=True):
-            # Only draw half-steps that are NOT already major steps
             if abs((x / xstep) - round(x / xstep)) > 1e-4:
                 ln = Line(ax.c2p(x, ymin), ax.c2p(x, ymax), color=minor_color, stroke_width=minor_width)
                 ln.set_stroke(opacity=minor_opacity)
@@ -320,27 +315,23 @@ def make_sampled_curve(
     stroke_width: float = 3.0,
     y_bounds: Optional[Tuple[float, float]] = None,
 ) -> VMobject:
-    """Clip line segments, preserving gaps at NaNs and excursions beyond the axes.
-
-    Each visible run becomes a separate subpath of one VMobject. Clamping
-    individual y values would create long horizontal lines at the frame edges.
-    """
+    """Clip line segments, preserving gaps at NaNs and excursions beyond the axes."""
     lo, hi = y_bounds if y_bounds is not None else ax.y_range[:2]
     x, y = np.broadcast_arrays(np.asarray(xs, dtype=float), np.asarray(ys, dtype=float))
     finite = np.isfinite(x) & np.isfinite(y)
-    visible = (finite[:-1] & finite[1:]
-               & (np.minimum(y[:-1], y[1:]) <= hi)
-               & (np.maximum(y[:-1], y[1:]) >= lo))
+    visible = (
+        finite[:-1]
+        & finite[1:]
+        & (np.minimum(y[:-1], y[1:]) <= hi)
+        & (np.maximum(y[:-1], y[1:]) >= lo)
+    )
     indices = np.flatnonzero(visible)
     curve = VMobject(color=color, stroke_width=stroke_width)
-    # Linear coordinates in the (possibly shifted and anisotropic) axes.
     origin = ax.c2p(0, 0)
     dx, dy = ax.c2p(1, 0) - origin, ax.c2p(0, 1) - origin
     for run in np.split(indices, np.flatnonzero(np.diff(indices) > 1) + 1):
         if not run.size:
             continue
-        # Even adjacent visible edges can belong to distinct subpaths if
-        # their common vertex is outside the frame (a narrow, tall peak).
         cuts = np.flatnonzero((y[run[1:]] < lo) | (y[run[1:]] > hi)) + 1
         for part in np.split(run, cuts):
             sl = slice(part[0], part[-1] + 2)
@@ -496,11 +487,10 @@ def make_java_function_snippet(
     font_size: float = 13.5,
     header: str = "GW I / Function.java (optimize/Function)",
 ) -> Tuple[VGroup, List[VMobject]]:
-    """Render the condensed adaptive step-halving loop from the user's optimize/Function branch."""
+    """Render the condensed adaptive step-halving loop from Graphwar I's optimize/Function branch."""
     hdr = code_text(header, font_size=font_size + 1.5, color=GRAY_LIGHT)
     ul = Line(LEFT * 2.9, RIGHT * 2.9, color=GRAY_DIM, stroke_width=1.1)
 
-    # Condensed from optimize/Function:src/Graphwar/Function.java (L307-331).
     raw_lines = [
         ("for (int i = 1; i < FUNC_MAX_STEPS; i++) {", "#9CDCEB"),
         ("  double tempStepSize = stepSize;", GRAY_LIGHT),

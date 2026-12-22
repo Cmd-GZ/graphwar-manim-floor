@@ -25,7 +25,8 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from scripts.build_srt import QUALITY_DIRS, SCENE_META, caption_pages, probe_duration
+from scripts.build_srt import caption_pages, probe_duration
+from shared.project import VideoProject, add_video_arg, load_project
 
 RES_MAP = {
     "l": (854, 480, 15),
@@ -75,7 +76,7 @@ def _render_single_overlay(
     out_png: Path,
 ) -> None:
     from manim import Camera, DOWN, Rectangle, Tex, VGroup, config
-    from src.style import SUBTITLE_Y
+    from shared.style import SUBTITLE_Y
 
     config.pixel_width = width
     config.pixel_height = height
@@ -233,6 +234,7 @@ def composite_subtitles(
     out_mp4: Path,
     fps: int,
     chunk_seconds: int = 0,
+    parts_dir: Path | None = None,
 ) -> None:
     """Burn the captions, optionally resuming from complete video-only pieces."""
     if chunk_seconds < 0:
@@ -254,7 +256,10 @@ def composite_subtitles(
         pages.append((png_map[sid], start, end))
         cursor = end
 
-    work = ROOT / "build" / "subtitle_parts" / out_mp4.stem if chunk_seconds else out_mp4.parent
+    if chunk_seconds:
+        work = parts_dir if parts_dir is not None else (ROOT / "build" / "subtitle_parts" / out_mp4.stem)
+    else:
+        work = out_mp4.parent
     work.mkdir(parents=True, exist_ok=True)
     master_key = _video_key(base_mp4) if chunk_seconds else ""
     ffmpeg = ["ffmpeg", "-y", "-v", "warning", "-xerror"]
@@ -338,20 +343,31 @@ def composite_subtitles(
     print(f"Composited Manim LaTeX subtitles onto: {out_mp4}")
 
 
-def run_bilingual_preview(out_dir: Path, quality: str = "l", subtitles: Path = ROOT / "subtitles/en.json") -> None:
-    """Show the actual last caption during the error estimate and the ODE integral."""
+def run_bilingual_preview(
+    proj: VideoProject,
+    out_dir: Path,
+    quality: str = "l",
+    subtitles: Path | None = None,
+) -> None:
+    """Spot-check 1080p bilingual subtitle layout on representative cues."""
     out_dir.mkdir(parents=True, exist_ok=True)
     tpl = _make_bilingual_template()
-    book = json.loads(subtitles.read_text(encoding="utf-8"))
-    scenes = {sid: (stem, cls) for sid, stem, cls in SCENE_META}
+    sub_path = subtitles or proj.subtitles_path
+    book = json.loads(sub_path.read_text(encoding="utf-8"))
+    scenes = {s.id: s for s in proj.scenes}
+
+    preview_ids = list(proj.preview_cues)
+    if not preview_ids:
+        all_ids = [c["id"] for chapter in book.values() if isinstance(chapter, list) for c in chapter]
+        preview_ids = all_ids[:2]
 
     # Cue-local positions survive a change of narration or chapter length.
-    for cid in ("s03_12", "s06_06"):
-        stem, cls = scenes[cid[:3]]
-        src_mp4 = ROOT / "media/videos" / stem / QUALITY_DIRS[quality] / f"{cls}.mp4"
-        log = json.loads((ROOT / "build/cues" / f"{stem}.json").read_text(encoding="utf-8"))
+    for cid in preview_ids:
+        spec = scenes[cid.split("_", 1)[0]]
+        src_mp4 = proj.scene_video_path(spec, quality)
+        log = json.loads(proj.scene_cue_log(spec).read_text(encoding="utf-8"))
         cue = next(c for c in log if c["id"] == cid)
-        entry = next(c for c in book[stem] if c["id"] == cid)
+        entry = next(c for c in book[spec.stem] if c["id"] == cid)
         _, page, start, end = caption_pages(entry, cue["start"], cue["end"], cue.get("speech_duration"))[-1]
         ts = start + 0.80 * (end - start)
         zh_tex, en_tex = page["zh"], page.get("tex") or page["text"]
@@ -381,29 +397,32 @@ def run_bilingual_preview(out_dir: Path, quality: str = "l", subtitles: Path = R
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Render independent Manim LaTeX subtitles & composite onto video.")
-    parser.add_argument("targets", nargs="*", help="Optional scene IDs like s01 s02 (empty = all 9)")
+    add_video_arg(parser)
+    parser.add_argument("targets", nargs="*", help="Optional scene IDs like s01 s02 (empty = all)")
     parser.add_argument("-q", "--quality", choices=["l", "m", "h", "k"], default="l")
     parser.add_argument("--mode", choices=["en", "bilingual"], default="en")
-    parser.add_argument("--subtitles-json", type=Path, default=ROOT / "subtitles" / "en.json")
+    parser.add_argument("--subtitles-json", type=Path, default=None)
     parser.add_argument("--base-mp4", type=Path, default=None, help="Clean subtitle-free base MP4")
     parser.add_argument("-o", "--out", type=Path, default=None, help="Output composited MP4 with Manim LaTeX subtitles")
     parser.add_argument("--chunk-seconds", type=int, default=0,
                         help="Cache video-only pieces for resumable encoding (0 = single pass)")
-    parser.add_argument("--preview-bilingual", action="store_true", help="Render 2 full 1080p bilingual preview stills")
+    parser.add_argument("--preview-bilingual", action="store_true", help="Render 1080p bilingual preview stills")
     args = parser.parse_args()
 
+    proj = load_project(args.video)
+    subtitles_json = args.subtitles_json or proj.subtitles_path
+
     if args.preview_bilingual:
-        run_bilingual_preview(ROOT / "outputs" / "bilingual_preview", args.quality, args.subtitles_json)
+        run_bilingual_preview(proj, proj.outputs_dir / "bilingual_preview", args.quality, subtitles_json)
         return
 
     if not args.base_mp4 or not args.out:
         parser.error("--base-mp4 and -o/--out are required unless --preview-bilingual is set.")
 
     width, height, fps = RES_MAP[args.quality]
-    qdir = QUALITY_DIRS[args.quality]
-    selected = [m for m in SCENE_META if not args.targets or m[0] in args.targets]
+    selected = proj.select_scenes(args.targets)
 
-    sub_data = json.loads(args.subtitles_json.read_text(encoding="utf-8"))
+    sub_data = json.loads(subtitles_json.read_text(encoding="utf-8"))
     cues_by_id: dict[str, dict] = {}
     for _, items_list in sub_data.items():
         if isinstance(items_list, list):
@@ -413,9 +432,9 @@ def main() -> None:
     raw_timeline: list[tuple[str, float, float, float | None]] = []
     caption_starts = {}
     offset = 0.0
-    for sid, stem, cls_name in selected:
-        mp4 = ROOT / "media" / "videos" / stem / qdir / f"{cls_name}.mp4"
-        cue_file = ROOT / "build" / "cues" / f"{stem}.json"
+    for spec in selected:
+        mp4 = proj.scene_video_path(spec, args.quality)
+        cue_file = proj.scene_cue_log(spec)
         if not mp4.exists() or not cue_file.exists():
             raise FileNotFoundError(f"Missing {mp4} or {cue_file}")
         for c in json.loads(cue_file.read_text(encoding="utf-8")):
@@ -432,9 +451,18 @@ def main() -> None:
 
     items, expanded_tl = expand_items_and_timeline(cues_by_id, raw_timeline, args.mode)
     expanded_tl = [(sid, caption_starts.get(sid, start), end) for sid, start, end in expanded_tl]
-    png_dir = ROOT / "build" / f"subtitle_pngs_{args.mode}_{width}x{height}"
+    png_dir = proj.build_dir / f"subtitle_pngs_{args.mode}_{width}x{height}"
     png_map = render_items_pngs(items, png_dir, width, height, mode=args.mode)
-    composite_subtitles(args.base_mp4, expanded_tl, offset, png_map, args.out, fps, args.chunk_seconds)
+    composite_subtitles(
+        args.base_mp4,
+        expanded_tl,
+        offset,
+        png_map,
+        args.out,
+        fps,
+        args.chunk_seconds,
+        parts_dir=proj.subtitle_parts_dir / args.out.stem,
+    )
 
 
 if __name__ == "__main__":

@@ -1,0 +1,58 @@
+{
+  "slug": "floor",
+  "title": "Constructing floor(x) in Graphwar",
+  "voice": "Charon",
+  "subtitles": "subtitles/en.json",
+  "tracks": "tracks.json",
+  "preview_cues": [
+    "s03_12",
+    "s06_06"
+  ],
+  "scenes": [
+    {
+      "id": "s01",
+      "file": "scenes/s01_intro.py",
+      "class": "S01Intro"
+    },
+    {
+      "id": "s02",
+      "file": "scenes/s02_trivial_finnley.py",
+      "class": "S02TrivialAndFinnley"
+    },
+    {
+      "id": "s03",
+      "file": "scenes/s03_arctan_evolution.py",
+      "class": "S03ArctanEvolution"
+    },
+    {
+      "id": "s04",
+      "file": "scenes/s04_breakpoints_cot.py",
+      "class": "S04BreakpointsCot"
+    },
+    {
+      "id": "s05",
+      "file": "scenes/s05_plot_twist.py",
+      "class": "S05PlotTwist"
+    },
+    {
+      "id": "s06",
+      "file": "scenes/s06_dlc_ode.py",
+      "class": "S06DlcOde"
+    },
+    {
+      "id": "s07",
+      "file": "scenes/s07_dlc_fixed_points.py",
+      "class": "S07DlcFixedPoints"
+    },
+    {
+      "id": "s08",
+      "file": "scenes/s08_dlc_rademacher.py",
+      "class": "S08DlcRademacher"
+    },
+    {
+      "id": "s09",
+      "file": "scenes/s09_outro_summary.py",
+      "class": "S09OutroSummary"
+    }
+  ]
+}

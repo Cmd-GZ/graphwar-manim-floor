@@ -23,7 +23,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from src.word_marks import verified_timing
+from shared.project import add_video_arg, load_project
+from shared.word_marks import verified_timing
 
 # Expand common LaTeX / symbol tokens to likely Whisper spoken words for matching
 TEX_TO_WORDS = [
@@ -207,16 +208,22 @@ def audit_wav_edges(wav_path: Path) -> tuple[float, float]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Word-level align bilingual splits & audit all TTS WAVs.")
-    ap.add_argument("--subtitles", type=Path, default=ROOT / "subtitles" / "en.json")
-    ap.add_argument("--tts-dir", type=Path, default=ROOT / "build" / "tts_audio" / "charon")
+    add_video_arg(ap)
+    ap.add_argument("--subtitles", type=Path, default=None)
+    ap.add_argument("--tts-dir", type=Path, default=None)
     ap.add_argument("--model-size", default="base.en", help="faster-whisper model (default: base.en)")
     ap.add_argument("--force", action="store_true", help="Re-run Whisper even if _words.json cache matches")
     args = ap.parse_args()
 
     from faster_whisper import WhisperModel
 
-    data = json.loads(args.subtitles.read_text(encoding="utf-8"))
-    words_cache_path = args.tts_dir / "_words.json"
+    proj = load_project(args.video)
+    subtitles_path = args.subtitles or proj.subtitles_path
+    tts_dir = args.tts_dir or proj.tts_dir
+    preview_set = set(proj.preview_cues)
+
+    data = json.loads(subtitles_path.read_text(encoding="utf-8"))
+    words_cache_path = tts_dir / "_words.json"
     words_cache: dict[str, dict] = (
         json.loads(words_cache_path.read_text(encoding="utf-8"))
         if (words_cache_path.is_file() and not args.force)
@@ -232,7 +239,7 @@ def main() -> None:
 
     for idx, c in enumerate(cues, start=1):
         cid = c["id"]
-        wav_path = args.tts_dir / f"{cid}.wav"
+        wav_path = tts_dir / f"{cid}.wav"
         if not wav_path.is_file():
             continue
 
@@ -307,14 +314,14 @@ def main() -> None:
             for s, r0, r1 in zip(segs_list, bounds[:-1], bounds[1:]):
                 s["start_ratio"] = round(r0, 4)
                 s["end_ratio"] = round(r1, 4)
-            if cid in ("s01_04", "s01_12", "s03_05", "s08_03"):
+            if cid in preview_set:
                 print(f"  [check {cid}] dur={dur:.2f}s -> splits={[round(r,3) for r in split_ratios]} {notes}", flush=True)
 
     words_cache_path.write_text(json.dumps(words_cache, indent=2, ensure_ascii=False), encoding="utf-8")
-    args.subtitles.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    subtitles_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     print(f"\nSaved word timestamps for {len(words_cache)} cues -> {words_cache_path}")
-    print(f"Word-aligned {aligned_count} bilingual split points in {args.subtitles}")
+    print(f"Word-aligned {aligned_count} bilingual split points in {subtitles_path}")
     print(f"Edge-clip warnings ({len(edge_warnings)}): {edge_warnings[:15]}")
     print(f"First/Last word mismatches ({len(word_warnings)}): {word_warnings[:15]}")
 

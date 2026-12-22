@@ -5,12 +5,10 @@ keys. Keep the same tokens in the same order for repeated symbols.
 """
 from __future__ import annotations
 
-from manim import (
-    FadeIn, FadeOut, LEFT, ORIGIN, TransformMatchingTex,
-    smooth, squish_rate_func,
-)
+from manim import LEFT
 
-from src.style import BLUE, GOLD, GREEN, PURPLE, RED, TEAL, WHITE, YELLOW, mtex
+from shared.style import BLUE, GOLD, GREEN, PURPLE, RED, TEAL, WHITE, YELLOW, mtex
+from shared.transitions import local_match, value_label
 
 
 # Numeric game inputs, deliberately separate from the symbolic templates.
@@ -25,11 +23,6 @@ def shots():
     shift_eq = mtex(r"f_{\text{real}}(x) =", f, r"+ y_0 - f(x_0)", font_size=32, color=YELLOW)
     eq_shot2 = mtex(f, r"= 0.20\,x - 6.2\sin(0.115(x + 19))", font_size=32, color=BLUE)
     return eq_top, shift_eq, eq_shot2
-
-
-def value_label(symbol, value, size, color):
-    # s02_04, s02_10, s07_05. Use this for the first label, too.
-    return mtex(symbol + " =", str(value), font_size=size, color=color)
 
 
 def sigmoid():
@@ -232,15 +225,3 @@ def numeric_ode():
     def formula(a):
         return mtex(r"y' = \frac{", a, r"}{\sin^2(\pi x) +", a, "^2}", font_size=36)
     return formula("a"), formula("0.01")
-
-
-def local_match(a, b, key_map=None):
-    """Manim CE 0.22.1: keep replacements from drifting through shared terms."""
-    move = TransformMatchingTex(a, b, key_map=key_map)
-    for anim in move.animations:
-        if isinstance(anim, FadeOut):
-            anim.shift_vector = ORIGIN.copy()
-            anim.rate_func = squish_rate_func(smooth, 0.00, 0.55)
-        elif isinstance(anim, FadeIn):
-            anim.rate_func = squish_rate_func(smooth, 0.45, 1.00)
-    return move

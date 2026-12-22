@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "solstice",
+    "title": "Solstice",
+    "artist": "Scott Buckley",
+    "license": "CC-BY 4.0",
+    "source_url": "https://www.scottbuckley.com.au/library/solstice/",
+    "mp3_url": "https://www.scottbuckley.com.au/library/wp-content/uploads/2017/08/sb_solstice.mp3",
+    "file": "assets/bgm/sb_solstice.mp3",
+    "duration": 189.11
+  },
+  {
+    "slug": "static",
+    "title": "Static",
+    "artist": "Scott Buckley",
+    "license": "CC-BY 4.0",
+    "source_url": "https://www.scottbuckley.com.au/library/static/",
+    "mp3_url": "https://www.scottbuckley.com.au/library/wp-content/uploads/2018/07/sb_static.mp3",
+    "file": "assets/bgm/sb_static.mp3",
+    "duration": 248.89
+  },
+  {
+    "slug": "luminance",
+    "title": "Luminance",
+    "artist": "Scott Buckley",
+    "license": "CC-BY 4.0",
+    "source_url": "https://www.scottbuckley.com.au/library/luminance/",
+    "mp3_url": "https://www.scottbuckley.com.au/library/wp-content/uploads/2020/07/sb_luminance.mp3",
+    "file": "assets/bgm/sb_luminance.mp3",
+    "duration": 293.27
+  },
+  {
+    "slug": "adrift-among-infinite-stars",
+    "title": "Adrift Among Infinite Stars",
+    "artist": "Scott Buckley",
+    "license": "CC-BY 4.0",
+    "source_url": "https://www.scottbuckley.com.au/library/adrift-among-infinite-stars/",
+    "mp3_url": "https://www.scottbuckley.com.au/library/wp-content/uploads/2022/02/AdriftAmongInfiniteStars.mp3",
+    "file": "assets/bgm/sb_adrift_among_infinite_stars.mp3",
+    "duration": 405.2
+  },
+  {
+    "slug": "snowfall",
+    "title": "Snowfall",
+    "artist": "Scott Buckley",
+    "license": "CC-BY 4.0",
+    "source_url": "https://www.scottbuckley.com.au/library/snowfall/",
+    "mp3_url": "https://www.scottbuckley.com.au/library/wp-content/uploads/2018/12/sb_snowfall.mp3",
+    "file": "assets/bgm/sb_snowfall.mp3",
+    "duration": 248.41
+  },
+  {
+    "slug": "a-kind-of-hope",
+    "title": "A Kind of Hope",
+    "artist": "Scott Buckley",
+    "license": "CC-BY 4.0",
+    "source_url": "https://www.scottbuckley.com.au/library/a-kind-of-hope/",
+    "mp3_url": "https://www.scottbuckley.com.au/library/wp-content/uploads/2022/10/AKindOfHope.mp3",
+    "file": "assets/bgm/sb_a_kind_of_hope.mp3",
+    "duration": 342.6
+  }
+]

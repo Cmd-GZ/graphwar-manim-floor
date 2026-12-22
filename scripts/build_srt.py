@@ -7,26 +7,19 @@ import argparse
 import json
 import re
 import subprocess
+import sys
 from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CUES_DIR = ROOT / "build" / "cues"
+sys.path.insert(0, str(ROOT))
 
-SCENE_META = [
-    ("s01", "s01_intro", "S01Intro"),
-    ("s02", "s02_trivial_finnley", "S02TrivialAndFinnley"),
-    ("s03", "s03_arctan_evolution", "S03ArctanEvolution"),
-    ("s04", "s04_breakpoints_cot", "S04BreakpointsCot"),
-    ("s05", "s05_plot_twist", "S05PlotTwist"),
-    ("s06", "s06_dlc_ode", "S06DlcOde"),
-    ("s07", "s07_dlc_fixed_points", "S07DlcFixedPoints"),
-    ("s08", "s08_dlc_rademacher", "S08DlcRademacher"),
-    ("s09", "s09_outro_summary", "S09OutroSummary"),
-]
-
-QUALITY_DIRS = {"l": "480p15", "m": "720p30", "h": "1080p60", "k": "2160p60"}
-FRAME_RATES = {"l": 15, "m": 30, "h": 60, "k": 60}
+from shared.project import (
+    FRAME_RATES,
+    QUALITY_DIRS,
+    add_video_arg,
+    load_project,
+)
 
 
 def fmt_srt_time(seconds: float) -> str:
@@ -265,28 +258,30 @@ def caption_pages(
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    add_video_arg(parser)
     parser.add_argument("targets", nargs="*", help="Scene IDs like s01 s02 (empty = all)")
     parser.add_argument("-q", "--quality", choices=["l", "m", "h", "k"], default="l")
     parser.add_argument("-o", "--out", type=Path, required=True, help="Output .srt path")
     parser.add_argument("--lang", choices=["en", "zh"], default="en", help="Subtitle language (default: en)")
     parser.add_argument("--unicode", action="store_true", help="Render LaTeX math as crisp Unicode (always used for --lang zh)")
-    parser.add_argument("--subtitles-json", type=Path, default=ROOT / "subtitles" / "en.json")
+    parser.add_argument("--subtitles-json", type=Path, default=None)
     parser.add_argument("--mux-mp4", type=Path, default=None, help="Optional: concat video and mux soft .srt into .mkv")
     args = parser.parse_args()
 
-    selected = [m for m in SCENE_META if not args.targets or m[0] in args.targets]
-    qdir = QUALITY_DIRS[args.quality]
+    proj = load_project(args.video)
+    selected = proj.select_scenes(args.targets)
+    subtitles_json = args.subtitles_json or proj.subtitles_path
 
-    book = json.loads(args.subtitles_json.read_text(encoding="utf-8"))
-    by_id = {cue["id"]: cue for chapter in book.values() for cue in chapter}
+    book = json.loads(subtitles_json.read_text(encoding="utf-8"))
+    by_id = {cue["id"]: cue for chapter in book.values() if isinstance(chapter, list) for cue in chapter}
     offset = 0.0
     srt_entries = []
     mp4s = []
     idx = 1
 
-    for sid, stem, cls_name in selected:
-        mp4 = ROOT / "media" / "videos" / stem / qdir / f"{cls_name}.mp4"
-        cue_file = CUES_DIR / f"{stem}.json"
+    for spec in selected:
+        mp4 = proj.scene_video_path(spec, args.quality)
+        cue_file = proj.scene_cue_log(spec)
         if not mp4.exists() or not cue_file.exists():
             raise FileNotFoundError(f"Missing {mp4} or {cue_file}")
         mp4s.append(mp4)
@@ -347,7 +342,7 @@ def main() -> None:
                 "-i", str(args.out),
                 "-c:v", "copy",
                 "-c:s", "srt",
-                "-metadata:s:s:0", "language=eng",
+                "-metadata:s:s:0", "language=zho" if args.lang == "zh" else "language=eng",
                 "-disposition:s:0", "default",
                 str(mkv_path),
             ],

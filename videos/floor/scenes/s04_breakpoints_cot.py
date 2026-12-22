@@ -32,9 +32,7 @@ from manim import (
     linear,
 )
 
-from src.beats import CueScene
-from src.formulae import halving, local_match, regularized_cot, slope_readout
-from src.components import (
+from shared.components import (
     make_axes,
     make_blue_grid,
     make_exact_floor_segments,
@@ -45,8 +43,8 @@ from src.components import (
     mtex_with_marked_x,
     plot_continuous_curve,
 )
-from src.math_utils import arctan_iq, cot_continuous, floor_from_arctan, floor_cot_continuous, simulate_gw1_normal
-from src.style import (
+from shared.graphwar_engine import simulate_gw1_normal
+from shared.style import (
     BLUE,
     GOLD,
     GRAY_DIM,
@@ -59,9 +57,13 @@ from src.style import (
     mtex,
     serif,
 )
+from shared.transitions import local_match
+from videos.floor.formulae import halving, regularized_cot, slope_readout
+from videos.floor.math_utils import arctan_iq, cot_continuous, floor_from_arctan, floor_cot_continuous
+from videos.floor.scenes import FloorScene
 
 
-class S04BreakpointsCot(CueScene):
+class S04BreakpointsCot(FloorScene):
     scene_id = "s04_breakpoints_cot"
 
     def construct(self) -> None:

@@ -24,17 +24,14 @@ from manim import (
     Write,
 )
 
-from src.beats import CueScene
-from src.formulae import bits, exponent, local_match, term_focus
-from src.components import (
+from shared.components import (
     make_axes,
     make_blue_grid,
     make_exact_floor_segments,
     make_screenshot,
     plot_continuous_curve,
 )
-from src.math_utils import rademacher_floor, rademacher_term
-from src.style import (
+from shared.style import (
     BLUE,
     GOLD,
     GRAY_AXIS,
@@ -48,9 +45,13 @@ from src.style import (
     mtex,
     serif,
 )
+from shared.transitions import local_match
+from videos.floor.formulae import bits, exponent, term_focus
+from videos.floor.math_utils import rademacher_floor, rademacher_term
+from videos.floor.scenes import FloorScene
 
 
-class S08DlcRademacher(CueScene):
+class S08DlcRademacher(FloorScene):
     scene_id = "s08_dlc_rademacher"
 
     def construct(self) -> None:

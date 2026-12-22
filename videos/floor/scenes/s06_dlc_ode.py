@@ -28,9 +28,7 @@ from manim import (
     Write,
 )
 
-from src.beats import CueScene
-from src.formulae import ODE_INPUT, launch, local_match
-from src.components import (
+from shared.components import (
     make_axes,
     make_blue_grid,
     make_exact_floor_segments,
@@ -39,16 +37,8 @@ from src.components import (
     make_sampled_curve,
     plot_continuous_curve,
 )
-from src.math_utils import (
-    ode_y1_box,
-    ode_y1_gaussian,
-    ode_y1_lorentzian,
-    ode_y1_sech2,
-    ode_y2_gaussian,
-    simulate_gw1_rk4,
-    simulate_gw1_rk42,
-)
-from src.style import (
+from shared.graphwar_engine import simulate_gw1_rk4, simulate_gw1_rk42
+from shared.style import (
     BLUE,
     GOLD,
     GRAY_AXIS,
@@ -64,6 +54,16 @@ from src.style import (
     mtex,
     serif,
 )
+from shared.transitions import local_match
+from videos.floor.formulae import ODE_INPUT, launch
+from videos.floor.math_utils import (
+    ode_y1_box,
+    ode_y1_gaussian,
+    ode_y1_lorentzian,
+    ode_y1_sech2,
+    ode_y2_gaussian,
+)
+from videos.floor.scenes import FloorScene
 
 
 def _uniform_curve(
@@ -75,7 +75,7 @@ def _uniform_curve(
     return make_sampled_curve(ax, grid, np.interp(grid, xs, ys), color, stroke_width, y_clamp)
 
 
-class S06DlcOde(CueScene):
+class S06DlcOde(FloorScene):
     scene_id = "s06_dlc_ode"
 
     def construct(self) -> None:

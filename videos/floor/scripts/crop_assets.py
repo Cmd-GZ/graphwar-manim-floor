@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Crop curated screenshots from rawpics/ into assets/crops/ cleanly."""
+"""Crop curated screenshots from videos/floor/rawpics/ into videos/floor/assets/crops/."""
 
 from pathlib import Path
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parent.parent
-RAW = ROOT / "rawpics"
-OUT = ROOT / "assets" / "crops"
+VIDEO_DIR = Path(__file__).resolve().parent.parent
+ROOT = VIDEO_DIR.parent.parent
+RAW = VIDEO_DIR / "rawpics"
+OUT = VIDEO_DIR / "assets" / "crops"
 
 # (output_name, src_filename, (left, top, right, bottom) or None for full image)
 CROP_SPECS = [

@@ -4,8 +4,9 @@ import unittest
 
 from manim import TransformMatchingTex
 
-from src.formulae import atan_path, collapse, local_match, regularized_cot
-from src.style import YELLOW
+from shared.style import YELLOW
+from shared.transitions import local_match
+from videos.floor.formulae import atan_path, collapse, regularized_cot
 
 
 @unittest.skipUnless(shutil.which("latex") and shutil.which("dvisvgm"), "Requires Manim's LaTeX tools")

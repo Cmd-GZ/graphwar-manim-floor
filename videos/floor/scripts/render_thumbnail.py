@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Render crisp 1920x1080 3Blue1Brown-style Scheme B thumbnails directly via Manim CE.
+"""Render crisp 1920x1080 3Blue1Brown-style thumbnails for `videos/floor` directly via Manim CE.
 
-Produces three publication-ready 16:9 PNGs in `outputs/final_1080p60/thumbnails/`:
+Produces publication-ready 16:9 PNGs in `outputs/floor/final_1080p60/thumbnails/`:
   - thumb_b1_pure_math.png   : Pure 3B1B math poster (zero title text, edge-to-edge 1:1 grid,
                                glowing golden floor(x) + smooth green wave + 4-x formula)
   - thumb_b2_youtube_en.png  : YouTube English edition (Computer Modern serif title +
@@ -29,17 +29,16 @@ from manim import (
     RIGHT,
     Scene,
     Tex,
-    TexTemplate,
     UP,
     VGroup,
 )
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-from src.components import make_blue_grid, plot_continuous_curve
-from src.math_utils import floor_final_4x
-from src.style import (
+from shared.components import make_blue_grid, plot_continuous_curve
+from shared.project import load_project
+from shared.style import (
     BG_COLOR,
     BLUE,
     GOLD,
@@ -47,24 +46,13 @@ from src.style import (
     GREEN,
     WHITE,
     YELLOW,
+    ZH_TEMPLATE,
     mtex,
     serif,
 )
+from videos.floor.math_utils import floor_final_4x
 
-OUT_DIR = ROOT / "outputs" / "final_1080p60" / "thumbnails"
-
-ZH_TEMPLATE = TexTemplate(
-    tex_compiler="xelatex",
-    output_format=".xdv",
-    preamble=r"""
-\usepackage{amsmath}
-\usepackage{amssymb}
-\usepackage{fontspec}
-\usepackage{xeCJK}
-\setmainfont{Noto Sans}
-\setCJKmainfont{Source Han Sans CN}
-""",
-)
+OUT_DIR = load_project("floor").outputs_dir / "final_1080p60" / "thumbnails"
 
 
 def _build_full_bleed_stage(

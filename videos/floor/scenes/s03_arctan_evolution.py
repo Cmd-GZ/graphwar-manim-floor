@@ -26,23 +26,14 @@ from manim import (
     Write,
 )
 
-from src.beats import CueScene
-from src.formulae import atan_path, first_try, fit, error_readout, local_match
-from src.components import (
+from shared.components import (
     make_axes,
     make_blue_grid,
     make_sampled_curve,
     make_screenshot,
     plot_continuous_curve,
 )
-from src.math_utils import (
-    arctan_iq,
-    arctan_numerical_best,
-    arctan_try1,
-    arctan_try2,
-    cot_exact,
-)
-from src.style import (
+from shared.style import (
     BLUE,
     GOLD,
     GRAY_AXIS,
@@ -57,9 +48,19 @@ from src.style import (
     mtex,
     serif,
 )
+from shared.transitions import local_match
+from videos.floor.formulae import atan_path, first_try, fit, error_readout
+from videos.floor.math_utils import (
+    arctan_iq,
+    arctan_numerical_best,
+    arctan_try1,
+    arctan_try2,
+    cot_exact,
+)
+from videos.floor.scenes import FloorScene
 
 
-class S03ArctanEvolution(CueScene):
+class S03ArctanEvolution(FloorScene):
     scene_id = "s03_arctan_evolution"
 
     def construct(self) -> None:

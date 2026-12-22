@@ -18,6 +18,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -27,6 +28,9 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from shared.project import add_video_arg, load_project
 DEFAULT_STYLE = (
     "calm, curious, thoughtful math educator tone like 3Blue1Brown, "
     "clear unhurried pacing, warm and understated"
@@ -444,17 +448,18 @@ def cache_key(model: str, voice: str, style: str, spoken: str, normalize: bool) 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Gemini API TTS generator (zero-clipping v2)")
+    add_video_arg(ap)
     ap.add_argument("--list-models", action="store_true", help="List TTS models available on API key")
     ap.add_argument("--audition", action="store_true", help="Generate 4 candidate voice audition WAVs")
-    ap.add_argument("--all", action="store_true", help="Generate all cues from subtitles/en.json")
+    ap.add_argument("--all", action="store_true", help="Generate all cues from the video's subtitles JSON")
     ap.add_argument("--dry-run", action="store_true",
                     help="Check local takes and estimate synthesis requests without accessing the API")
     ap.add_argument("--batch-pairs", action="store_true", help="Synthesize 2 cues per API call (halves RPD!) and split at exact silence boundary")
     ap.add_argument("--cues", nargs="*", help="Generate specific cue IDs (e.g. s01_01 s01_02)")
     ap.add_argument("--model", default="", help="Override Gemini TTS model name")
-    ap.add_argument("--voice", default="Charon", help="Prebuilt voice name (default: Charon)")
+    ap.add_argument("--voice", default="", help="Prebuilt voice name (default: project.json voice or Charon)")
     ap.add_argument("--style", default=DEFAULT_STYLE, help="Delivery style prompt")
-    ap.add_argument("--subtitles", default=str(ROOT / "subtitles" / "en.json"))
+    ap.add_argument("--subtitles", default="", help="Override subtitles JSON path")
     ap.add_argument("--out-dir", default="", help="Output directory override")
     ap.add_argument("--sleep", type=float, default=5.8, help="Delay between API requests (seconds)")
     ap.add_argument("--no-normalize", action="store_true", help="Skip trim & loudness normalization")
@@ -470,11 +475,15 @@ def main() -> None:
             print(f"  - {m}")
         return
 
+    need_proj = bool(args.video) or (not args.subtitles) or (not args.out_dir)
+    proj = load_project(args.video) if (need_proj and not args.audition) else (load_project(args.video) if args.video else None)
+    voice = args.voice or (proj.voice if proj else "Charon")
+
     if args.audition:
         api_key = load_api_key()
         model = args.model or pick_default_model(api_key)
         print(f"Using Gemini TTS model: {model}", flush=True)
-        out_dir = Path(args.out_dir) if args.out_dir else (ROOT / "outputs" / "tts_audition")
+        out_dir = Path(args.out_dir) if args.out_dir else ((proj.outputs_dir if proj else ROOT / "outputs") / "tts_audition")
         out_dir.mkdir(parents=True, exist_ok=True)
         for idx, (vname, desc) in enumerate(AUDITION_VOICES, start=1):
             out_wav = out_dir / f"{idx:02d}_{vname.lower()}.wav"
@@ -491,7 +500,8 @@ def main() -> None:
             time.sleep(args.sleep)
         return
 
-    cues = load_all_cues(Path(args.subtitles))
+    subtitles_path = Path(args.subtitles) if args.subtitles else proj.subtitles_path
+    cues = load_all_cues(subtitles_path)
     if args.cues:
         wanted = set(args.cues)
         unknown = wanted.difference(c["id"] for c in cues)
@@ -501,7 +511,7 @@ def main() -> None:
     elif not args.all:
         ap.error("Specify one of --list-models, --audition, --all, or --cues ...")
 
-    out_dir = Path(args.out_dir) if args.out_dir else (ROOT / "build" / "tts_audio" / args.voice.lower())
+    out_dir = Path(args.out_dir) if args.out_dir else (proj.build_dir / "tts_audio" / voice.lower())
     raw_dir = out_dir.parent / f"{out_dir.name}_raw"
     manifest_path = out_dir / "_manifest.json"
     manifest: dict[str, dict] = (
@@ -520,7 +530,7 @@ def main() -> None:
         out_wav = out_dir / f"{cid}.wav"
         entry = manifest.get(cid, {})
         recorded = args.model or entry.get("model", "gemini-3.8-flash-tts")
-        expected = cache_key(recorded, args.voice, args.style, sp, normalize)
+        expected = cache_key(recorded, voice, args.style, sp, normalize)
         if out_wav.is_file() and entry.get("key") == expected:
             continue
         pending.append(c)
@@ -545,7 +555,7 @@ def main() -> None:
 
     def save_take(cue_id: str, spoken: str, duration: float) -> None:
         manifest[cue_id] = {
-            "key": cache_key(model, args.voice, args.style, spoken, normalize),
+            "key": cache_key(model, voice, args.style, spoken, normalize),
             "model": model, "duration": round(duration, 4), "spoken": spoken,
         }
 
@@ -566,10 +576,10 @@ def main() -> None:
                 sp2 = c2.get("spoken") or c2["text"]
                 # Use Gemini 3.8 inline <long pause> tag to ensure a clean silent valley between cues
                 combined = f"{sp1} <long pause> {sp2}"
-                key = cache_key(model, args.voice, args.style, combined, normalize)
+                key = cache_key(model, voice, args.style, combined, normalize)
                 pair_raw = raw_dir / f"pair_{c1['id']}_{c2['id']}_{key}.wav"
                 if not pair_raw.is_file() or pair_raw.stat().st_size < 4000:
-                    wav_bytes = call_gemini_tts_raw(api_key, model, args.voice, combined, args.style)
+                    wav_bytes = call_gemini_tts_raw(api_key, model, voice, combined, args.style)
                     pair_raw.write_bytes(wav_bytes)
 
                 split_s, a_end, b_start = find_pair_split_time(pair_raw, sp1, sp2, wmodel)
@@ -605,7 +615,7 @@ def main() -> None:
                 sp1 = c1.get("spoken") or c1["text"]
                 w1 = out_dir / f"{c1['id']}.wav"
                 r1 = raw_dir / f"{c1['id']}.wav"
-                d1 = synthesize_one(api_key, model, args.voice, sp1, args.style, w1, raw_wav=r1, normalize=not args.no_normalize)
+                d1 = synthesize_one(api_key, model, voice, sp1, args.style, w1, raw_wav=r1, normalize=not args.no_normalize)
                 save_take(c1["id"], sp1, d1)
                 manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
                 print(f"  [solo {call_num:2d}/{total_calls}] {c1['id']} ({d1:5.2f}s)", flush=True)
@@ -621,7 +631,7 @@ def main() -> None:
             dur = synthesize_one(
                 api_key=api_key,
                 model=model,
-                voice=args.voice,
+                voice=voice,
                 text=spoken,
                 style=args.style,
                 out_wav=out_wav,

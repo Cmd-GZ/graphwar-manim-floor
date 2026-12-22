@@ -29,9 +29,7 @@ from manim import (
     linear,
 )
 
-from src.beats import CueScene
-from src.formulae import local_match, shots
-from src.components import (
+from shared.components import (
     make_axes,
     make_blue_grid,
     make_exact_floor_segments,
@@ -39,8 +37,8 @@ from src.components import (
     make_sampled_curve,
     plot_continuous_curve,
 )
-from src.math_utils import simulate_gw1_normal
-from src.style import (
+from shared.graphwar_engine import simulate_gw1_normal
+from shared.style import (
     BG_COLOR,
     BLUE,
     GOLD,
@@ -54,9 +52,12 @@ from src.style import (
     mtex,
     serif,
 )
+from shared.transitions import local_match
+from videos.floor.formulae import shots
+from videos.floor.scenes import FloorScene
 
 
-class S01Intro(CueScene):
+class S01Intro(FloorScene):
     scene_id = "s01_intro"
 
     def construct(self) -> None:

@@ -24,17 +24,14 @@ from manim import (
     Write,
 )
 
-from src.beats import CueScene
-from src.formulae import local_match, value_label
-from src.components import (
+from shared.components import (
     make_axes,
     make_blue_grid,
     make_exact_floor_segments,
     make_screenshot,
     plot_continuous_curve,
 )
-from src.math_utils import fixed_point_iter
-from src.style import (
+from shared.style import (
     BG_COLOR,
     BLUE,
     GOLD,
@@ -49,9 +46,12 @@ from src.style import (
     mtex,
     serif,
 )
+from shared.transitions import local_match, value_label
+from videos.floor.math_utils import fixed_point_iter
+from videos.floor.scenes import FloorScene
 
 
-class S07DlcFixedPoints(CueScene):
+class S07DlcFixedPoints(FloorScene):
     scene_id = "s07_dlc_fixed_points"
 
     def construct(self) -> None:

@@ -14,10 +14,11 @@ import numpy as np
 from PIL import Image
 
 from scripts import tts_gemini
-from scripts.build_srt import caption_pages
+from scripts.build_srt import caption_pages, tex_to_unicode
 from scripts.mix_audio import SR, _master_filter
 from scripts.render_subtitles import composite_subtitles, expand_items_and_timeline
-from src.word_marks import verified_timing
+from shared.project import ROOT_DIR, list_projects, load_project
+from shared.word_marks import verified_timing
 
 
 class TimingTests(unittest.TestCase):
@@ -173,18 +174,45 @@ class TimingTests(unittest.TestCase):
                         self.assertNotEqual(audio_packets(remix), master_audio)
                         self.assertEqual(audio_packets(result), audio_packets(remix))
 
-    def test_caption_book(self):
-        book = Path(__file__).resolve().parents[1] / "subtitles" / "en.json"
-        entries = tts_gemini.load_all_cues(book)
-        self.assertEqual(len(entries), len({c["id"] for c in entries}))
-        for c in entries:
-            with self.subTest(cue=c["id"]):
-                segments = c.get("segments") or [c]
-                self.assertEqual(" ".join(s.get("text") or s["tex"] for s in segments), c["text"])
-                self.assertTrue(all(s["zh"] and s["tex"] for s in segments))
-                for left, right in zip(segments, segments[1:]):
-                    self.assertEqual(left["end_ratio"], right["start_ratio"])
-                caption_pages(c, 0, 10, 9)
+    def test_project_registry(self):
+        slugs = list_projects()
+        self.assertIn("floor", slugs)
+        proj = load_project("floor")
+        self.assertEqual(proj.slug, "floor")
+        self.assertEqual(len(proj.scenes), 9)
+        self.assertTrue(proj.subtitles_path.is_file())
+        self.assertTrue(proj.tracks_path.is_file())
+        self.assertTrue(proj.crops_dir.is_dir())
+        self.assertEqual(proj.build_dir, ROOT_DIR / "build" / "floor")
+        self.assertEqual(proj.media_dir, ROOT_DIR / "media" / "floor")
+        self.assertEqual(proj.outputs_dir, ROOT_DIR / "outputs" / "floor")
+        self.assertEqual([s.id for s in proj.select_scenes(["s04", "s01"])], ["s01", "s04"])
+        with self.assertRaises(ValueError):
+            proj.select_scenes(["s99"])
+
+    def test_tex_to_unicode(self):
+        self.assertEqual(tex_to_unicode(r"$\lfloor x \rfloor$"), "⌊x⌋")
+        self.assertEqual(tex_to_unicode(r"$\frac{1}{2}$ and $\varepsilon \le 10^{-5}$"), "1/2 and ε ≤ 10⁻⁵")
+        self.assertEqual(tex_to_unicode(r"$\sqrt{34}$ and $\pi x$"), "√(34) and πx")
+
+    def test_caption_books_and_manifests(self):
+        slugs = list_projects()
+        self.assertTrue(slugs)
+        for slug in slugs:
+            proj = load_project(slug)
+            for spec in proj.scenes:
+                with self.subTest(video=slug, scene=spec.id):
+                    self.assertTrue(proj.scene_file(spec).is_file())
+            entries = tts_gemini.load_all_cues(proj.subtitles_path)
+            self.assertEqual(len(entries), len({c["id"] for c in entries}))
+            for c in entries:
+                with self.subTest(video=slug, cue=c["id"]):
+                    segments = c.get("segments") or [c]
+                    self.assertEqual(" ".join(s.get("text") or s["tex"] for s in segments), c["text"])
+                    self.assertTrue(all(s["zh"] and s["tex"] for s in segments))
+                    for left, right in zip(segments, segments[1:]):
+                        self.assertEqual(left["end_ratio"], right["start_ratio"])
+                    caption_pages(c, 0, 10, 9)
 
 
 if __name__ == "__main__":

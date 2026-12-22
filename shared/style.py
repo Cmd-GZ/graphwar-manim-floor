@@ -1,12 +1,10 @@
 """Authentic 3Blue1Brown visual palette, LaTeX typography, and safe-zone geometry."""
 
-from pathlib import Path
+from __future__ import annotations
+
 from manim import MathTex, Tex, TexTemplate, Text
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
-ASSETS_CROPS_DIR = ROOT_DIR / "assets" / "crops"
-SUBTITLES_EN_PATH = ROOT_DIR / "subtitles" / "en.json"
-BEATS_BUILD_DIR = ROOT_DIR / "build" / "cues"
+from .project import ROOT_DIR, SHARED_BGM_DIR
 
 # Pure black 3B1B canvas & classic high-contrast Manim colors
 BG_COLOR = "#000000"
@@ -26,7 +24,7 @@ BLUE_D = "#29ABCA"
 TEAL = "#5CD0B3"
 GREEN = "#83C167"
 YELLOW = "#FFFF00"          # Classic Manim YELLOW (highlights, arrows, exact refs)
-GOLD = "#F0AC5F"            # Warm gold for reference floor(x)
+GOLD = "#F0AC5F"            # Warm gold for reference curves
 RED = "#FC6255"             # Classic Manim RED (errors, Gibbs, obstacles, cutoff)
 MAROON = "#C55F73"
 PURPLE = "#9A72AC"
@@ -43,6 +41,20 @@ TEX_TEMPLATE = TexTemplate()
 TEX_TEMPLATE.add_to_preamble(r"\usepackage{amsmath}")
 TEX_TEMPLATE.add_to_preamble(r"\usepackage{amssymb}")
 TEX_TEMPLATE.add_to_preamble(r"\usepackage{mathtools}")
+
+# Shared XeLaTeX Chinese + Noto Sans template (for CJK titles, thumbnails, and overlays)
+ZH_TEMPLATE = TexTemplate(
+    tex_compiler="xelatex",
+    output_format=".xdv",
+    preamble=r"""
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Noto Sans}
+\setCJKmainfont{Source Han Sans CN}
+""",
+)
 
 
 def serif(text: str, font_size: float = 38, color: str = WHITE, **kwargs) -> Tex:

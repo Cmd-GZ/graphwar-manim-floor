@@ -11,6 +11,16 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from shared.project import (
+    QUALITY_DIRS,
+    SceneSpec,
+    VideoProject,
+    add_video_arg,
+    load_project,
+)
+
 # Prefer the active Python environment. Retain the original local checkout
 # for calls from the system Python, then fall back to the user's PATH.
 MANIM_BIN = next(
@@ -21,41 +31,29 @@ MANIM_BIN = next(
     "manim",
 )
 
-SCENES = [
-    ("s01", "src/scenes/s01_intro.py", "S01Intro"),
-    ("s02", "src/scenes/s02_trivial_finnley.py", "S02TrivialAndFinnley"),
-    ("s03", "src/scenes/s03_arctan_evolution.py", "S03ArctanEvolution"),
-    ("s04", "src/scenes/s04_breakpoints_cot.py", "S04BreakpointsCot"),
-    ("s05", "src/scenes/s05_plot_twist.py", "S05PlotTwist"),
-    ("s06", "src/scenes/s06_dlc_ode.py", "S06DlcOde"),
-    ("s07", "src/scenes/s07_dlc_fixed_points.py", "S07DlcFixedPoints"),
-    ("s08", "src/scenes/s08_dlc_rademacher.py", "S08DlcRademacher"),
-    ("s09", "src/scenes/s09_outro_summary.py", "S09OutroSummary"),
-]
 
-QUALITY_DIRS = {
-    "l": "480p15",
-    "m": "720p30",
-    "h": "1080p60",
-    "k": "2160p60",
-}
-
-
-def video_path(file_rel: str, cls_name: str, quality: str) -> Path:
-    stem = Path(file_rel).stem
-    qdir = QUALITY_DIRS[quality]
-    return ROOT / "media" / "videos" / stem / qdir / f"{cls_name}.mp4"
-
-
-def render_scene(file_rel: str, cls_name: str, quality: str, dump_beats: Path | None) -> Path:
+def render_scene(
+    proj: VideoProject,
+    spec: SceneSpec,
+    quality: str,
+    dump_beats: Path | None,
+) -> Path:
     env = os.environ.copy()
     env["PYTHONPATH"] = str(ROOT) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    env["GRAPHWAR_VIDEO"] = proj.slug
     if dump_beats is not None:
         env["DUMP_CUES_DIR"] = str(dump_beats.resolve())
-    cmd = [str(MANIM_BIN), f"-q{quality}", str(ROOT / file_rel), cls_name]
+    cmd = [
+        str(MANIM_BIN),
+        f"-q{quality}",
+        "--media_dir",
+        str(proj.media_dir),
+        str(proj.scene_file(spec)),
+        spec.cls_name,
+    ]
     print("Running:", " ".join(cmd))
     subprocess.run(cmd, cwd=ROOT, env=env, check=True)
-    return video_path(file_rel, cls_name, quality)
+    return proj.scene_video_path(spec, quality)
 
 
 def make_qa_sheet(mp4_path: Path, out_png: Path, num_frames: int = 12) -> None:
@@ -151,6 +149,7 @@ def concat_videos(mp4s: list[Path], out_mp4: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    add_video_arg(parser)
     parser.add_argument("targets", nargs="*", help="Scene IDs like s01 s02 (empty = all)")
     parser.add_argument("-q", "--quality", choices=["l", "m", "h", "k"], default="l")
     parser.add_argument("--qa-dir", type=Path, default=None, help="Directory for QA contact sheets")
@@ -160,16 +159,17 @@ def main() -> None:
     parser.add_argument("--dump-beats", type=Path, default=None, help="Dump beat JSON timelines here")
     args = parser.parse_args()
 
-    selected = [s for s in SCENES if not args.targets or s[0] in args.targets]
+    proj = load_project(args.video)
+    selected = proj.select_scenes(args.targets)
     rendered = []
-    for sid, file_rel, cls_name in selected:
+    for spec in selected:
         if args.qa_only:
-            mp4 = video_path(file_rel, cls_name, args.quality)
+            mp4 = proj.scene_video_path(spec, args.quality)
         else:
-            mp4 = render_scene(file_rel, cls_name, args.quality, args.dump_beats)
+            mp4 = render_scene(proj, spec, args.quality, args.dump_beats)
         rendered.append(mp4)
         if args.qa_dir is not None and mp4.exists():
-            make_qa_sheet(mp4, args.qa_dir / f"qa_{sid}.png", num_frames=args.frames)
+            make_qa_sheet(mp4, args.qa_dir / f"qa_{spec.id}.png", num_frames=args.frames)
 
     if args.concat is not None and rendered:
         concat_videos(rendered, args.concat)

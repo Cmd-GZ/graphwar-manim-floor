@@ -32,9 +32,7 @@ from manim import (
     Write,
 )
 
-from src.beats import CueScene
-from src.formulae import local_match, sigmoid, value_label
-from src.components import (
+from shared.components import (
     make_axes,
     make_blue_grid,
     make_exact_floor_segments,
@@ -42,8 +40,7 @@ from src.components import (
     make_sampled_curve,
     plot_continuous_curve,
 )
-from src.math_utils import finnley_1, finnley_2, floor_fourier, floor_sigmoid_sum
-from src.style import (
+from shared.style import (
     BLUE,
     GOLD,
     GRAY_AXIS,
@@ -58,9 +55,13 @@ from src.style import (
     mtex,
     serif,
 )
+from shared.transitions import local_match, value_label
+from videos.floor.formulae import sigmoid
+from videos.floor.math_utils import finnley_1, finnley_2, floor_fourier, floor_sigmoid_sum
+from videos.floor.scenes import FloorScene
 
 
-class S02TrivialAndFinnley(CueScene):
+class S02TrivialAndFinnley(FloorScene):
     scene_id = "s02_trivial_finnley"
 
     def construct(self) -> None:

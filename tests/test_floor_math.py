@@ -4,9 +4,9 @@ import unittest
 
 import numpy as np
 
-from src import math_utils as math
-from src.components import make_sampled_curve
-from src.formulae import NORMAL_INPUT, ODE_INPUT
+from shared.components import make_sampled_curve
+from videos.floor import math_utils as math
+from videos.floor.formulae import NORMAL_INPUT, ODE_INPUT
 
 
 class FloorTests(unittest.TestCase):

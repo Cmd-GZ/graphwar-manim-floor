@@ -20,10 +20,8 @@ from manim import (
     Write,
 )
 
-from src.beats import CueScene
-from src.formulae import NORMAL_INPUT, ODE_INPUT, local_match, numeric_ode
-from src.components import make_axes, make_exact_floor_segments
-from src.style import (
+from shared.components import make_axes, make_exact_floor_segments
+from shared.style import (
     BLUE,
     GOLD,
     GRAY_AXIS,
@@ -38,9 +36,12 @@ from src.style import (
     mtex,
     serif,
 )
+from shared.transitions import local_match
+from videos.floor.formulae import NORMAL_INPUT, ODE_INPUT, numeric_ode
+from videos.floor.scenes import FloorScene
 
 
-class S09OutroSummary(CueScene):
+class S09OutroSummary(FloorScene):
     scene_id = "s09_outro_summary"
 
     def construct(self) -> None:

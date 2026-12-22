@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Sample-accurate narration assembly + chapter-mapped BGM auto-mixer with voice sidechain ducking.
 
-Reads:
-- Exact rendered scene durations (`media/videos/<stem>/<qdir>/<cls>.mp4`)
-- Exact cue timestamps (`build/cues/<stem>.json`)
-- Synthesized TTS WAVs (`build/tts_audio/<voice>/<cid>.wav`)
-- Curated BGM manifest (`assets/bgm/tracks.json` — hot-swappable!)
+Reads (for `--video <slug>`):
+- Exact rendered scene durations (`media/<slug>/videos/<stem>/<qdir>/<cls>.mp4`)
+- Exact cue timestamps (`build/<slug>/cues/<stem>.json`)
+- Synthesized TTS WAVs (`build/<slug>/tts_audio/<voice>/<cid>.wav`)
+- Per-video BGM mapping (`videos/<slug>/tracks.json` pointing into shared `assets/bgm/`)
 
 Produces:
-- Sample-accurate 48kHz stereo voice track (`build/audio_mix/voice_<q>.wav`)
-- Chapter-mapped crossfaded BGM track (`build/audio_mix/bgm_<q>.wav`)
-- Sidechain-ducked, -14 LUFS broadcast-normalized master audio (`build/audio_mix/master_<q>.m4a`)
+- Sample-accurate 48kHz stereo voice track (`build/<slug>/audio_mix/voice_<q>.wav`)
+- Chapter-mapped crossfaded BGM track (`build/<slug>/audio_mix/bgm_<q>.wav`)
+- Sidechain-ducked, -14 LUFS broadcast-normalized master audio (`build/<slug>/audio_mix/master_<q>.m4a`)
 - Optional muxed MP4 (`--mux-in <video.mp4> --mux-out <out.mp4>`)
 """
 
@@ -28,7 +28,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from scripts.build_srt import QUALITY_DIRS, SCENE_META, probe_duration
+from scripts.build_srt import probe_duration
+from shared.project import SceneSpec, VideoProject, add_video_arg, load_project
 
 SR = 48000
 
@@ -93,8 +94,9 @@ def loop_with_crossfade(track: np.ndarray, target_len: int, xfade_s: float = 4.0
 
 
 def build_voice_track(
+    proj: VideoProject,
     scene_offsets: dict[str, tuple[float, float]],
-    selected: list[tuple[str, str, str]],
+    selected: list[SceneSpec],
     tts_dir: Path,
     total_dur: float,
 ) -> np.ndarray:
@@ -102,9 +104,9 @@ def build_voice_track(
     voice = np.zeros((total_samples, 2), dtype=np.float32)
     placed = 0
 
-    for sid, stem, _ in selected:
-        t_off, _ = scene_offsets[sid]
-        cue_file = ROOT / "build" / "cues" / f"{stem}.json"
+    for spec in selected:
+        t_off, _ = scene_offsets[spec.id]
+        cue_file = proj.scene_cue_log(spec)
         if not cue_file.is_file():
             raise FileNotFoundError(cue_file)
         for c in json.loads(cue_file.read_text(encoding="utf-8")):
@@ -128,6 +130,7 @@ def build_bgm_track(
     scene_offsets: dict[str, tuple[float, float]],
     tracks_json: Path,
     total_dur: float,
+    project_root: Path | None = None,
 ) -> np.ndarray:
     total_samples = round(total_dur * SR)
     bgm = np.zeros((total_samples, 2), dtype=np.float32)
@@ -150,7 +153,10 @@ def build_bgm_track(
     for idx, (t0, t1, rec) in enumerate(intervals):
         fpath = Path(rec["file"])
         if not fpath.is_absolute():
-            fpath = ROOT / fpath
+            candidate = ROOT / fpath
+            if not candidate.is_file() and project_root is not None:
+                candidate = project_root / fpath
+            fpath = candidate
         if not fpath.is_file():
             print(f"WARN: missing BGM file {fpath}, skipping", flush=True)
             continue
@@ -273,10 +279,11 @@ def mux_audio_onto_video(video_in: Path, audio_in: Path, video_out: Path) -> Non
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Assemble TTS voice + sidechain-ducked CC-BY BGM master track.")
-    ap.add_argument("targets", nargs="*", help="Optional scene IDs like s01 s02 (empty = all 9)")
+    add_video_arg(ap)
+    ap.add_argument("targets", nargs="*", help="Optional scene IDs like s01 s02 (empty = all)")
     ap.add_argument("-q", "--quality", choices=["l", "m", "h", "k"], default="l")
-    ap.add_argument("--tts-dir", type=Path, default=ROOT / "build" / "tts_audio" / "charon")
-    ap.add_argument("--tracks-json", type=Path, default=ROOT / "assets" / "bgm" / "tracks.json")
+    ap.add_argument("--tts-dir", type=Path, default=None)
+    ap.add_argument("--tracks-json", type=Path, default=None)
     ap.add_argument("--bgm-db", type=float, default=-14.5, help="BGM bed attenuation relative to voice (dB)")
     ap.add_argument("--no-bgm", action="store_true", help="Export voice-only master without BGM")
     ap.add_argument("--out-audio", type=Path, default=None, help="Output master .m4a path")
@@ -284,29 +291,31 @@ def main() -> None:
     ap.add_argument("--mux-out", type=Path, default=None, help="Output muxed MP4 path")
     args = ap.parse_args()
 
-    qdir = QUALITY_DIRS[args.quality]
-    selected = [m for m in SCENE_META if not args.targets or m[0] in args.targets]
+    proj = load_project(args.video)
+    selected = proj.select_scenes(args.targets)
+    tts_dir = args.tts_dir or proj.tts_dir
+    tracks_json = args.tracks_json or proj.tracks_path
 
     scene_offsets: dict[str, tuple[float, float]] = {}
     offset = 0.0
-    for sid, stem, cls_name in selected:
-        mp4 = ROOT / "media" / "videos" / stem / qdir / f"{cls_name}.mp4"
+    for spec in selected:
+        mp4 = proj.scene_video_path(spec, args.quality)
         if not mp4.is_file():
             raise FileNotFoundError(f"Missing rendered scene video: {mp4}")
         dur = probe_duration(mp4)
-        scene_offsets[sid] = (offset, offset + dur)
+        scene_offsets[spec.id] = (offset, offset + dur)
         offset += dur
 
-    mix_dir = ROOT / "build" / "audio_mix"
+    mix_dir = proj.audio_mix_dir
     mix_dir.mkdir(parents=True, exist_ok=True)
     voice_wav = mix_dir / f"voice_{args.quality}.wav"
     bgm_wav = mix_dir / f"bgm_{args.quality}.wav"
     out_m4a = args.out_audio or (mix_dir / f"master_{args.quality}.m4a")
 
-    voice = build_voice_track(scene_offsets, selected, args.tts_dir, offset)
+    voice = build_voice_track(proj, scene_offsets, selected, tts_dir, offset)
     write_wav_stereo(voice_wav, voice, sr=SR)
 
-    if args.no_bgm or not args.tracks_json.is_file():
+    if args.no_bgm or not tracks_json.is_file():
         subprocess.run(
             [
                 "ffmpeg", "-y", "-v", "warning",
@@ -320,7 +329,7 @@ def main() -> None:
         )
         print(f"Voice-only master (-14 LUFS AAC 192k) -> {out_m4a}")
     else:
-        bgm = build_bgm_track(scene_offsets, args.tracks_json, offset)
+        bgm = build_bgm_track(scene_offsets, tracks_json, offset, project_root=proj.root)
         write_wav_stereo(bgm_wav, bgm, sr=SR)
         mix_with_sidechain_ducking(voice_wav, bgm_wav, out_m4a, bgm_db=args.bgm_db)
 

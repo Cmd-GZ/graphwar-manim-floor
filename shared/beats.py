@@ -1,12 +1,12 @@
-"""Subtitle-driven CueScene base class.
+"""Subtitle- and audio-driven CueScene base class shared across all videos.
 
-Every narration cue in `subtitles/en.json` pairs 1-to-1 with a `with self.cue(cue_id):`
-block inside a Scene:
-- Visual animations inside the `with` block play as the sentence is spoken/read.
-- On exiting the block, the scene automatically pads wait time to match either
-  external TTS durations (`CUE_TIMINGS_JSON`) or a comfortable reading pace (~150 WPM + pause).
-- On scene teardown, exact `[start, end, text]` timestamps are saved to
-  `build/cues/<scene_id>.json` so a frame-accurate standalone `.srt` file is generated cleanly.
+Every narration cue in `videos/<slug>/subtitles/en.json` pairs 1-to-1 with a
+`with self.cue(cue_id):` block inside a Scene:
+- Visual animations inside the `with` block play synced to spoken word onsets (`sync_to_word`).
+- On exiting the block, the scene pads wait time to match synthesized TTS durations
+  (`build/<slug>/tts_audio/<voice>/`) or a comfortable reading pace (~150 WPM + pause).
+- On scene teardown, exact `[start, end, text]` timestamps are written to
+  `build/<slug>/cues/<scene_id>.json` for frame-accurate `.srt`, BGM mixing, and subtitles.
 """
 
 from __future__ import annotations
@@ -17,15 +17,14 @@ import os
 import re
 import wave
 from pathlib import Path
-from typing import Dict, Iterator, List
+from typing import Dict, Iterator, List, Optional
 
 import av
 from manim import FadeOut, Group, Scene
 
-from .style import BEATS_BUILD_DIR, BG_COLOR, SUBTITLES_EN_PATH
+from .project import VideoProject, load_project, set_active_project
+from .style import BG_COLOR
 from .word_marks import verified_timing
-
-_PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # Natural unhurried reading / Grant Sanderson narration speed (~150 WPM = 2.5 words/sec)
 DEFAULT_WORDS_PER_SEC = 2.50
@@ -38,11 +37,15 @@ def _probe_wav_duration_stdlib(wav_path: Path) -> float:
 
 
 class CueScene(Scene):
+    video_slug: Optional[str] = None
     scene_id: str = "scene"
 
     def setup(self) -> None:
         super().setup()
         self.camera.background_color = BG_COLOR
+        self.project: VideoProject = load_project(self.video_slug)
+        set_active_project(self.project.slug)
+
         self._cues_by_id: Dict[str, dict] = {}
         self._timings_override: Dict[str, float] = {}
         self._tts_durations: Dict[str, float] = {}
@@ -52,8 +55,9 @@ class CueScene(Scene):
         self._active_cue_start: float = 0.0
         self._cue_log: List[dict] = []
 
-        if SUBTITLES_EN_PATH.is_file():
-            with open(SUBTITLES_EN_PATH, "r", encoding="utf-8") as f:
+        sub_path = self.project.subtitles_path
+        if sub_path.is_file():
+            with open(sub_path, "r", encoding="utf-8") as f:
                 all_data = json.load(f)
             for item in all_data.get(self.scene_id, []):
                 self._cues_by_id[item["id"]] = item
@@ -66,7 +70,7 @@ class CueScene(Scene):
         # Auto-discover synthesized TTS WAV durations & word-level timestamps
         tts_env = os.environ.get("GRAPHWAR_TTS_DIR", "").strip()
         if tts_env.lower() != "none":
-            tts_dir = Path(tts_env) if tts_env else (_PROJECT_ROOT / "build" / "tts_audio" / "charon")
+            tts_dir = Path(tts_env) if tts_env else self.project.tts_dir
             if tts_dir.is_dir():
                 manifest_p = tts_dir / "_manifest.json"
                 if manifest_p.is_file():
@@ -83,9 +87,8 @@ class CueScene(Scene):
                 for cid in self._cues_by_id:
                     wp = tts_dir / f"{cid}.wav"
                     self._manual_marks[cid] = verified_timing(self._cues_by_id[cid], wp)
-                    if cid not in self._tts_durations:
-                        if wp.is_file():
-                            self._tts_durations[cid] = _probe_wav_duration_stdlib(wp)
+                    if cid not in self._tts_durations and wp.is_file():
+                        self._tts_durations[cid] = _probe_wav_duration_stdlib(wp)
 
     def play(self, *args, **kwargs) -> None:
         """Keep Cairo's clock on the encoded frame grid, even on a cache hit.
@@ -100,7 +103,7 @@ class CueScene(Scene):
         if self.renderer.skip_animations:
             partials = getattr(self.renderer.file_writer, "partial_movie_files", ())
             if not partials or not partials[-1]:
-                return  # An intentionally skipped animation has no movie.
+                return
             with av.open(partials[-1]) as clip:
                 frames = clip.streams.video[0].frames
             if frames:
@@ -138,7 +141,7 @@ class CueScene(Scene):
         fallback: float = 0.0,
         lead: float = 0.12,
     ) -> None:
-        """Inside a `with self.cue(...)` block, wait cleanly until just before Charon says `keywords`."""
+        """Inside a `with self.cue(...)` block, wait cleanly until just before the narrator says `keywords`."""
         if not self._active_cue_id:
             return
         target_off = self.word_offset(self._active_cue_id, keywords, min_t=min_t, fallback=fallback)
@@ -186,7 +189,6 @@ class CueScene(Scene):
         item = self._cues_by_id.get(cue_id, {})
         text = item.get("text", "")
         speech_dur = self._tts_durations.get(cue_id)
-        # Keep subtitle on screen through speech + slight settle, leaving crisp gap before next cue
         sub_end = max(start_t + 0.5, end_t - 0.10)
         entry = {
             "id": cue_id,
@@ -197,8 +199,6 @@ class CueScene(Scene):
         }
         if speech_dur is not None:
             entry["speech_duration"] = round(speech_dur, 4)
-            # A take can open with a breath. This moves only the first
-            # caption, preserving the audio origin and all later word marks.
             caption_in = self._manual_marks.get(cue_id, {}).get("caption_in")
             if caption_in is not None and 0 < caption_in < speech_dur:
                 entry["subtitle_start"] = round(start_t + caption_in, 3)
@@ -212,7 +212,7 @@ class CueScene(Scene):
 
     def tear_down(self) -> None:
         if self._cue_log:
-            out_dir = Path(os.environ.get("DUMP_CUES_DIR", str(BEATS_BUILD_DIR)))
+            out_dir = Path(os.environ.get("DUMP_CUES_DIR", str(self.project.cues_dir)))
             out_dir.mkdir(parents=True, exist_ok=True)
             out_path = out_dir / f"{self.scene_id}.json"
             with open(out_path, "w", encoding="utf-8") as f:
